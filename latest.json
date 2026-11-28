@@ -1,77 +1,77 @@
 {
  "schema_version": 1,
- "generated_at_utc": "2026-11-27T12:01:15+00:00",
+ "generated_at_utc": "2026-11-28T13:32:36+00:00",
  "display_timezone": "Asia/Tbilisi",
- "data_as_of": "2026-11-25",
+ "data_as_of": "2026-11-27",
  "regime": {
   "benchmark": "SPY",
   "regime": "bear",
-  "close": 718.78,
-  "moving_average": 730.62,
+  "close": 728.32,
+  "moving_average": 730.98,
   "moving_average_days": 200,
-  "pct_vs_average": -1.6,
-  "as_of": "2026-11-24"
+  "pct_vs_average": -0.4,
+  "as_of": "2026-11-27"
  },
  "market": {
   "symbol": "SPY",
-  "change_1d_pct": -0.5,
-  "change_5d_pct": -1.9
+  "change_1d_pct": 1.6,
+  "change_5d_pct": 1.7
  },
  "watchlist": [
   {
    "symbol": "KO",
    "name": "The Coca-Cola Company",
-   "last_bar": "2026-11-25",
-   "close": 97.59,
-   "change_1d_pct": -0.0,
-   "change_5d_pct": -0.5,
-   "change_5d_vs_market_pts": 1.4,
-   "opening_gap_pct": 0.5,
-   "volume_vs_20d_avg": 1.2
+   "last_bar": "2026-11-27",
+   "close": 97.4,
+   "change_1d_pct": -0.2,
+   "change_5d_pct": 1.4,
+   "change_5d_vs_market_pts": -0.4,
+   "opening_gap_pct": -0.8,
+   "volume_vs_20d_avg": 0.5
   },
   {
    "symbol": "AAPL",
    "name": "Apple Inc.",
-   "last_bar": "2026-11-24",
-   "close": 354.07,
-   "change_1d_pct": 1.4,
-   "change_5d_pct": 0.6,
-   "change_5d_vs_market_pts": 2.5,
-   "opening_gap_pct": -0.3,
-   "volume_vs_20d_avg": 0.8
+   "last_bar": "2026-11-27",
+   "close": 358.54,
+   "change_1d_pct": 0.8,
+   "change_5d_pct": 2.7,
+   "change_5d_vs_market_pts": 0.9,
+   "opening_gap_pct": 0.7,
+   "volume_vs_20d_avg": 0.4
   },
   {
    "symbol": "NVDA",
    "name": "NVIDIA Corporation",
-   "last_bar": "2026-11-24",
-   "close": 155.38,
-   "change_1d_pct": -5.9,
-   "change_5d_pct": -0.1,
-   "change_5d_vs_market_pts": 1.8,
-   "opening_gap_pct": -3.6,
-   "volume_vs_20d_avg": 1.2
+   "last_bar": "2026-11-27",
+   "close": 150.49,
+   "change_1d_pct": 0.8,
+   "change_5d_pct": 3.1,
+   "change_5d_vs_market_pts": 1.4,
+   "opening_gap_pct": 1.7,
+   "volume_vs_20d_avg": 0.5
   },
   {
    "symbol": "MSFT",
    "name": "Microsoft Corporation",
-   "last_bar": "2026-11-24",
-   "close": 496.13,
-   "change_1d_pct": 0.7,
-   "change_5d_pct": -2.0,
-   "change_5d_vs_market_pts": -0.1,
-   "opening_gap_pct": -0.5,
-   "volume_vs_20d_avg": 0.8
+   "last_bar": "2026-11-27",
+   "close": 492.85,
+   "change_1d_pct": 0.6,
+   "change_5d_pct": -1.1,
+   "change_5d_vs_market_pts": -2.8,
+   "opening_gap_pct": 2.0,
+   "volume_vs_20d_avg": 0.4
   },
   {
    "symbol": "JPM",
    "name": "JPMorgan Chase & Co.",
-   "last_bar": "2026-11-24",
-   "close": 317.1,
-   "change_1d_pct": 0.1,
-   "change_5d_pct": -3.9,
-   "change_5d_vs_market_pts": -2.0,
-   "opening_gap_pct": -0.6,
-   "volume_vs_20d_avg": 1.0
+   "last_bar": "2026-11-27",
+   "close": 322.96,
+   "change_1d_pct": 2.0,
+   "change_5d_pct": 0.9,
+   "change_5d_vs_market_pts": -0.9,
+   "opening_gap_pct": 1.6,
+   "volume_vs_20d_avg": 0.5
   }
  ],
  "rule_flags": [],
@@ -151,108 +151,108 @@
  "news_headlines": [
   {
    "symbol": "AAPL",
-   "published_utc": "2026-11-27 11:05:13",
-   "source": "GuruFocus.com",
-   "headline": "iShares Russell 3000 ETF (IWV) Adds Apple and Microsoft on Nov. 25",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/ishares-russell-3000-etf-iwv-110513086.html"
-  },
-  {
-   "symbol": "AAPL",
-   "published_utc": "2026-11-27 11:05:06",
-   "source": "GuruFocus.com",
-   "headline": "iShares S&P 500 Growth (IVW) Adds Microsoft and Nvidia on Wednesday",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/ishares-p-500-growth-ivw-110506557.html"
-  },
-  {
-   "symbol": "AAPL",
-   "published_utc": "2026-11-27 11:04:55",
-   "source": "GuruFocus.com",
-   "headline": "iShares Paris-Aligned Climate (PABU) Buys $9.4 Million More Apple on Wednesday",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/ishares-paris-aligned-climate-pabu-110455750.html"
-  },
-  {
-   "symbol": "JPM",
-   "published_utc": "2026-11-27 11:10:53",
-   "source": "Simply Wall St.",
-   "headline": "Banco Bradesco (BOVESPA:BBDC4) Stock Sees Fair Value Cut As Analysts Turn More Cautious",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/banco-bradesco-bovespa-bbdc4-stock-111053785.html"
-  },
-  {
-   "symbol": "JPM",
-   "published_utc": "2026-11-27 11:09:54",
-   "source": "Simply Wall St.",
-   "headline": "3 Great Dividend Stocks To Own In November 2026",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/3-great-dividend-stocks-own-110954380.html"
-  },
-  {
-   "symbol": "JPM",
-   "published_utc": "2026-11-27 03:33:52",
-   "source": "Benzinga",
-   "headline": "AI Risk Is 'Moving Somewhere Harder to See': Citigroup, JPMorgan Reportedly Look to Offload AI Debt as Investors Grow Wary of Buildout",
-   "url": "https://finance.yahoo.com/technology/ai/articles/ai-risk-moving-somewhere-harder-033352825.html"
-  },
-  {
-   "symbol": "KO",
-   "published_utc": "2026-11-27 10:26:02",
-   "source": "Motley Fool",
-   "headline": "Warren Buffett's Successor, Greg Abel, Has 47% of Berkshire Hathaway's $346 Billion Portfolio Invested in 3 Proven Winners",
-   "url": "https://www.fool.com/investing/2026/11/27/warren-buffett-successor-greg-abel-has-47-berkshire-hathaway-346-billion-portfolio-invested-3-proven-winners/"
-  },
-  {
-   "symbol": "KO",
-   "published_utc": "2026-11-26 21:33:02",
-   "source": "Motley Fool",
-   "headline": "The Nasdaq Composite Is in a Correction, but These 3 Dividend Stocks Are Near 52-Week Highs. Here's Why They're Still Worth Buying Right Now.",
-   "url": "https://www.fool.com/investing/2026/11/26/the-nasdaq-composite-is-in-a-correction-but-these-3-dividend-stocks-are-near-52-week-highs-here-s-why-they-re-still-worth-buying-right-now/"
-  },
-  {
-   "symbol": "KO",
-   "published_utc": "2026-11-26 15:30:14",
-   "source": "Zacks",
-   "headline": "Coca-Cola (KO) Up 6.4% Since Last Earnings Report: Can It Continue?",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/coca-cola-ko-6-4-153014132.html"
-  },
-  {
-   "symbol": "MSFT",
-   "published_utc": "2026-11-27 11:05:13",
-   "source": "GuruFocus.com",
-   "headline": "iShares Russell 3000 ETF (IWV) Adds Apple and Microsoft on Nov. 25",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/ishares-russell-3000-etf-iwv-110513086.html"
-  },
-  {
-   "symbol": "MSFT",
-   "published_utc": "2026-11-27 11:05:06",
-   "source": "GuruFocus.com",
-   "headline": "iShares S&P 500 Growth (IVW) Adds Microsoft and Nvidia on Wednesday",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/ishares-p-500-growth-ivw-110506557.html"
-  },
-  {
-   "symbol": "MSFT",
-   "published_utc": "2026-11-27 11:04:55",
-   "source": "GuruFocus.com",
-   "headline": "iShares Paris-Aligned Climate (PABU) Buys $9.4 Million More Apple on Wednesday",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/ishares-paris-aligned-climate-pabu-110455750.html"
-  },
-  {
-   "symbol": "NVDA",
-   "published_utc": "2026-11-27 11:56:50",
+   "published_utc": "2026-11-28 13:00:43",
    "source": "Investor's Business Daily",
-   "headline": "Dow Jones Futures Rise; Look For This Bullish Market Signal On Black Friday",
-   "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-futures-market-wild-ride-nasdaq-nvidia-slash-losses-anthropic-higher/?src=A00220&yptr=yahoo"
+   "headline": "Apple, Amgen Lead 5 Dow Jones Stocks Near Buy Points",
+   "url": "https://www.investors.com/news/apple-stock-amgen-dow-jones-stocks-buy-points-bullish-traits/?src=A00220&yptr=yahoo"
   },
   {
-   "symbol": "NVDA",
-   "published_utc": "2026-11-27 11:46:02",
-   "source": "Motley Fool",
-   "headline": "If You Put $10,000 in the Schwab U.S. Dividend Equity ETF 10 Years Ago, Here’s What You’d Have Now",
-   "url": "https://www.fool.com/investing/2026/11/27/if-you-put-usd10-000-in-the-schwab-u-s-dividend-equity-etf-10-years-ago-here-s-what-you-d-have-now/"
+   "symbol": "AAPL",
+   "published_utc": "2026-11-28 12:57:41",
+   "source": "24/7 Wall St.",
+   "headline": "OpenAI Countersues Apple, Accusing It of “Coercing and Threatening” Suppliers",
+   "url": "https://247wallst.com/investing/2026/11/28/openai-countersues-apple-accusing-it-of-coercing-and-threatening-suppliers/"
   },
   {
-   "symbol": "NVDA",
-   "published_utc": "2026-11-27 11:37:19",
+   "symbol": "AAPL",
+   "published_utc": "2026-11-28 12:18:37",
+   "source": "24/7 Wall St.",
+   "headline": "Apple’s COO Has Now Filed to Sell $39 Million of Stock in 3 Days",
+   "url": "https://247wallst.com/investing/2026/11/28/apples-coo-has-now-filed-to-sell-39-million-of-stock-in-3-days/"
+  },
+  {
+   "symbol": "JPM",
+   "published_utc": "2026-11-28 00:00:00",
+   "source": "The Wall Street Journal",
+   "headline": "JPMorgan Plans a Private Club for Well-Heeled Clients in a 1930s Branch",
+   "url": "https://www.wsj.com/finance/banking/jpmorgan-plans-a-private-club-for-well-heeled-clients-in-a-1930s-branch-c609a03c?siteid=yhoof2&yptr=yahoo"
+  },
+  {
+   "symbol": "JPM",
+   "published_utc": "2026-11-27 21:45:02",
+   "source": "Zacks",
+   "headline": "JPMorgan Chase & Co. (JPM) Outpaces Stock Market Gains: What You Should Know",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/jpmorgan-chase-co-jpm-outpaces-214502182.html"
+  },
+  {
+   "symbol": "JPM",
+   "published_utc": "2026-11-27 21:13:49",
    "source": "Simply Wall St.",
-   "headline": "AI Chips Update - AI Surge Accelerates Semiconductor Growth Through 2026",
-   "url": "https://finance.yahoo.com/technology/ai/articles/ai-chips-ai-surge-accelerates-113719623.html"
+   "headline": "Why JPMorgan Chase Fans May Look To ETFs Right Now",
+   "url": "https://finance.yahoo.com/markets/options/articles/why-jpmorgan-chase-fans-may-211349086.html"
+  },
+  {
+   "symbol": "KO",
+   "published_utc": "2026-11-28 11:12:02",
+   "source": "Motley Fool",
+   "headline": "The Best 3 Dividend-Raising Stocks to Own Until 2030",
+   "url": "https://www.fool.com/investing/2026/11/28/the-best-3-dividend-raising-stocks-to-own-until-2030/"
+  },
+  {
+   "symbol": "KO",
+   "published_utc": "2026-11-28 03:41:58",
+   "source": "TIKR",
+   "headline": "3 Reasons I’d Be Nervous Buying Coca-Cola’s Stock Today",
+   "url": "https://www.tikr.com/blog/reasons-to-be-nervous-buying-coca-cola-stock?ref=yahoofinancedividend&tlnk=yf-261127-w2r994wh"
+  },
+  {
+   "symbol": "KO",
+   "published_utc": "2026-11-27 16:34:09",
+   "source": "24/7 Wall St.",
+   "headline": "Own SCHD? These 6 Dividend Aristocrats Are Protecting Your Income for 2027",
+   "url": "https://247wallst.com/investing/etf/2026/11/27/own-schd-these-6-dividend-aristocrats-are-protecting-your-income-for-2027/"
+  },
+  {
+   "symbol": "MSFT",
+   "published_utc": "2026-11-28 12:05:26",
+   "source": "TIKR",
+   "headline": "Bad News for Anthropic: OpenAI Nearly Matches Claude Opus 5.5 at “Under a Fifth of the Cost,” per SemiAnalysis",
+   "url": "https://www.tikr.com/blog/bad-news-for-anthropic-openai-nearly-matches-claude-opus-5-5-at-under-a-fifth-of-the-cost-per-semianalysis?ref=yahoofinance&tlnk=yf-261128-f8c3h2j5"
+  },
+  {
+   "symbol": "MSFT",
+   "published_utc": "2026-11-28 11:12:02",
+   "source": "Motley Fool",
+   "headline": "The Best 3 Dividend-Raising Stocks to Own Until 2030",
+   "url": "https://www.fool.com/investing/2026/11/28/the-best-3-dividend-raising-stocks-to-own-until-2030/"
+  },
+  {
+   "symbol": "MSFT",
+   "published_utc": "2026-11-28 11:05:18",
+   "source": "TIKR",
+   "headline": "Gavin Baker Got “Much Better Versions” of His Claude Code Builds From Grok Bot. Warning for Anthropic",
+   "url": "https://www.tikr.com/blog/gavin-baker-got-much-better-versions-of-his-claude-code-builds-from-grok-bot-warning-for-anthropic?ref=yahoofinance&tlnk=yf-261128-fvq3f97r"
+  },
+  {
+   "symbol": "NVDA",
+   "published_utc": "2026-11-28 13:10:02",
+   "source": "Motley Fool",
+   "headline": "The Smartest Way to Turn $5,000 Into Growing Dividend Income in 2027",
+   "url": "https://www.fool.com/investing/2026/11/28/the-smartest-way-to-turn-5000-into-growing-dividend-income-in-2027/"
+  },
+  {
+   "symbol": "NVDA",
+   "published_utc": "2026-11-28 13:02:31",
+   "source": "Investor's Business Daily",
+   "headline": "Dow Jones Futures: Tesla Leads 7 Buys After Bullish Market Move; Nvidia's Jensen Huang On Capitol Hill",
+   "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-futures-bullish-move-tesla-new-buys-nvidia-ceo-jensen-huang-congress/?src=A00220&yptr=yahoo"
+  },
+  {
+   "symbol": "NVDA",
+   "published_utc": "2026-11-28 13:01:02",
+   "source": "Motley Fool",
+   "headline": "If You'd Invested $10,000 in Walmart Stock 20 Years Ago, Here's How Much You'd Have Today",
+   "url": "https://www.fool.com/investing/2026/11/28/if-youd-invested-10000-in-walmart-stock-20-years-ago-heres-how-much-you-d-have-today/"
   }
  ],
  "largest_insider_trades": [
@@ -404,24 +404,136 @@
  "sentiment": [
   {
    "symbol": "KO",
-   "note": "building baseline (5/20 days, 0 headlines); last 24h: 8 headlines"
+   "note": "positive +0.17 (11 headlines, last 24h) · baseline 6/20 days"
   },
   {
    "symbol": "AAPL",
-   "note": "building baseline (5/20 days, 0 headlines); last 24h: 20 headlines"
+   "note": "neutral -0.08 (20 headlines, last 24h) · baseline 6/20 days"
   },
   {
    "symbol": "NVDA",
-   "note": "building baseline (5/20 days, 0 headlines); last 24h: 20 headlines"
+   "note": "neutral +0.03 (20 headlines, last 24h) · baseline 6/20 days"
   },
   {
    "symbol": "MSFT",
-   "note": "building baseline (5/20 days, 0 headlines); last 24h: 20 headlines"
+   "note": "neutral +0.06 (19 headlines, last 24h) · baseline 6/20 days"
   },
   {
    "symbol": "JPM",
-   "note": "building baseline (5/20 days, 0 headlines); last 24h: 7 headlines"
+   "note": "neutral +0.01 (10 headlines, last 24h) · baseline 6/20 days"
   }
  ],
- "digest_text": "MARKET DIGEST · Fri 27 Nov 2026, 16:01 Asia/Tbilisi\n\nTODAY IN BRIEF\nThe market is in a BEAR regime: SPY closed 1.6% below its 200-day\naverage. SPY is down 1.9% over 5 days. Worth a look today: NVDA, KO.\n\nWHAT MATTERS\n1. NVDA  155.38 · -5.9% today · -0.1% 5d · vol 1.2x\n   NVDA moved -5.9% on the day, -0.1% over 5 days (SPY -1.9% over 5\n   days)\n   What: Filed an 8-K (5.02 officer/director change). From the filing:\n   \"Departure of Directors or Certain Officers; Election of Directors;\n   Appointment of Certain Officers; Compensatory Arrangements of Certain\n   Officers.\"\n   Why it may matter: A large move next to a fresh company filing; the\n   filing may explain it. Leadership changes can signal a shift in\n   strategy or a problem.\n   Check next: Check whether the change is a planned succession or a\n   sudden departure, and whether the filing gives a reason.\n   Source: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm\n   News (27 Nov 15:56, Investor's Business Daily): Dow Jones Futures\n   Rise; Look For This Bullish Market Signal On Black Friday\n   News (27 Nov 15:46, Motley Fool): If You Put $10,000 in the Schwab\n   U.S. Dividend Equity ETF 10 Years Ago, Here’s What You’d Have Now\n   News (27 Nov 15:37, Simply Wall St.): AI Chips Update - AI Surge\n   Accelerates Semiconductor Growth Through 2026\n\n2. KO  97.59 · -0.0% today · -0.5% 5d · vol 1.2x\n   KO moved -0.0% on the day, -0.5% over 5 days (SPY -1.9% over 5 days)\n   What: Filed an 8-K (5.02 officer/director change). From the filing:\n   \"Elkins to Succeed John Murphy, Who Will Continue to Serve as\n   President of the Company\" \"financial officer of Coca-Cola April 2,\n   2027, succeeding John Murphy.\" \"Murphy, 64, intends to retire in\n   2027, with timing determined later to allow\"\n   Why it may matter: Leadership changes can signal a shift in strategy\n   or a problem.\n   Check next: Check whether the change is a planned succession or a\n   sudden departure, and whether the filing gives a reason.\n   Source: https://www.sec.gov/Archives/edgar/data/21344/000155278126000567/e26458_ko-8k.htm\n   News (27 Nov 14:26, Motley Fool): Warren Buffett's Successor, Greg\n   Abel, Has 47% of Berkshire Hathaway's $346 Billion Portfolio Invested\n   in 3 Proven Winners\n   News (27 Nov 01:33, Motley Fool): The Nasdaq Composite Is in a\n   Correction, but These 3 Dividend Stocks Are Near 52-Week Highs.\n   Here's Why They're Still Worth Buying Right Now.\n   News (26 Nov 19:30, Zacks): Coca-Cola (KO) Up 6.4% Since Last\n   Earnings Report: Can It Continue?\n\nBACKGROUND\n· AAPL: +0.6% over 5 days, roughly in line with the market. Nothing new\n  filed. Latest headline: \"iShares Russell 3000 ETF (IWV) Adds Apple and\n  Microsoft on Nov. 25\" (GuruFocus.com).\n· MSFT: -2.0% over 5 days, roughly in line with the market. Nothing new\n  filed. Latest headline: \"iShares Russell 3000 ETF (IWV) Adds Apple and\n  Microsoft on Nov. 25\" (GuruFocus.com).\n· JPM: -3.9% over 5 days, roughly in line with the market. Nothing new\n  filed. Latest headline: \"Banco Bradesco (BOVESPA:BBDC4) Stock Sees\n  Fair Value Cut As Analysts Turn More Cautious\" (Simply Wall St.).\n· Insider selling, last 30 days, no buying: AAPL $35.1M (2 people), KO\n  $16.5M (4 people), MSFT $6.6M (2 people), NVDA $4.5M (1 people).\n  Selling alone is weak evidence: insiders sell for taxes,\n  diversification and pre-planned programs.\n\nNUMBERS (last close 2026-11-25)\n        CLOSE     1D     5D   VOL\nKO      97.59  -0.0%  -0.5%  1.2x\nAAPL   354.07  +1.4%  +0.6%  0.8x\nNVDA   155.38  -5.9%  -0.1%  1.2x\nMSFT   496.13  +0.7%  -2.0%  0.8x\nJPM    317.10  +0.1%  -3.9%  1.0x\nSPY    718.78  -0.5%  -1.9%  1.1x\nRegime: BEAR (SPY 718.78 vs 200-day avg 730.62)\n\nFILINGS (last 7 days, excluding Form 4)\n24 Nov 01:35 KO 8-K 5.02 officer/director change\n  https://www.sec.gov/Archives/edgar/data/21344/000155278126000567/e26458_ko-8k.htm\n23 Nov 17:57 NVDA 8-K 5.02 officer/director change\n  https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm\n\nNEWS SENTIMENT (FinBERT, vs each stock's own baseline)\nKO    building baseline (5/20 days, 0 headlines); last 24h: 8 headlines\nAAPL  building baseline (5/20 days, 0 headlines); last 24h: 20 headlines\nNVDA  building baseline (5/20 days, 0 headlines); last 24h: 20 headlines\nMSFT  building baseline (5/20 days, 0 headlines); last 24h: 20 headlines\nJPM   building baseline (5/20 days, 0 headlines); last 24h: 7 headlines\nFinBERT isn't installed, so 299 of 299 collected headlines aren't\nscored. Install it once with: pip install -e .[sentiment]\n\nINSIDER OPEN-MARKET TRADES (last 30 days)\nAAPL: bought $0 (0), sold $35.1M (2)\nKO: bought $0 (0), sold $16.5M (4)\nMSFT: bought $0 (0), sold $6.6M (2)\nNVDA: bought $0 (0), sold $4.5M (1)\n\nNotes from fixed rules; quotes are verbatim from the filings.\nDecision support only, not financial advice."
+ "candidates": {
+  "run_date": "2026-11-28",
+  "age_days": 0,
+  "picks": [
+   {
+    "rank": 1,
+    "ticker": "SNDK",
+    "name": "Sandisk",
+    "cik": 2023554,
+    "score": 0.9534875974156937,
+    "market_cap": 12145820283.246536,
+    "sector": "Information Technology",
+    "reasons": [
+     "Sales +272% over the last 12 months ($29.0B)",
+     "Growth speeding up: latest quarter +378% vs +372% the quarter before",
+     "Operating margin 72%, +91.6 pts vs a year ago",
+     "Net cash: $5.1B more cash than debt",
+     "Cheap vs its sector: EV/sales 0.2x vs sector median 6.0x",
+     "Earnings yield 299% (operating profit / EV)",
+     "Free cash flow yield 143%"
+    ],
+    "warnings": [
+     "Sales more than doubled; check whether an acquisition explains it"
+    ],
+    "new": false,
+    "on_watchlist": false
+   },
+   {
+    "rank": 2,
+    "ticker": "MU",
+    "name": "Micron Technology",
+    "cik": 723125,
+    "score": 0.9193283750988963,
+    "market_cap": 731974260814.7185,
+    "sector": "Information Technology",
+    "reasons": [
+     "Sales +256% over the last 12 months ($133.2B)",
+     "Growth speeding up: latest quarter +379% vs +346% the quarter before",
+     "Operating margin 75%, +48.4 pts vs a year ago",
+     "Net cash: $35.6B more cash than debt",
+     "Earnings yield 14% (operating profit / EV)",
+     "Free cash flow yield 8%"
+    ],
+    "warnings": [
+     "Sales more than doubled; check whether an acquisition explains it"
+    ],
+    "new": false,
+    "on_watchlist": false
+   },
+   {
+    "rank": 3,
+    "ticker": "WDC",
+    "name": "Western Digital",
+    "cik": 106040,
+    "score": 0.7790245409488193,
+    "market_cap": 109343564624.33899,
+    "sector": "Information Technology",
+    "reasons": [
+     "Sales +43% over the last 12 months ($14.5B)",
+     "Growth speeding up: latest quarter +55% vs +44% the quarter before",
+     "Operating margin 39%, +11.8 pts vs a year ago",
+     "Net cash: $262M more cash than debt"
+    ],
+    "warnings": [],
+    "new": false,
+    "on_watchlist": false
+   },
+   {
+    "rank": 4,
+    "ticker": "NVDA",
+    "name": "Nvidia",
+    "cik": 1045810,
+    "score": 0.7693418987747095,
+    "market_cap": 3626809132385.254,
+    "sector": "Information Technology",
+    "reasons": [
+     "Sales +83% over the last 12 months ($303.0B)",
+     "Growth speeding up: latest quarter +106% vs +85% the quarter before",
+     "Operating margin 65%, +7.1 pts vs a year ago",
+     "Low debt: net debt 0.1x yearly operating profit (EBITDA)",
+     "Earnings yield 5% (operating profit / EV)"
+    ],
+    "warnings": [
+     "Latest report covers the period to 2026-07-26 (125 days ago)"
+    ],
+    "new": false,
+    "on_watchlist": true
+   },
+   {
+    "rank": 5,
+    "ticker": "EXE",
+    "name": "Expand Energy",
+    "cik": 895126,
+    "score": 0.7547412256043019,
+    "market_cap": 20197219377.77411,
+    "sector": "Energy",
+    "reasons": [
+     "Sales +28% over the last 12 months ($13.9B)",
+     "Growth speeding up: latest quarter +11% vs -20% the quarter before",
+     "Operating margin 26%, +13.4 pts vs a year ago",
+     "Low debt: net debt 0.7x yearly operating profit (EBITDA)",
+     "Cheap vs its sector: EV/sales 1.8x vs sector median 3.0x",
+     "Earnings yield 14% (operating profit / EV)"
+    ],
+    "warnings": [],
+    "new": false,
+    "on_watchlist": false
+   }
+  ]
+ },
+ "problems": [],
+ "code_commit": "3573465",
+ "digest_text": "MARKET DIGEST · Sat 28 Nov 2026, 17:32 Asia/Tbilisi\n\nTODAY IN BRIEF\nThe market is in a BEAR regime: SPY closed 0.4% below its 200-day\naverage. SPY is up 1.7% over 5 days. Worth a look today: NVDA, KO.\n\nWHAT MATTERS\n1. NVDA  150.49 · +0.8% today · +3.1% 5d · vol 0.5x\n   NVDA moved +0.8% on the day, +3.1% over 5 days (SPY +1.7% over 5\n   days)\n   What: Filed an 8-K (5.02 officer/director change). From the filing:\n   \"NVIDIA Board Reinstates Jensen Huang as President, CEO and Board\n   Director\" \"SANTA CLARA, Calif.—November 23, 2026—NVIDIA (NASDAQ:\n   NVDA) today announced that effective immediately, Jensen Huang has\n   been reinstated as President and Chief Executive Officer, and as a\n   member of the Board.\" \"The Board of Directors voted unanimously to\n   reinstate Mr. Huang following a series of discussions and meetings\n   with Mr. Huang, after which the Board was satisfied with respect to\n   Mr. Huang’s candor and ability to lead NVIDIA.\"\n   Why it may matter: Leadership changes can signal a shift in strategy\n   or a problem.\n   Check next: Check whether the change is a planned succession or a\n   sudden departure, and whether the filing gives a reason.\n   Source: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm\n   News (28 Nov 17:10, Motley Fool): The Smartest Way to Turn $5,000\n   Into Growing Dividend Income in 2027\n   News (28 Nov 17:02, Investor's Business Daily): Dow Jones Futures:\n   Tesla Leads 7 Buys After Bullish Market Move; Nvidia's Jensen Huang\n   On Capitol Hill\n   News (28 Nov 17:01, Motley Fool): If You'd Invested $10,000 in\n   Walmart Stock 20 Years Ago, Here's How Much You'd Have Today\n\n2. KO  97.40 · -0.2% today · +1.4% 5d · vol 0.5x\n   KO moved -0.2% on the day, +1.4% over 5 days (SPY +1.7% over 5 days)\n   What: Filed an 8-K (5.02 officer/director change). From the filing:\n   \"The Coca-Cola Company Names David Elkins as Incoming Chief Financial\n   Officer\" \"Elkins to Succeed John Murphy, Who Will Continue to Serve\n   as President of the Company\" \"financial officer of Coca-Cola April 2,\n   2027, succeeding John Murphy.\"\n   Why it may matter: Leadership changes can signal a shift in strategy\n   or a problem.\n   Check next: Check whether the change is a planned succession or a\n   sudden departure, and whether the filing gives a reason.\n   Source: https://www.sec.gov/Archives/edgar/data/21344/000155278126000567/e26458_ko-8k.htm\n   News (28 Nov 15:12, Motley Fool): The Best 3 Dividend-Raising Stocks\n   to Own Until 2030\n   News (28 Nov 07:41, TIKR): 3 Reasons I’d Be Nervous Buying Coca-\n   Cola’s Stock Today\n   News (27 Nov 20:34, 24/7 Wall St.): Own SCHD? These 6 Dividend\n   Aristocrats Are Protecting Your Income for 2027\n\nBACKGROUND\n· AAPL: +2.7% over 5 days, roughly in line with the market. Nothing new\n  filed. Latest headline: \"Apple, Amgen Lead 5 Dow Jones Stocks Near Buy\n  Points\" (Investor's Business Daily).\n· MSFT: -1.1% over 5 days, roughly in line with the market. Nothing new\n  filed. Latest headline: \"Bad News for Anthropic: OpenAI Nearly Matches\n  Claude Opus 5.5 at “Under a Fifth of the Cost,” per SemiAnalysis\"\n  (TIKR).\n· JPM: +0.9% over 5 days, roughly in line with the market. Nothing new\n  filed. Latest headline: \"JPMorgan Plans a Private Club for Well-Heeled\n  Clients in a 1930s Branch\" (The Wall Street Journal).\n· Insider selling, last 30 days, no buying: AAPL $35.1M (2 people), KO\n  $16.5M (4 people), MSFT $6.6M (2 people), NVDA $4.5M (1 person).\n  Selling alone is weak evidence: insiders sell for taxes,\n  diversification and pre-planned programs.\n\nNUMBERS (last close 2026-11-27)\n        CLOSE     1D     5D   VOL\nKO      97.40  -0.2%  +1.4%  0.5x\nAAPL   358.54  +0.8%  +2.7%  0.4x\nNVDA   150.49  +0.8%  +3.1%  0.5x\nMSFT   492.85  +0.6%  -1.1%  0.4x\nJPM    322.96  +2.0%  +0.9%  0.5x\nSPY    728.32  +1.6%  +1.7%  0.6x\nRegime: BEAR (SPY 728.32 vs 200-day avg 730.98)\n\nNEWS SENTIMENT (FinBERT, vs each stock's own baseline)\nKO    positive +0.17 (11 headlines, last 24h) · baseline 6/20 days\nAAPL  neutral -0.08 (20 headlines, last 24h) · baseline 6/20 days\nNVDA  neutral +0.03 (20 headlines, last 24h) · baseline 6/20 days\nMSFT  neutral +0.06 (19 headlines, last 24h) · baseline 6/20 days\nJPM   neutral +0.01 (10 headlines, last 24h) · baseline 6/20 days\nBaselines are still building: signals start after 20 days of headlines\n(the first around 12 Dec). Until then the number is today's raw FinBERT\ntone (-1 to +1), which on its own says little.\n\nFILINGS (last 7 days, excluding Form 4)\n24 Nov 01:35 KO 8-K 5.02 officer/director change\n  https://www.sec.gov/Archives/edgar/data/21344/000155278126000567/e26458_ko-8k.htm\n23 Nov 17:57 NVDA 8-K 5.02 officer/director change\n  https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm\n\nINSIDER OPEN-MARKET TRADES (last 30 days)\nAAPL: bought $0 (0), sold $35.1M (2)\nKO: bought $0 (0), sold $16.5M (4)\nMSFT: bought $0 (0), sold $6.6M (2)\nNVDA: bought $0 (0), sold $4.5M (1)\n\nNEW CANDIDATES (from the weekly S&P 500 screen of 28 Nov, top 5 of 10)\n1. SNDK Sandisk ($12.1B, Information Technology) · score 0.95\n   + Sales +272% over the last 12 months ($29.0B)\n   ! Sales more than doubled; check whether an acquisition explains it\n2. MU Micron Technology ($732.0B, Information Technology) · score 0.92\n   + Sales +256% over the last 12 months ($133.2B)\n   ! Sales more than doubled; check whether an acquisition explains it\n3. WDC Western Digital ($109.3B, Information Technology) · score 0.78\n   + Sales +43% over the last 12 months ($14.5B)\n4. NVDA Nvidia ($3626.8B, Information Technology) · score 0.77 [on your\n   watchlist]\n   + Sales +83% over the last 12 months ($303.0B)\n   ! Latest report covers the period to 2026-07-26 (125 days ago)\n5. EXE Expand Energy ($20.2B, Energy) · score 0.75\n   + Sales +28% over the last 12 months ($13.9B)\nFull reasons and warnings are in the weekly screen message. A screen\nranks how companies look on paper; it doesn't predict prices.\n\nNotes from fixed rules; quotes are verbatim from the filings.\nDecision support only, not financial advice."
 }
