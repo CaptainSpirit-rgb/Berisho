@@ -55,6 +55,9 @@ def build_export(
             if d.candidates
             else None
         ),
+        # Data problems of this run (failed collectors, stale prices, old app version).
+        "problems": d.warnings(),
+        "code_commit": d.code_commit,
         "digest_text": render_text(d, a),
     }
 
@@ -68,6 +71,32 @@ def export_files(data: dict[str, Any]) -> dict[str, bytes]:
 
 class GitPushError(RuntimeError):
     pass
+
+
+def code_status(repo: Path, remote: str = "origin", branch: str = "main") -> dict[str, Any]:
+    """Which commit this copy of the app runs and how far it is behind GitHub main. A PC
+    that never runs ``git pull`` quietly misses every fix and new section."""
+    status: dict[str, Any] = {"commit": None, "behind_main": None}
+    try:
+        status["commit"] = _git(repo, "rev-parse", "--short", "HEAD")
+        _git(repo, "fetch", "-q", remote, f"+refs/heads/{branch}:refs/remotes/{remote}/{branch}")
+        status["behind_main"] = int(
+            _git(repo, "rev-list", "--count", f"HEAD..refs/remotes/{remote}/{branch}")
+        )
+    except (GitPushError, OSError, ValueError) as exc:
+        log.warning("Could not check the app version: %s", exc)
+    return status
+
+
+def behind_warning(status: dict[str, Any]) -> str | None:
+    n = status.get("behind_main")
+    if not n:
+        return None
+    return (
+        f"This PC runs an old copy of the app ({n} commit{'s' if n != 1 else ''} behind "
+        "GitHub main), so newer sections and fixes are missing. In the Berisho folder run: "
+        "git pull"
+    )
 
 
 def _git(repo: Path, *args: str, env: dict | None = None, input_: bytes | None = None) -> str:

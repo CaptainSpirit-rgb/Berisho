@@ -27,12 +27,14 @@ from market_intel.screener.screen import fmt_money
 DISCLAIMER = "Decision support only, not financial advice."
 
 
-def _stats(row: TickerRow | None) -> str:
+def _stats(row: TickerRow | None, as_of=None) -> str:
     if row is None or row.close is None:
         return "no price data"
+    late = as_of and row.trade_date and row.trade_date < as_of
     parts = [
         f"{row.close:.2f}",
-        f"{_pct(row.change_1d_pct)} today",
+        f"{_pct(row.change_1d_pct)} "
+        + (f"on {row.trade_date.day} {row.trade_date:%b}" if late else "today"),
         f"{_pct(row.change_5d_pct)} 5d",
     ]
     if row.volume_ratio is not None:
@@ -168,13 +170,19 @@ def render_text(d: Digest, a: Analysis, width: int = 72) -> str:
     sub = textwrap.TextWrapper(width=width, initial_indent="   ", subsequent_indent="   ")
     out = [f"MARKET DIGEST · {local_now:%a %d %b %Y, %H:%M} {tz.key}", ""]
 
+    warnings = d.warnings()
+    if warnings:
+        out.append("DATA PROBLEMS")
+        for w in warnings:
+            out += textwrap.wrap(w, width, initial_indent="! ", subsequent_indent="  ")
+        out.append("")
     out += ["TODAY IN BRIEF", *wrap.wrap(a.summary), ""]
 
     out.append("WHAT MATTERS")
     if not a.items:
         out.append("Nothing stands out today.")
     for n, item in enumerate(a.items, 1):
-        out.append(f"{n}. {item.symbol}  {_stats(_row(d, item.symbol))}")
+        out.append(f"{n}. {item.symbol}  {_stats(_row(d, item.symbol), d.as_of)}")
         out += sub.wrap(item.headline)
         for label, text in _item_fields(item):
             out += sub.wrap(f"{label}: {text}")
@@ -249,14 +257,17 @@ def render_html(d: Digest, a: Analysis) -> str:
         f"<b>Market digest</b> · {local_now:%a %d %b, %H:%M} Tbilisi"
         if tz.key == "Asia/Tbilisi"
         else f"<b>Market digest</b> · {local_now:%a %d %b, %H:%M} {_e(tz.key)}",
-        f"<b>Today in brief</b>\n{_e(a.summary)}",
     ]
+    warnings = d.warnings()
+    if warnings:
+        blocks.append("<b>⚠️ Data problems</b>\n" + "\n".join(f"• {_e(w)}" for w in warnings))
+    blocks.append(f"<b>Today in brief</b>\n{_e(a.summary)}")
 
     if a.items:
         blocks.append("<b>What matters</b>")
         for n, item in enumerate(a.items, 1):
             lines = [
-                f"<b>{n}. {_e(item.symbol)}</b>  {_e(_stats(_row(d, item.symbol)))}",
+                f"<b>{n}. {_e(item.symbol)}</b>  {_e(_stats(_row(d, item.symbol), d.as_of))}",
                 f"<i>{_e(item.headline)}</i>",
             ]
             lines += [f"<b>{_e(k)}:</b> {_e(v)}" for k, v in _item_fields(item)]

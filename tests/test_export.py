@@ -71,3 +71,26 @@ def test_push_failure_raises(tmp_path):
     git(work, "config", "user.name", "Test")
     with pytest.raises(export.GitPushError):
         export.push_to_branch(work, {"latest.json": b"x"})  # no remote
+
+
+def test_code_status_counts_commits_behind_main(repo, tmp_path, real_code_status):
+    work, remote = repo
+    assert real_code_status(work) == {
+        "commit": git(work, "rev-parse", "--short", "HEAD"),
+        "behind_main": 0,
+    }
+    other = tmp_path / "other"
+    git(tmp_path, "clone", "-q", "-b", "main", str(remote), str(other))
+    git(other, "config", "user.email", "t@example.com")
+    git(other, "config", "user.name", "Test")
+    for n in range(2):
+        git(other, "commit", "-q", "--allow-empty", "-m", f"fix {n}")
+    git(other, "push", "-q", "origin", "main")
+    status = real_code_status(work)
+    assert status["behind_main"] == 2
+    assert "2 commits behind" in export.behind_warning(status)
+    assert export.behind_warning({"behind_main": 0}) is None
+
+
+def test_code_status_without_git_is_unknown(tmp_path, real_code_status):
+    assert real_code_status(tmp_path) == {"commit": None, "behind_main": None}
