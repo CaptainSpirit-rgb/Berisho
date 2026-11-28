@@ -113,3 +113,54 @@ def test_check_next_is_specific_to_the_filing(con):
     a = analysis.rule_based(d, settings)
     assert "outlook/guidance" in a.items[0].check_next  # NVDA results
     assert "planned succession" in a.items[1].check_next  # JPM officer change
+
+
+def test_highlights_skip_item_headings_and_keep_titles_whole():
+    text = (
+        "Item 5.02. Departure of Directors or Certain Officers; Election of Directors; "
+        "Appointment of Certain Officers.\n"
+        "The Board voted unanimously to reinstate Mr. Huang as Chief Executive Officer, "
+        "effective immediately.\n"
+        "A copy of the press release is attached as Exhibit 99.1 to this report."
+    )
+    assert analysis.highlights(text, "5.02") == [
+        "The Board voted unanimously to reinstate Mr. Huang as Chief Executive Officer, "
+        "effective immediately."
+    ]
+
+
+def test_lead_sentences_when_no_keyword_matches():
+    text = (
+        "Item 8.01. Other Events.\n"
+        "ACME today announced a $2 billion share repurchase program approved by its board.\n"
+        "Short."
+    )
+    assert analysis.highlights(text, "8.01") == []
+    assert analysis.lead_sentences(text) == [
+        "ACME today announced a $2 billion share repurchase program approved by its board."
+    ]
+
+
+def test_stale_prices_are_flagged_and_dated(con):
+    import datetime as dt
+
+    build(con)
+    # NVDA's newest bar (19 Nov) is missing, as when its fetch failed.
+    con.execute("DELETE FROM prices_daily WHERE symbol = 'NVDA' AND trade_date = '2026-11-19'")
+    settings = config.load_settings()
+    d = digest.build_digest(con, WATCH, settings, now=NOW)
+    assert [r.symbol for r in d.lagging()] == ["NVDA"]
+    warning = d.warnings()[0]
+    assert "NVDA only to 18 Nov" in warning and "newest close is 19 Nov" in warning
+    text = render.render_text(d, analysis.rule_based(d, settings))
+    assert text.index("DATA PROBLEMS") < text.index("TODAY IN BRIEF")
+    assert "⚠️ Data problems" in render.render_html(d, analysis.rule_based(d, settings))
+    assert d.as_of == dt.date(2026, 11, 19)
+
+
+def test_run_problems_show_at_the_top(con):
+    d, settings = make(con)
+    assert d.warnings() == []
+    d.problems = ["This PC runs an old copy of the app (3 commits behind GitHub main)."]
+    text = render.render_text(d, analysis.rule_based(d, settings))
+    assert text.startswith("MARKET DIGEST") and "DATA PROBLEMS\n! This PC runs" in text

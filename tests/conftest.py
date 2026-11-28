@@ -16,3 +16,14 @@ def con():
     db.init_schema(connection)
     yield connection
     connection.close()
+
+
+@pytest.fixture(autouse=True)
+def real_code_status(monkeypatch):
+    """The CLI checks whether this copy is behind GitHub main (a git fetch). Tests stay
+    offline; the real check is yielded for test_export, which runs it on a local remote."""
+    from market_intel.delivery import export
+
+    real = export.code_status
+    monkeypatch.setattr(export, "code_status", lambda repo, **kw: {"commit": None})
+    return real

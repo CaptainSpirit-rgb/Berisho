@@ -54,8 +54,25 @@ def test_rerun_is_idempotent_and_incremental(con):
 
 def test_one_symbol_failing_does_not_stop_others(con):
     fetch = FakeFetcher({"GS": [bar("GS", TODAY, 500.0)]}, fail={"AAPL"})
-    result = prices.collect_prices(con, ["AAPL", "GS"], fetch, today=TODAY)
+    slept = []
+    result = prices.collect_prices(con, ["AAPL", "GS"], fetch, today=TODAY, sleep=slept.append)
     assert result == {"AAPL": -1, "GS": 1}
+    assert [c[0] for c in fetch.calls] == ["AAPL", "AAPL", "AAPL", "GS"]  # retried twice
+    assert slept == list(prices.RETRY_DELAYS_SECONDS)
+
+
+def test_a_failed_fetch_that_works_on_retry_is_stored(con):
+    class Flaky(FakeFetcher):
+        def __call__(self, symbol, start, end):
+            if not self.calls:
+                self.calls.append((symbol, start, end))
+                raise ConnectionError("Too Many Requests")
+            return super().__call__(symbol, start, end)
+
+    fetch = Flaky({"AAPL": [bar("AAPL", TODAY, 100.0)]})
+    assert prices.collect_prices(con, ["AAPL"], fetch, today=TODAY, sleep=lambda s: None) == {
+        "AAPL": 1
+    }
 
 
 def test_bars_without_close_are_skipped(con):

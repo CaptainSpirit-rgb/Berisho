@@ -86,11 +86,39 @@ class Digest:
     sentiment: list[tuple[str, str]] = field(default_factory=list)  # (symbol, line); [] = no news
     sentiment_note: str = ""  # e.g. FinBERT not installed, or baselines still building
     candidates: Candidates | None = None  # latest saved weekly screen
+    problems: list[str] = field(default_factory=list)  # run problems, shown at the top
+    code_commit: str | None = None  # the app version that built this digest
+
+    def lagging(self) -> list[TickerRow]:
+        """Rows whose last bar is older than the newest one: their price fetch failed or
+        Yahoo hasn't published the day yet, so their "1D" is for an earlier day."""
+        newest = self.as_of
+        rows = list(self.rows) + ([self.market] if self.market else [])
+        return [r for r in rows if r.trade_date and newest and r.trade_date < newest]
 
     @property
     def as_of(self) -> dt.date | None:
         dates = [r.trade_date for r in self.rows if r.trade_date]
         return max(dates) if dates else None
+
+    def warnings(self) -> list[str]:
+        """Data problems to show before the analysis, so a thin digest says why."""
+        out = list(self.problems)
+        late = self.lagging()
+        if late:
+            by_day: dict[dt.date, list[str]] = {}
+            for r in late:
+                by_day.setdefault(r.trade_date, []).append(r.symbol)
+            parts = [
+                f"{', '.join(syms)} only to {day.day} {day:%b}"
+                for day, syms in sorted(by_day.items())
+            ]
+            out.append(
+                f"Prices are not up to date: the newest close is {self.as_of.day} "
+                f"{self.as_of:%b}, but {'; '.join(parts)}. Their 1-day moves are for that "
+                "earlier day. The price fetch probably failed; rerun run-daily."
+            )
+        return out
 
 
 def describe_items(items: str | None) -> str:

@@ -111,7 +111,21 @@ HIGHLIGHT_WORDS = {
         "expects",
         "expected to",
     ),
-    "5.02": ("resign", "retire", "appoint", "elected", "named", "succeed", "depart", "terminat"),
+    "5.02": (
+        "resign",
+        "retire",
+        "appoint",
+        "elected",
+        "named",
+        "succeed",
+        "depart",
+        "terminat",
+        "reinstat",
+        "step down",
+        "interim",
+        "chief executive",
+        "chief financial",
+    ),
     "1.01": ("agreement", "acquire", "merger"),
     "2.01": ("acquisition", "completed", "disposition"),
     "2.05": ("restructuring", "workforce", "charges"),
@@ -132,8 +146,21 @@ BOILERPLATE = (
     "pursuant to",
     "incorporated by reference",
     "safe harbor",
+    # 8-K item titles and exhibit lists: they name the event type but say nothing about it
+    "departure of directors or certain officers",
+    "results of operations and financial condition",
+    "entry into a material definitive agreement",
+    "financial statements and exhibits",
+    "regulation fd disclosure",
+    "press release, dated",
+    "attached as exhibit",
+    "furnished as exhibit",
+    "filed as exhibit",
 )
-_SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z(\"])")
+_ITEM_HEADING = re.compile(r"^(item\s+\d+\.\d+|exhibit\s+\d)", re.IGNORECASE)
+# Split after . ! ? but not after a title or company abbreviation ("Mr. Huang", "Co. said").
+_ABBREV = ("Mr", "Ms", "Mrs", "Dr", "Jr", "Sr", "St", "Co", "Inc", "Corp", "Ltd", "No", "vs")
+_SENTENCE = re.compile("".join(rf"(?<!\b{a}\.)" for a in _ABBREV) + r"(?<=[.!?])\s+(?=[A-Z(\"])")
 
 
 def highlights(
@@ -147,22 +174,45 @@ def highlights(
     if not words or not text:
         return []
     picked = []
+    for sentence in _sentences(text):
+        if 25 <= len(sentence) <= max_len and any(w in sentence.lower() for w in words):
+            if sentence not in picked:
+                picked.append(sentence)
+        if len(picked) >= max_sentences:
+            break
+    return picked
+
+
+def _sentences(text: str):
+    """Sentences of a filing, without SEC boilerplate or item headings."""
     for line in html.unescape(html.unescape(text)).splitlines():  # some are double-escaped
         for sentence in _SENTENCE.split(line):
             sentence = sentence.strip().lstrip("•·▪-–* ").strip()
             low = sentence.lower()
-            if any(b in low for b in BOILERPLATE):
+            if _ITEM_HEADING.match(sentence) or any(b in low for b in BOILERPLATE):
                 continue
-            if 25 <= len(sentence) <= max_len and any(w in low for w in words):
-                if sentence not in picked:
-                    picked.append(sentence)
-            if len(picked) >= max_sentences:
-                return picked
+            yield sentence
+
+
+def lead_sentences(text: str, max_sentences: int = 2, min_len: int = 60, max_len: int = 300):
+    """The first real sentences of a filing (the press release comes first), used when no
+    sentence matches the item's key words, so the note still says what happened."""
+    picked = []
+    for sentence in _sentences(text):
+        if min_len <= len(sentence) <= max_len and sentence[-1:] in '.!?"”':
+            picked.append(sentence)
+        if len(picked) >= max_sentences:
+            break
     return picked
 
 
-def _move_text(row: TickerRow, market: TickerRow | None) -> str:
-    parts = [f"{_pct(row.change_1d_pct)} on the day", f"{_pct(row.change_5d_pct)} over 5 days"]
+def _move_text(row: TickerRow, market: TickerRow | None, as_of=None) -> str:
+    day = (
+        f"on {row.trade_date.day} {row.trade_date:%b}"
+        if as_of and row.trade_date and row.trade_date < as_of
+        else "on the day"
+    )
+    parts = [f"{_pct(row.change_1d_pct)} {day}", f"{_pct(row.change_5d_pct)} over 5 days"]
     text = ", ".join(parts)
     if row.volume_ratio is not None and row.volume_ratio >= 1.5:
         text += f", on {row.volume_ratio:.1f}x normal volume"
@@ -212,11 +262,12 @@ def rule_based(
     items = []
     for _, _, row, big, eight_ks, buys, other_flags in candidates[:max_items]:
         what, why, check, sources = [], [], [], []
-        what.append(f"{row.symbol} moved {_move_text(row, d.market)}.")
+        what.append(f"{row.symbol} moved {_move_text(row, d.market, d.as_of)}.")
         for f in eight_ks:
             desc = describe_items(f["items"]) or "no item numbers"
             what.append(f"Filed an {f['form_type']} ({desc}).")
-            quotes = highlights(filing_text(f["accession_no"]), f["items"]) if filing_text else []
+            text = filing_text(f["accession_no"]) if filing_text else ""
+            quotes = highlights(text, f["items"]) or lead_sentences(text)
             if quotes:
                 what.append("From the filing: " + " ".join(f'"{q}"' for q in quotes))
             if f["url"]:
@@ -310,7 +361,9 @@ def rule_based(
     sellers = [i for i in d.insiders if i["sellers"] and not i["buyers"]]
     if sellers:
         listing = ", ".join(
-            f"{i['symbol']} {_money(i['sell_value'])} ({i['sellers']} people)" for i in sellers
+            f"{i['symbol']} {_money(i['sell_value'])} "
+            f"({i['sellers']} {'person' if i['sellers'] == 1 else 'people'})"
+            for i in sellers
         )
         background.append(
             f"Insider selling, last {d.windows.get('insiders', 30)} days, no buying: {listing}. "

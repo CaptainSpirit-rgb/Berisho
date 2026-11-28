@@ -179,12 +179,13 @@ def _score_sentiment(con, settings: dict, required: bool = False) -> bool:
     return True
 
 
-def _build(con, args: argparse.Namespace):
+def _build(con, args: argparse.Namespace, problems: list[str] | None = None):
     from market_intel.delivery import analysis, digest
 
     config.load_env()
     settings = config.load_settings()
     d = digest.build_digest(con, config.load_watchlist(), settings)
+    d.problems = list(problems or [])
     if getattr(args, "no_llm", False):
         a, reason = None, "--no-llm was given"
     else:
@@ -199,13 +200,24 @@ def _build(con, args: argparse.Namespace):
     return d, a, settings
 
 
-def _deliver_digest(con, args: argparse.Namespace, export: bool = False) -> bool:
+def _deliver_digest(
+    con, args: argparse.Namespace, export: bool = False, problems: list[str] | None = None
+) -> bool:
     """Print the digest (--dry-run) or send it to Telegram. If sending fails, the digest is
     printed to the console instead so the run's output isn't lost, and False is returned.
-    With ``export`` (run-daily, not dry run), the day's data file is also pushed."""
+    With ``export`` (run-daily, not dry run), the day's data file is also pushed.
+    ``problems`` (failed collectors etc.) are shown at the top of the digest."""
+    from market_intel.delivery import export as export_mod
     from market_intel.delivery import render
 
-    d, a, settings = _build(con, args)
+    problems = list(problems or [])
+    version = export_mod.code_status(config.REPO_ROOT)
+    behind = export_mod.behind_warning(version)
+    if behind:
+        log.warning("%s", behind)
+        problems.append(behind)
+    d, a, settings = _build(con, args, problems)
+    d.code_commit = version.get("commit")
     exported = True
     if export and not args.dry_run and settings.get("export", {}).get("push", False):
         exported = _export_data(con, d, a, settings)
@@ -320,7 +332,16 @@ def cmd_run_daily(args: argparse.Namespace) -> int:
     ok_filings = _collect_filings(con, settings)
     ok_news = _collect_news(con)
     ok_sentiment = _score_sentiment(con, settings)
-    ok_sent = _deliver_digest(con, args, export=True)
+    problems = [
+        text
+        for ok, text in (
+            (ok_prices, "Some prices could not be fetched from Yahoo (see the run log)."),
+            (ok_filings, "Some SEC filings could not be fetched (see the run log)."),
+            (ok_news, "Some news headlines could not be fetched."),
+        )
+        if not ok
+    ]
+    ok_sent = _deliver_digest(con, args, export=True, problems=problems)
     con.close()
     return 0 if ok_prices and ok_filings and ok_news and ok_sentiment and ok_sent else 1
 
@@ -584,7 +605,8 @@ def _build_packets(con, settings: dict, run_dir, fetch: bool):
     if manifest["holdings_not_on_watchlist"]:
         log.warning(
             "Holdings not on the watchlist get no filings or news: %s (add them to "
-            "config/watchlist.yaml)", ", ".join(manifest["holdings_not_on_watchlist"])
+            "config/watchlist.yaml)",
+            ", ".join(manifest["holdings_not_on_watchlist"]),
         )
     return manifest
 
@@ -651,8 +673,9 @@ def _send_research(con, settings: dict, run_dir, dry_run: bool) -> bool:
 def cmd_research_send(args: argparse.Namespace) -> int:
     settings = config.load_settings()
     con = _open_db(args)
-    ok = _send_research(con, settings, _research_dir(settings, args.date, newest=True),
-                        args.dry_run)
+    ok = _send_research(
+        con, settings, _research_dir(settings, args.date, newest=True), args.dry_run
+    )
     con.close()
     return 0 if ok else 1
 
@@ -814,9 +837,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--dry-run", action="store_true", help="Print instead of sending")
     p.set_defaults(func=cmd_research_send)
 
-    p = sub.add_parser(
-        "research-run", help="Packets, agents (Claude Code), checks, then Telegram"
-    )
+    p = sub.add_parser("research-run", help="Packets, agents (Claude Code), checks, then Telegram")
     p.add_argument("--db", help="Override the database path")
     p.add_argument("--dry-run", action="store_true", help="Print instead of sending")
     p.add_argument("--no-fetch", action="store_true", help="Don't fetch missing SEC financials")

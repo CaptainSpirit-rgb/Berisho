@@ -92,6 +92,20 @@ schtasks /Create /TN "Berisho daily" /SC WEEKLY /D MON,TUE,WED,THU,FRI /ST 16:00
 
 The PC must be on (awake) at 16:00. Check a run with `schtasks /Run /TN "Berisho daily"`.
 
+### If the digest looks incomplete
+
+The digest starts with a **Data problems** block whenever it knows why it is thin:
+
+- *"This PC runs an old copy of the app (N commits behind GitHub main)"*: sections such as
+  New candidates only exist in newer code. Run `git pull` in the Berisho folder.
+- *"Prices are not up to date"*: Yahoo refused or skipped some symbols (each is retried
+  twice). Rerun `market-intel run-daily`; their 1-day moves are dated, not called "today".
+- *"Some SEC filings could not be fetched"*: check the run log and `SEC_USER_AGENT` in `.env`.
+
+News sentiment stays empty until FinBERT is installed (`pip install -e .[sentiment]`,
+about 2 GB with torch), and New candidates stays empty until `market-intel run-weekly`
+has saved a screen once.
+
 ## Research desk: multi-agent analysis (Stage 1, free on the Claude subscription)
 
 A second daily message, **"Research desk"**, written by a small team of Claude agents and

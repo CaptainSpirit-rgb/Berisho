@@ -14,6 +14,7 @@ from __future__ import annotations
 import datetime as dt
 import logging
 import math
+import time
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
@@ -23,6 +24,7 @@ log = logging.getLogger(__name__)
 
 DEFAULT_LOOKBACK_DAYS = 400  # calendar days; ~275 trading days covers a 200-day MA
 REFETCH_OVERLAP_DAYS = 5
+RETRY_DELAYS_SECONDS = (5, 20)  # Yahoo often refuses a burst of requests; wait and retry
 
 
 @dataclass(frozen=True)
@@ -113,10 +115,13 @@ def collect_prices(
     source: str = "yfinance",
     today: dt.date | None = None,
     lookback_days: int = DEFAULT_LOOKBACK_DAYS,
+    retry_delays: tuple[float, ...] = RETRY_DELAYS_SECONDS,
+    sleep: Callable[[float], None] = time.sleep,
 ) -> dict[str, int]:
     """Collect daily bars for each symbol. Returns rows upserted per symbol.
 
-    A failure for one symbol is logged and recorded as -1 so the others still run.
+    A failed fetch is retried after each of ``retry_delays`` (Yahoo rate-limits bursts).
+    A symbol that still fails is logged and recorded as -1 so the others still run.
     """
     today = today or dt.datetime.now(dt.UTC).date()
     end = today + dt.timedelta(days=1)  # fetchers treat end as exclusive
@@ -128,10 +133,19 @@ def collect_prices(
             if last
             else today - dt.timedelta(days=lookback_days)
         )
-        try:
-            bars = fetcher(symbol, start, end)
-        except Exception:
-            log.exception("Price fetch failed for %s", symbol)
+        bars = None
+        for attempt, delay in enumerate((0.0, *retry_delays)):
+            if delay:
+                sleep(delay)
+            try:
+                bars = fetcher(symbol, start, end)
+                break
+            except Exception as exc:
+                if attempt == len(retry_delays):
+                    log.exception("Price fetch failed for %s", symbol)
+                else:
+                    log.warning("Price fetch for %s failed (%s); retrying", symbol, exc)
+        if bars is None:
             results[symbol] = -1
             continue
         results[symbol] = upsert_bars(con, bars, source)
