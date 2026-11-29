@@ -235,3 +235,10 @@ CREATE TABLE IF NOT EXISTS stances (
     created_at  TIMESTAMP NOT NULL DEFAULT current_timestamp,
     PRIMARY KEY (run_date, ticker)
 );
+
+-- Next earnings date per stock (Yahoo calendar, best effort), for "what to watch next".
+CREATE TABLE IF NOT EXISTS earnings_calendar (
+    symbol         VARCHAR PRIMARY KEY,
+    earnings_date  DATE,                  -- next expected report date (may be an estimate)
+    fetched_at     TIMESTAMP NOT NULL     -- UTC
+);

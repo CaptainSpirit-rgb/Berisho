@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 CONFIDENCE = ["low", "medium", "high"]
+BRIEF_KEYS = ["changed", "matters", "attention"]  # the report's three opening lines
 THESIS_STATUS = ["intact", "weakening", "broken", "no_thesis"]
 
 _MONTHS = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?"
@@ -258,6 +259,15 @@ def validate_item(
     out["held"] = held
     for key in ("headline", "what_happened", "change_view_if", "check_next", "horizon"):
         out[key] = _check_prose(item.get(key), ctx, res, f"{where}.{key}")
+    move = item.get("move")
+    if isinstance(move, dict):
+        cleaned_move = _claims([move], "text", ctx, res, f"{where}.move")
+        out["move"] = cleaned_move[0] if cleaned_move else None
+    else:
+        out["move"] = None
+        if move:
+            res.add(f"{where}.move", "move must be {text, source_ids}; removed")
+    out["watch_next"] = _claims(item.get("watch_next"), "text", ctx, res, f"{where}.watch_next")
     out["reasons"] = _claims(item.get("reasons"), "text", ctx, res, f"{where}.reasons")
     out["bull"] = _claims(item.get("bull"), "text", ctx, res, f"{where}.bull")
     out["bear"] = _claims(item.get("bear"), "text", ctx, res, f"{where}.bear")
@@ -362,9 +372,14 @@ def validate_run(run_dir: Path) -> tuple[dict[str, Any] | None, dict[str, Any]]:
             # Prose across tickers may quote any packet or the portfolio summary.
             portfolio_nums: list[float] = []
             _collect_values(manifest.get("portfolio"), portfolio_nums)
+            market = manifest.get("market") or {}
+            market_nums: list[float] = []
+            _collect_values({k: v for k, v in market.items() if k != "sources"}, market_nums)
+            portfolio_nums += market_nums
             everything = Context(
                 {}, [n for c in contexts.values() for n in c.numbers] + portfolio_nums
             )
+            market_ctx = Context(market.get("sources") or {}, market_nums)
             held = {t["symbol"]: t["held"] for t in manifest["tickers"]}
             depth = {t["symbol"]: t["depth"] for t in manifest["tickers"]}
             final = {
@@ -374,8 +389,26 @@ def validate_run(run_dir: Path) -> tuple[dict[str, Any] | None, dict[str, Any]]:
                 "portfolio_note": _check_prose(
                     raw.get("portfolio_note"), everything, res, "final.portfolio_note"
                 ),
+                "brief": None,
+                "market_context": None,
                 "items": [],
             }
+            brief = raw.get("brief")
+            if isinstance(brief, dict):
+                final["brief"] = {
+                    k: _check_prose(brief.get(k), everything, res, f"final.brief.{k}")
+                    for k in BRIEF_KEYS
+                }
+                if not final["summary"]:
+                    final["summary"] = " ".join(v for v in final["brief"].values() if v)
+            mc = raw.get("market_context")
+            if isinstance(mc, dict):
+                cleaned_mc = _claims([mc], "text", market_ctx, res, "final.market_context")
+                if cleaned_mc:
+                    final["market_context"] = cleaned_mc[0]
+                    final["market_context"]["_sources"] = {
+                        sid: market_ctx.sources[sid] for sid in cleaned_mc[0]["source_ids"]
+                    }
             for i, item in enumerate(raw.get("items") or []):
                 sym = str(item.get("ticker", "")).upper()
                 if sym not in contexts:
@@ -388,7 +421,9 @@ def validate_run(run_dir: Path) -> tuple[dict[str, Any] | None, dict[str, Any]]:
                 cleaned["_sources"] = {
                     sid: contexts[sym].sources[sid]
                     for c in (
-                        cleaned["reasons"]
+                        ([cleaned["move"]] if cleaned.get("move") else [])
+                        + cleaned["watch_next"]
+                        + cleaned["reasons"]
                         + cleaned["bull"]
                         + cleaned["bear"]
                         + ([cleaned["trend"]] if cleaned.get("trend") else [])

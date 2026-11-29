@@ -45,6 +45,9 @@ def _price_symbols(settings: dict) -> list[str]:
     if benchmark:
         symbols.append(benchmark)
     symbols += [s.sector_etf for s in watchlist if s.sector_etf]
+    from market_intel.research.market import index_symbols
+
+    symbols += index_symbols(settings)  # S&P 500 and Nasdaq for the report's market line
     return list(dict.fromkeys(symbols))
 
 
@@ -127,6 +130,20 @@ def _collect_news(con) -> bool:
     return not failed
 
 
+def _collect_calendar(con, settings: dict) -> None:
+    """Next earnings dates (Yahoo, best effort): a failure only logs a warning."""
+    from market_intel.collectors import calendar
+
+    symbols = [s.symbol for s in config.load_watchlist()]
+    symbols += [p.symbol for p in _positions(settings)]
+    found = calendar.collect_calendar(con, list(dict.fromkeys(symbols)))
+    known = {s: d for s, d in found.items() if d}
+    log.info(
+        "Next earnings dates: %s",
+        ", ".join(f"{s} {d}" for s, d in known.items()) or "none found",
+    )
+
+
 def _export_data(con, d, a, settings: dict) -> bool:
     """Push the day's data file to the digest-data branch for the scheduled Claude run."""
     from market_intel.delivery import export
@@ -200,15 +217,9 @@ def _build(con, args: argparse.Namespace, problems: list[str] | None = None):
     return d, a, settings
 
 
-def _deliver_digest(
-    con, args: argparse.Namespace, export: bool = False, problems: list[str] | None = None
-) -> bool:
-    """Print the digest (--dry-run) or send it to Telegram. If sending fails, the digest is
-    printed to the console instead so the run's output isn't lost, and False is returned.
-    With ``export`` (run-daily, not dry run), the day's data file is also pushed.
-    ``problems`` (failed collectors etc.) are shown at the top of the digest."""
+def _with_version_problems(problems: list[str] | None) -> tuple[list[str], dict]:
+    """Problems plus a warning when this copy of the app is behind GitHub main."""
     from market_intel.delivery import export as export_mod
-    from market_intel.delivery import render
 
     problems = list(problems or [])
     version = export_mod.code_status(config.REPO_ROOT)
@@ -216,6 +227,111 @@ def _deliver_digest(
     if behind:
         log.warning("%s", behind)
         problems.append(behind)
+    return problems, version
+
+
+def _send_html(html_text: str, plain: str, what: str) -> bool:
+    from market_intel.delivery import telegram
+
+    try:
+        client = telegram.TelegramClient(telegram.TelegramConfig.from_env())
+        n = client.send_html(html_text)
+    except telegram.TelegramError as exc:
+        log.error("%s", exc)
+        log.error("%s not sent; printing it here instead.", what)
+        print(plain)
+        return False
+    log.info("%s sent to Telegram (%d message%s)", what, n, "" if n == 1 else "s")
+    return True
+
+
+def _deliver_report(
+    args: argparse.Namespace, export: bool = False, problems: list[str] | None = None
+) -> bool:
+    """The daily analytical report: Claude's read first, raw numbers at the bottom.
+
+    Builds the digest data, prepares a research run that covers every watchlist stock,
+    runs the agents (headless Claude Code on the subscription: free), validates what
+    they wrote, then sends one message. If Claude can't run or nothing passes the
+    checks, the classic digest goes out instead, with the reason at the top.
+    """
+    from market_intel.delivery import render
+    from market_intel.delivery import report as report_render
+    from market_intel.research.market import report_settings
+    from market_intel.research.packet import research_settings
+    from market_intel.research.runner import run_agents
+    from market_intel.research.store import save_run
+    from market_intel.research.validate import validate_run
+
+    problems, version = _with_version_problems(problems)
+    con = _open_db(args)
+    d, a, settings = _build(con, args, problems)
+    d.code_commit = version.get("commit")
+    rcfg = report_settings(settings)
+    bench = settings.get("benchmark", {}).get("symbol", "SPY")
+    exported = True
+    if export and not args.dry_run and settings.get("export", {}).get("push", False):
+        exported = _export_data(con, d, a, settings)
+
+    run_dir = _research_dir(settings, None)
+    manifest = _build_packets(
+        con, settings, run_dir, fetch=not getattr(args, "no_fetch", False), cover_watchlist=True
+    )
+    con.close()  # the agents only read files; don't hold the database for 20 minutes
+    final = validation = None
+    if getattr(args, "no_llm", False):
+        reason = "--no-llm was given"
+    elif not manifest["tickers"]:
+        reason = "no stocks to report on"
+    else:
+        result = run_agents(run_dir, config.REPO_ROOT, research_settings(settings))
+        reason = result.reason
+        if result.ok:
+            final, validation = validate_run(run_dir)
+            if not validation["summary"]["publishable"]:
+                reason, final = "none of Claude's claims passed the checks", None
+    con = _open_db(args)
+    try:
+        if final is None:
+            log.error("Claude report not available: %s", reason)
+            save_run(con, manifest, None, None, "skipped", reason)
+            if not rcfg.get("fallback_to_digest", True):
+                return False
+            d.problems = [
+                *d.problems,
+                f"Claude's analytical report couldn't be written today ({reason}), so this "
+                "is the standard digest.",
+            ]
+            text = render.render_text(d, a)
+            if args.dry_run:
+                print(text)
+                return exported
+            return _send_html(render.render_html(d, a), text, "Digest") and exported
+
+        raw = str(rcfg.get("raw_data", "bottom"))
+        text = report_render.render(final, manifest, d, as_html=False, raw_data=raw)
+        if args.dry_run:
+            print(text)
+            save_run(con, manifest, final, validation, "dry_run", benchmark=bench)
+            return exported
+        html_text = report_render.render(final, manifest, d, as_html=True, raw_data=raw)
+        sent = _send_html(html_text, text, "Daily report")
+        save_run(con, manifest, final, validation, "sent" if sent else "failed", benchmark=bench)
+        return sent and exported
+    finally:
+        con.close()
+
+
+def _deliver_digest(
+    con, args: argparse.Namespace, export: bool = False, problems: list[str] | None = None
+) -> bool:
+    """Print the digest (--dry-run) or send it to Telegram. If sending fails, the digest is
+    printed to the console instead so the run's output isn't lost, and False is returned.
+    With ``export`` (run-daily, not dry run), the day's data file is also pushed.
+    ``problems`` (failed collectors etc.) are shown at the top of the digest."""
+    from market_intel.delivery import render
+
+    problems, version = _with_version_problems(problems)
     d, a, settings = _build(con, args, problems)
     d.code_commit = version.get("commit")
     exported = True
@@ -225,19 +341,7 @@ def _deliver_digest(
     if args.dry_run:
         print(text)
         return True
-
-    from market_intel.delivery import telegram
-
-    try:
-        client = telegram.TelegramClient(telegram.TelegramConfig.from_env())
-        n = client.send_html(render.render_html(d, a))
-    except telegram.TelegramError as exc:
-        log.error("%s", exc)
-        log.error("Digest not sent; printing it here instead.")
-        print(text)
-        return False
-    log.info("Digest sent to Telegram (%d message%s)", n, "" if n == 1 else "s")
-    return exported
+    return _send_html(render.render_html(d, a), text, "Digest") and exported
 
 
 def _telegram_client():
@@ -322,16 +426,24 @@ def cmd_digest(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def cmd_report(args: argparse.Namespace) -> int:
+    """The analytical report from stored data (no collection)."""
+    return 0 if _deliver_report(args) else 1
+
+
 def cmd_run_daily(args: argparse.Namespace) -> int:
-    """Collect everything, then send (or with --dry-run, print) the digest. A failed
-    collector doesn't stop the digest (it runs on whatever is stored), but the exit code
-    reports the failure."""
+    """Collect everything, then send (or with --dry-run, print) the daily report (or the
+    classic digest when ``report.enabled`` is false). A failed collector doesn't stop the
+    message (it runs on whatever is stored), but the exit code reports the failure."""
+    from market_intel.research.market import report_settings
+
     settings = config.load_settings()
     con = _open_db(args)
     ok_prices = _collect_prices(con, settings)
     ok_filings = _collect_filings(con, settings)
     ok_news = _collect_news(con)
     ok_sentiment = _score_sentiment(con, settings)
+    _collect_calendar(con, settings)
     problems = [
         text
         for ok, text in (
@@ -341,8 +453,12 @@ def cmd_run_daily(args: argparse.Namespace) -> int:
         )
         if not ok
     ]
-    ok_sent = _deliver_digest(con, args, export=True, problems=problems)
-    con.close()
+    if report_settings(settings)["enabled"]:
+        con.close()
+        ok_sent = _deliver_report(args, export=True, problems=problems)
+    else:
+        ok_sent = _deliver_digest(con, args, export=True, problems=problems)
+        con.close()
     return 0 if ok_prices and ok_filings and ok_news and ok_sentiment and ok_sent else 1
 
 
@@ -584,7 +700,7 @@ def _research_dir(settings: dict, date: str | None, newest: bool = False):
     return root / dt.datetime.now(dt.UTC).date().isoformat()
 
 
-def _build_packets(con, settings: dict, run_dir, fetch: bool):
+def _build_packets(con, settings: dict, run_dir, fetch: bool, cover_watchlist: bool = False):
     from market_intel import screener
     from market_intel.research import packet
 
@@ -598,7 +714,13 @@ def _build_packets(con, settings: dict, run_dir, fetch: bool):
         except edgar.MissingUserAgentError as exc:
             log.warning("Not fetching SEC financials: %s", exc)
     manifest = packet.build_run(
-        con, config.load_watchlist(), _positions(settings), settings, run_dir, sec_client=client
+        con,
+        config.load_watchlist(),
+        _positions(settings),
+        settings,
+        run_dir,
+        sec_client=client,
+        cover_watchlist=cover_watchlist,
     )
     for t in manifest["tickers"]:
         log.info("Research %-5s %-5s %s", t["symbol"], t["depth"], "; ".join(t["reasons"]))
@@ -730,6 +852,47 @@ def cmd_research_run(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def cmd_weekly_report(args: argparse.Namespace) -> int:
+    """Sunday deep dive: weekly packet -> Claude Code (subscription) -> checks -> Telegram.
+    Without Claude, the numeric parts (week table, scorecard, earnings dates) still go out."""
+    import datetime as dt
+    import json
+
+    from market_intel.delivery import weekly_report as render
+    from market_intel.research.packet import research_settings
+    from market_intel.research.runner import WEEKLY_PROMPT, run_agents
+    from market_intel.research.weekly import build_weekly_run, validate_weekly
+
+    settings = config.load_settings()
+    con = _open_db(args)
+    run_dir = _research_root(settings) / f"weekly-{dt.datetime.now(dt.UTC).date().isoformat()}"
+    packet = build_weekly_run(con, config.load_watchlist(), _positions(settings), settings, run_dir)
+    con.close()
+    report, reason = None, ""
+    if args.no_llm:
+        reason = "--no-llm was given"
+    else:
+        result = run_agents(run_dir, config.REPO_ROOT, research_settings(settings), WEEKLY_PROMPT)
+        reason = result.reason
+        if result.ok:
+            report, validation = validate_weekly(run_dir)
+            if not validation["summary"]["publishable"]:
+                report, reason = None, "none of Claude's claims passed the checks"
+    if report is None:
+        log.error("Weekly analysis not available: %s", reason)
+    (run_dir / "weekly.sent.json").write_text(
+        json.dumps({"claude": report is not None, "reason": reason}), encoding="utf-8"
+    )
+    text = render.render(packet, report, as_html=False, reason=reason)
+    if args.dry_run:
+        print(text)
+        return 0
+    ok = _send_html(
+        render.render(packet, report, as_html=True, reason=reason), text, "Weekly deep dive"
+    )
+    return 0 if ok else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="market-intel", description=__doc__)
     parser.add_argument("-v", "--verbose", action="store_true")
@@ -768,8 +931,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_score_sentiment)
 
     for name, func, help_ in (
-        ("digest", cmd_digest, "Send the digest built from stored data to Telegram"),
-        ("run-daily", cmd_run_daily, "Collect prices, filings, news; send digest; push data"),
+        ("digest", cmd_digest, "Send the classic digest built from stored data to Telegram"),
+        ("report", cmd_report, "Claude's analytical report from stored data (Claude Code)"),
+        ("run-daily", cmd_run_daily, "Collect prices, filings, news; send the report; push data"),
     ):
         p = sub.add_parser(name, help=help_)
         p.add_argument("--db", help="Override the database path")
@@ -783,6 +947,10 @@ def build_parser() -> argparse.ArgumentParser:
             action="store_true",
             help="Skip Claude and use the rule-based notes (no API cost)",
         )
+        if name != "digest":
+            p.add_argument(
+                "--no-fetch", action="store_true", help="Don't fetch missing SEC financials"
+            )
         p.set_defaults(func=func)
 
     p = sub.add_parser("telegram-chat-id", help="Show chat ids that messaged your bot")
@@ -842,6 +1010,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--dry-run", action="store_true", help="Print instead of sending")
     p.add_argument("--no-fetch", action="store_true", help="Don't fetch missing SEC financials")
     p.set_defaults(func=cmd_research_run)
+
+    p = sub.add_parser("weekly-report", help="Sunday deep dive written by Claude Code")
+    p.add_argument("--db", help="Override the database path")
+    p.add_argument("--dry-run", action="store_true", help="Print instead of sending")
+    p.add_argument("--no-llm", action="store_true", help="Numbers only, skip Claude")
+    p.set_defaults(func=cmd_weekly_report)
     return parser
 
 

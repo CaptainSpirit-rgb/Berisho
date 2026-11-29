@@ -72,7 +72,53 @@ Sonnet, $0.10 on Haiku (change `llm.model`). If a call fails, the free notes are
 Headlines come from Yahoo Finance via yfinance (free, no key): the latest few per stock
 are shown under each item and as "Latest headline" in the background lines.
 
-## Daily Claude analysis (free, through the Claude subscription)
+## Daily analytical report (default, free on the Claude subscription)
+
+`run-daily` now sends **one analytical report** instead of a data dump:
+Claude's read first, the numbers behind it last.
+
+1. **In brief**: three lines: what changed, what matters, does anything need your attention.
+2. **Market**: S&P 500 and Nasdaq 100 today and over 5 days, plus the regime, so you can
+   tell a stock-specific move from a market-wide one.
+3. **Your holdings: thesis check**: each position against your reason for owning it
+   (🟢 intact, 🟡 weakening, 🔴 broken), with the evidence.
+4. **Stock by stock**: one card per watchlist stock: price line next to the market's
+   move, stance with confidence (or why there is none), what moved and the likely
+   reason, why it matters, bull/bear, what to watch next (earnings date, 50/200-day
+   averages, 52-week high/low) and what would change the view. Numbered sources.
+5. **Raw data**: the old digest's table, sentiment, filings, insiders and candidates
+   (`report.raw_data: off` leaves it out).
+
+It runs the research desk below on every watchlist stock: up to 3 stocks with news get
+the full two-analyst treatment, the rest get a short card the CIO writes from the
+packet. The Python validator checks every claim and number. If Claude Code can't run
+(not installed, usage limit, timeout), the classic digest goes out instead, with the
+reason at the top. `market-intel report --dry-run` builds it from stored data;
+`report.enabled: false` goes back to the classic digest.
+
+The run takes longer than the digest did (the agents need a few minutes), so with the
+16:00 task the report arrives well before the 17:30 US open. You no longer need a
+separate `research-run` task.
+
+### Sunday deep dive
+
+```
+market-intel weekly-report            # Claude writes it, Python checks it, Telegram
+market-intel weekly-report --dry-run  # print instead
+market-intel weekly-report --no-llm   # numbers only
+```
+
+The week per stock vs the market, your holdings against their thesis (and whether that
+changed during the week), the week's trends, **how past calls did** (every stance
+scored against the S&P 500 since it was given), screener candidates worth a look, and
+next week's earnings dates and levels. Schedule it after the screener refresh:
+
+```powershell
+schtasks /Create /TN "Berisho weekly" /SC WEEKLY /D SUN /ST 12:00 `
+  /TR "cmd /c C:\Users\lukar\Berisho\.venv\Scripts\market-intel.exe run-weekly && C:\Users\lukar\Berisho\.venv\Scripts\market-intel.exe weekly-report"
+```
+
+## Daily data file for the Claude app (optional)
 
 `run-daily` also writes the day's data (numbers, filing quotes, headlines, insider
 trades and the digest text) as JSON and pushes it to the **`digest-data`** branch of this

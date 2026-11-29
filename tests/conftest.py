@@ -10,6 +10,21 @@ def no_real_claude_key(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "")
 
 
+@pytest.fixture(autouse=True)
+def no_real_agents(monkeypatch):
+    """Tests never start the real Claude Code (it may be installed and logged in) and
+    never ask Yahoo for earnings dates. Tests with a fake `claude` delete the variable."""
+    from market_intel.collectors import calendar
+    from market_intel.research import runner
+
+    monkeypatch.setenv(runner.DISABLE_ENV_VAR, "1")
+
+    def offline(symbol):
+        raise RuntimeError("no network in tests")
+
+    monkeypatch.setattr(calendar, "yfinance_calendar", offline)
+
+
 @pytest.fixture
 def con():
     connection = db.connect(":memory:")

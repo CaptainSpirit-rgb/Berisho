@@ -98,6 +98,22 @@ research:
   max_turns: 80
   timeout_minutes: 20
 
+# The daily analytical report (run-daily / `market-intel report`) and the Sunday deep dive
+# (`market-intel weekly-report`). Claude Code writes them on the PC under the
+# subscription (free); the research desk rules and validator above apply. If Claude
+# can't run, the classic digest goes out instead, with the reason at the top.
+report:
+  enabled: true                # false = run-daily sends the classic digest
+  raw_data: bottom             # bottom = numbers/filings/insiders at the end; off = leave out
+  fallback_to_digest: true
+  market_indexes:              # the market line, to tell stock-specific moves from market-wide
+    - {symbol: SPY, name: "S&P 500"}
+    - {symbol: QQQ, name: "Nasdaq 100"}
+  weekly:
+    scorecard_days: 120        # stances this recent are scored vs the S&P 500
+    upcoming_days: 21          # earnings dates this close are listed under "next week"
+    candidates: 5              # screener picks shown to Claude
+
 prices:
   lookback_days: 400         # first fetch for a new symbol; enough for the 200-day MA
 

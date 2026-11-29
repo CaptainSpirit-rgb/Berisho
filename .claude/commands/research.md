@@ -18,8 +18,9 @@ no shell commands, no other files.
 
 1. Read `<run_dir>/index.json`: the tickers to research (`depth` full or light, whether
    Luka owns each, why each was selected), Luka's portfolio, and the `rules`.
-2. **Round 1, independent:** for every ticker, call both subagents, in parallel where
-   you can:
+2. **Round 1, independent:** for every `full`-depth ticker, call both subagents, in
+   parallel where you can (`light` tickers get no subagents: write their card yourself
+   from the packet, to save usage):
    - `fundamental-analyst` with the packet path and the report path
      `tickers[].reports.fundamental_analyst`
    - `news-filings-analyst` with the packet path and `tickers[].reports.news_filings_analyst`
@@ -51,6 +52,15 @@ no shell commands, no other files.
   beating the S&P 500 since the buy date (`holding.vs_benchmark_pts`)?
 - The market regime (`quant.market_regime`) is context: in a bear market, give less
   weight to news sentiment.
+- **Explain the move.** For every stock, say what moved and the most likely reason,
+  tied to a filing, a headline, the sector fund or the market. Use `quant.vs_market`
+  (the stock's move minus the S&P 500's, in points) to say whether the move is
+  stock-specific or market-wide. If nothing in the packet explains it, say so plainly
+  ("no filing or headline explains this move") rather than guessing.
+- **What to watch next** must be concrete: the next earnings date
+  (`upcoming.next_earnings`), price levels from `quant.stock` (50-day and 200-day
+  averages, 52-week high and low), or a filing or event to read. Copy the numbers.
+- A light card on a quiet day can be two lines: the move and one thing to watch.
 
 ## Hard rules (the validator checks these)
 
@@ -72,6 +82,12 @@ Write only this JSON. The numbers in the example are placeholders.
 
 ```json
 {
+  "brief": {
+    "changed": "One sentence: what changed today across Luka's stocks.",
+    "matters": "One sentence: the one thing that matters most and why.",
+    "attention": "One sentence: does anything need Luka's attention (a holding's thesis weakening, a stance change, a big unexplained move)? Say 'Nothing needs action today.' if not."
+  },
+  "market_context": {"text": "One line: S&P 500 and Nasdaq 100 moves today and over 5 days, and the regime, from index.json `market`.", "source_ids": ["prices:SPY", "prices:QQQ"]},
   "summary": "2-3 sentences: what matters today across these stocks, starting with the market regime.",
   "portfolio_note": "1-2 sentences on Luka's holdings as a whole (facts only, no sizing), or null.",
   "items": [
@@ -79,6 +95,8 @@ Write only this JSON. The numbers in the example are placeholders.
       "ticker": "KO",
       "headline": "One line: the most important thing.",
       "what_happened": "1-2 sentences.",
+      "move": {"text": "What moved and the likely reason; stock-specific or market-wide (quant.vs_market).", "source_ids": ["prices:KO", "prices:SPY"]},
+      "watch_next": [{"text": "Earnings on 2027-02-10; the 200-day average at 64.10", "source_ids": ["calendar:KO", "prices:KO"]}],
       "reasons": [{"text": "Why this matters, one point", "source_ids": ["xbrl:KO:2026-09-26"]}],
       "trend": {"text": "Price vs 50/200-day averages, 3-month vs S&P 500 and sector, earnings/margin trend", "source_ids": ["prices:KO", "xbrl:KO:2026-09-26"]},
       "bull": [{"text": "...", "source_ids": ["..."]}],
@@ -99,5 +117,9 @@ Write only this JSON. The numbers in the example are placeholders.
 ```
 
 One item per ticker in `index.json`, full-depth tickers first. Set `thesis_check` to
-null for stocks Luka doesn't own. Light-depth items can be short (headline, thesis
-check, stance or no stance).
+null for stocks Luka doesn't own. Light-depth items can be short (headline, move,
+watch_next, thesis check for holdings, stance or no stance).
+
+`market_context` cites the ids in `index.json` → `market.sources`. Every other claim
+cites ids from that ticker's packet (each packet also lists `prices:SPY` and
+`prices:QQQ`).

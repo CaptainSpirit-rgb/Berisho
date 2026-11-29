@@ -163,6 +163,46 @@ def _item_fields(item: Item) -> list[tuple[str, str]]:
 # ------------------------------------------------------------------ plain text
 
 
+def raw_data_text(d: Digest, width: int = 72) -> list[str]:
+    """The reference data (numbers, sentiment, filings, insiders, candidates) as text."""
+    wrap = textwrap.TextWrapper(width=width)
+    sub = textwrap.TextWrapper(width=width, initial_indent="   ", subsequent_indent="   ")
+    out: list[str] = []
+    out += [f"NUMBERS (last close {d.as_of or '-'})", *_table(d), _regime_line(d)]
+    if d.sentiment:
+        out += ["", "NEWS SENTIMENT (FinBERT, vs each stock's own baseline)"]
+        out += [f"{sym:<6}{text}" for sym, text in d.sentiment]
+        if d.sentiment_note:
+            out += textwrap.wrap(d.sentiment_note, width)
+
+    filings = _filing_lines(d)
+    out += ["", f"FILINGS (last {d.windows.get('filings')} days, excluding Form 4)"]
+    for text, url in filings or [("None.", None)]:
+        out.append(text)
+        if url:
+            out.append(f"  {url}")
+    insiders = _insider_lines(d)
+    if insiders:
+        out += ["", f"INSIDER OPEN-MARKET TRADES (last {d.windows.get('insiders')} days)"]
+        out += insiders
+
+    c = d.candidates
+    if c is not None:
+        out += ["", "NEW CANDIDATES" + (f" ({_candidates_heading(c)})" if c.run_date else "")]
+        if c.run_date is None:
+            out += wrap.wrap(_no_candidates_text(c))
+        elif not c.picks:
+            out.append("The last screen saved no candidates.")
+        for p in c.picks:
+            out += textwrap.wrap(_candidate_title(p), width, subsequent_indent="   ")
+            for note in _candidate_notes(p):
+                out += sub.wrap(note)
+        if c.picks:
+            out += wrap.wrap(_candidates_footnote(c))
+
+    return out
+
+
 def render_text(d: Digest, a: Analysis, width: int = 72) -> str:
     tz = d.display_tz
     local_now = d.generated_at.astimezone(tz)
@@ -201,38 +241,7 @@ def render_text(d: Digest, a: Analysis, width: int = 72) -> str:
         for line in a.background:
             out += textwrap.wrap(line, width, initial_indent="· ", subsequent_indent="  ")
 
-    out += ["", f"NUMBERS (last close {d.as_of or '-'})", *_table(d), _regime_line(d)]
-    if d.sentiment:
-        out += ["", "NEWS SENTIMENT (FinBERT, vs each stock's own baseline)"]
-        out += [f"{sym:<6}{text}" for sym, text in d.sentiment]
-        if d.sentiment_note:
-            out += textwrap.wrap(d.sentiment_note, width)
-
-    filings = _filing_lines(d)
-    out += ["", f"FILINGS (last {d.windows.get('filings')} days, excluding Form 4)"]
-    for text, url in filings or [("None.", None)]:
-        out.append(text)
-        if url:
-            out.append(f"  {url}")
-    insiders = _insider_lines(d)
-    if insiders:
-        out += ["", f"INSIDER OPEN-MARKET TRADES (last {d.windows.get('insiders')} days)"]
-        out += insiders
-
-    c = d.candidates
-    if c is not None:
-        out += ["", "NEW CANDIDATES" + (f" ({_candidates_heading(c)})" if c.run_date else "")]
-        if c.run_date is None:
-            out += wrap.wrap(_no_candidates_text(c))
-        elif not c.picks:
-            out.append("The last screen saved no candidates.")
-        for p in c.picks:
-            out += textwrap.wrap(_candidate_title(p), width, subsequent_indent="   ")
-            for note in _candidate_notes(p):
-                out += sub.wrap(note)
-        if c.picks:
-            out += wrap.wrap(_candidates_footnote(c))
-
+    out += ["", *raw_data_text(d, width)]
     out += ["", *wrap.wrap(_footer(a)), DISCLAIMER]
     return "\n".join(out)
 
@@ -248,42 +257,9 @@ def _link(label: str, url: str) -> str:
     return f'<a href="{html.escape(url, quote=True)}">{_e(label)}</a>'
 
 
-def render_html(d: Digest, a: Analysis) -> str:
-    """Telegram HTML (parse_mode=HTML). Blocks are separated by blank lines, which is
-    where long digests get split into several messages."""
-    tz = d.display_tz
-    local_now = d.generated_at.astimezone(tz)
-    blocks = [
-        f"<b>Market digest</b> · {local_now:%a %d %b, %H:%M} Tbilisi"
-        if tz.key == "Asia/Tbilisi"
-        else f"<b>Market digest</b> · {local_now:%a %d %b, %H:%M} {_e(tz.key)}",
-    ]
-    warnings = d.warnings()
-    if warnings:
-        blocks.append("<b>⚠️ Data problems</b>\n" + "\n".join(f"• {_e(w)}" for w in warnings))
-    blocks.append(f"<b>Today in brief</b>\n{_e(a.summary)}")
-
-    if a.items:
-        blocks.append("<b>What matters</b>")
-        for n, item in enumerate(a.items, 1):
-            lines = [
-                f"<b>{n}. {_e(item.symbol)}</b>  {_e(_stats(_row(d, item.symbol), d.as_of))}",
-                f"<i>{_e(item.headline)}</i>",
-            ]
-            lines += [f"<b>{_e(k)}:</b> {_e(v)}" for k, v in _item_fields(item)]
-            if item.sources:
-                links = ", ".join(_link(f"filing {i}", u) for i, u in enumerate(item.sources, 1))
-                lines.append(f"<b>Source:</b> {links}")
-            for n_ in d.headlines(item.symbol):
-                label = f"{n_['headline']} ({n_['source']})"
-                lines.append("📰 " + (_link(label, n_["url"]) if n_["url"] else _e(label)))
-            blocks.append("\n".join(lines))
-    else:
-        blocks.append("<b>What matters</b>\nNothing stands out today.")
-
-    if a.background:
-        blocks.append("<b>Background</b>\n" + "\n".join(f"• {_e(b)}" for b in a.background))
-
+def raw_data_html(d: Digest) -> list[str]:
+    """The reference data blocks for Telegram HTML."""
+    blocks: list[str] = []
     blocks.append(
         f"<b>Numbers</b> (last close {d.as_of or '-'})\n<pre>"
         + _e("\n".join(_table(d)))
@@ -326,6 +302,46 @@ def render_html(d: Digest, a: Analysis) -> str:
             if c.picks:
                 lines.append(f"<i>{_e(_candidates_footnote(c))}</i>")
             blocks.append("\n".join(lines))
+    return blocks
+
+
+def render_html(d: Digest, a: Analysis) -> str:
+    """Telegram HTML (parse_mode=HTML). Blocks are separated by blank lines, which is
+    where long digests get split into several messages."""
+    tz = d.display_tz
+    local_now = d.generated_at.astimezone(tz)
+    blocks = [
+        f"<b>Market digest</b> · {local_now:%a %d %b, %H:%M} Tbilisi"
+        if tz.key == "Asia/Tbilisi"
+        else f"<b>Market digest</b> · {local_now:%a %d %b, %H:%M} {_e(tz.key)}",
+    ]
+    warnings = d.warnings()
+    if warnings:
+        blocks.append("<b>⚠️ Data problems</b>\n" + "\n".join(f"• {_e(w)}" for w in warnings))
+    blocks.append(f"<b>Today in brief</b>\n{_e(a.summary)}")
+
+    if a.items:
+        blocks.append("<b>What matters</b>")
+        for n, item in enumerate(a.items, 1):
+            lines = [
+                f"<b>{n}. {_e(item.symbol)}</b>  {_e(_stats(_row(d, item.symbol), d.as_of))}",
+                f"<i>{_e(item.headline)}</i>",
+            ]
+            lines += [f"<b>{_e(k)}:</b> {_e(v)}" for k, v in _item_fields(item)]
+            if item.sources:
+                links = ", ".join(_link(f"filing {i}", u) for i, u in enumerate(item.sources, 1))
+                lines.append(f"<b>Source:</b> {links}")
+            for n_ in d.headlines(item.symbol):
+                label = f"{n_['headline']} ({n_['source']})"
+                lines.append("📰 " + (_link(label, n_["url"]) if n_["url"] else _e(label)))
+            blocks.append("\n".join(lines))
+    else:
+        blocks.append("<b>What matters</b>\nNothing stands out today.")
+
+    if a.background:
+        blocks.append("<b>Background</b>\n" + "\n".join(f"• {_e(b)}" for b in a.background))
+
+    blocks += raw_data_html(d)
     # Keep the footer with the last section, so a split never sends it on its own.
     blocks[-1] += f"\n\n<i>{_e(_footer(a))}\n{_e(DISCLAIMER)}</i>".replace("\n\n", "\n", 1)
     return "\n\n".join(blocks)

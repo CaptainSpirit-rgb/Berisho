@@ -5,6 +5,8 @@
 2. Watchlist stocks with a digest flag today, most flags first.
 3. Stocks with a 10-Q/10-K filed in the last ``new_report_days``.
 4. On a quiet day, one watchlist stock in rotation (the one researched longest ago).
+5. With ``cover_watchlist`` (the daily report), every other watchlist stock gets a
+   ``light`` card too, so the report has one card per stock.
 
 At most ``max_tickers`` get full research; light thesis checks for holdings don't count.
 """
@@ -60,6 +62,7 @@ def select_tickers(
     now: dt.datetime,
     max_tickers: int = 3,
     new_report_days: int = 7,
+    cover_watchlist: bool = False,
 ) -> list[Pick]:
     now_naive = now.astimezone(dt.UTC).replace(tzinfo=None)
     held = [p.symbol for p in positions]
@@ -102,4 +105,8 @@ def select_tickers(
     for sym in held:
         if sym not in full:
             picks.append(Pick(sym, "light", ["holding: daily thesis check"], held=True))
+    if cover_watchlist:
+        for sym in watchlist:
+            if sym not in full and sym not in held:
+                picks.append(Pick(sym, "light", ["daily card: nothing flagged"]))
     return picks
