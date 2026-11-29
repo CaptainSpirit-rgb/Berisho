@@ -90,10 +90,13 @@ def test_cli_run_daily_dry_run_offline(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(
         news, "collect_news", lambda con, symbols: real_news(con, symbols, lambda s: [item])
     )
+    monkeypatch.setattr(cli, "_research_root", lambda settings: tmp_path / "research")
     path = tmp_path / "daily.duckdb"
     assert cli.main(["run-daily", "--dry-run", "--db", str(path)]) == 0
     out = capsys.readouterr().out
     assert "MARKET DIGEST" in out and "TODAY IN BRIEF" in out and "Notes from fixed rules" in out
+    # Claude can't run in tests, so the report falls back to the digest and says why.
+    assert "analytical report couldn't be written today" in out
     for symbol in ("KO", "AAPL", "NVDA", "MSFT", "JPM"):
         assert symbol in out
     assert "Apple unveils thing" in out

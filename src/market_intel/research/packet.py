@@ -512,6 +512,25 @@ def _previous_views(con, symbol: str, before: dt.date) -> list[dict[str, Any]]:
     return out
 
 
+def _upcoming(con, symbol: str, today: dt.date, src: Sources) -> dict[str, Any]:
+    from market_intel.collectors.calendar import upcoming
+
+    try:
+        nxt = upcoming(con, symbol, today)
+    except duckdb.CatalogException:
+        nxt = None
+    if not nxt:
+        return {"next_earnings": None, "note": "no upcoming earnings date stored"}
+    nxt["source_id"] = src.add(
+        f"calendar:{symbol}",
+        "calendar",
+        f"{symbol} next earnings date (Yahoo calendar, may be an estimate)",
+        date=nxt["fetched_utc"][:10],
+        group=f"calendar:{symbol}",
+    )
+    return {"next_earnings": nxt}
+
+
 # ------------------------------------------------------------------------------- run
 def build_packet(
     con: duckdb.DuckDBPyConnection,
@@ -532,6 +551,11 @@ def build_packet(
     src = Sources()
 
     quant = _quant(con, sec, d, bench, as_of, src)
+    from market_intel.research.market import market_context, move_vs_market
+
+    mkt = market_context(con, settings, as_of, d.regime, src)
+    quant["market_indexes"] = mkt["indexes"]
+    quant["vs_market"] = move_vs_market(quant.get("stock"), mkt)
     close = (quant.get("stock") or {}).get("last_close")
     filings = _filings(
         con,
@@ -572,6 +596,7 @@ def build_packet(
             src,
         ),
         "previous_views": _previous_views(con, sec.symbol, as_of),
+        "upcoming": _upcoming(con, sec.symbol, now_naive.date(), src),
     }
     if holding:
         src.add(
@@ -614,8 +639,10 @@ def build_run(
     run_dir: Path,
     now: dt.datetime | None = None,
     sec_client: Any = None,
+    cover_watchlist: bool = False,
 ) -> dict[str, Any]:
-    """Pick tickers, write every packet and the run manifest. Returns the manifest."""
+    """Pick tickers, write every packet and the run manifest. Returns the manifest.
+    ``cover_watchlist`` (the daily report) gives every watchlist stock a card."""
     from market_intel.delivery.digest import build_digest
     from market_intel.research.select import select_tickers
 
@@ -637,6 +664,7 @@ def build_run(
         now,
         max_tickers=int(cfg["max_tickers"]),
         new_report_days=int(cfg["new_report_days"]),
+        cover_watchlist=cover_watchlist,
     )
     as_of = d.as_of or now.date()
     portfolio = portfolio_summary(con, positions, as_of, bench) if positions else None
@@ -668,6 +696,11 @@ def build_run(
                 "reports": {a: f"reports/{a}_{pick.symbol}.json" for a in AGENTS},
             }
         )
+    from market_intel.research.market import market_context
+
+    market_src = Sources()
+    market = market_context(con, settings, as_of, d.regime, market_src)
+    market["sources"] = market_src.items
     manifest = {
         "run_date": str(now.astimezone(dt.UTC).date()),
         "data_as_of": str(as_of),
@@ -675,6 +708,7 @@ def build_run(
         "run_dir": str(run_dir),
         "tickers": tickers,
         "portfolio": portfolio,
+        "market": market,
         "holdings_not_on_watchlist": missing,
         "final_report": "reports/final.json",
         "rules": {

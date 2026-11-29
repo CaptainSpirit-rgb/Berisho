@@ -378,9 +378,15 @@ def test_command_limits_tools_and_strips_the_api_key():
     assert "ANTHROPIC_API_KEY" not in env and env["PATH"] == "/bin"
 
 
-def test_run_agents_without_claude_installed(tmp_path):
+def test_run_agents_without_claude_installed(tmp_path, monkeypatch):
+    monkeypatch.delenv("MARKET_INTEL_NO_AGENTS")
     res = runner.run_agents(tmp_path, tmp_path, {"claude_command": "no-such-claude-xyz"})
     assert not res.ok and "isn't installed" in res.reason
+
+
+def test_tests_never_start_real_claude(tmp_path):
+    res = runner.run_agents(tmp_path, tmp_path, {})
+    assert not res.ok and "agents disabled" in res.reason
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="fake CLI is a shell script")
@@ -396,6 +402,7 @@ def test_run_agents_with_fake_claude(tmp_path, monkeypatch):
     )
     fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
     monkeypatch.setenv("PATH", f"{fake.parent}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.delenv("MARKET_INTEL_NO_AGENTS")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-should-be-removed")
     run_dir = tmp_path / "data" / "research" / "2026-11-20"
     run_dir.mkdir(parents=True)
@@ -440,6 +447,7 @@ def test_research_run_end_to_end_dry_run(tmp_path, monkeypatch, capsys):
     )
     fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
     monkeypatch.setenv("PATH", f"{fake.parent}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.delenv("MARKET_INTEL_NO_AGENTS")
     monkeypatch.setattr(config, "REPO_ROOT", tmp_path)
     monkeypatch.setattr(config, "load_watchlist", lambda path=None: list(WATCH))
     monkeypatch.setattr(config, "load_settings", lambda path=None: dict(SETTINGS))

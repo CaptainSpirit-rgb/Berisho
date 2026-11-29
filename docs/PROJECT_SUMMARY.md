@@ -46,7 +46,10 @@ All of the following is merged into `main` unless noted.
 | 8 | Yahoo headlines collector; `run-daily` pushes a daily data file for the Claude analysis | #9 |
 | 9 | Digest polish: no filing boilerplate, no duplicate headlines, clear sentiment status | #10 |
 | 10 | Screener switched to the **S&P 500** + weekly index/sector market overview | #11 |
-| 11 | One combined daily Telegram message: digest + sentiment + screener candidates | **#12, open, not merged yet** |
+| 11 | One combined daily Telegram message: digest + sentiment + screener candidates | #12 |
+| 12 | Research desk Stage 1: research packets, Claude Code agents (subscription), validator, stances | #14 |
+| 13 | Data problems block (stale prices, old app copy, failed collectors) | #15 |
+| 14 | **Daily analytical report** (brief, market line, thesis checks, one card per stock, raw data last) and **Sunday deep dive** with a stance scorecard; next earnings dates | **open** |
 
 ### How the pieces fit
 

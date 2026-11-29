@@ -26,6 +26,8 @@ from typing import Any
 log = logging.getLogger(__name__)
 
 PAID_ENV_VARS = ("ANTHROPIC_API_KEY",)
+# Set by the test suite so no test can start the real Claude Code by accident.
+DISABLE_ENV_VAR = "MARKET_INTEL_NO_AGENTS"
 
 
 @dataclass
@@ -40,12 +42,21 @@ def allowed_tools(rel_run_dir: str) -> list[str]:
     return ["Read", "Glob", "Grep", "Task", "Agent", f"Write({reports})", f"Edit({reports})"]
 
 
-def build_command(exe: str, rel_run_dir: str, cfg: dict[str, Any]) -> list[str]:
-    prompt = (
-        "You are the Chief Intelligence Officer of the Berisho research desk. Read "
-        ".claude/commands/research.md and follow it exactly for the run directory "
-        f"{rel_run_dir}."
-    )
+DAILY_PROMPT = (
+    "You are the Chief Intelligence Officer of the Berisho research desk. Read "
+    ".claude/commands/research.md and follow it exactly for the run directory {run_dir}."
+)
+WEEKLY_PROMPT = (
+    "You are the Chief Intelligence Officer of the Berisho research desk, writing the "
+    "Sunday deep dive. Read .claude/commands/weekly.md and follow it exactly for the run "
+    "directory {run_dir}."
+)
+
+
+def build_command(
+    exe: str, rel_run_dir: str, cfg: dict[str, Any], prompt: str = DAILY_PROMPT
+) -> list[str]:
+    prompt = prompt.format(run_dir=rel_run_dir)
     cmd = [
         exe,
         "-p",
@@ -74,7 +85,11 @@ def clean_env(env: dict[str, str] | None = None) -> dict[str, str]:
     return env
 
 
-def run_agents(run_dir: Path, repo_root: Path, cfg: dict[str, Any]) -> AgentRun:
+def run_agents(
+    run_dir: Path, repo_root: Path, cfg: dict[str, Any], prompt: str = DAILY_PROMPT
+) -> AgentRun:
+    if os.environ.get(DISABLE_ENV_VAR):
+        return AgentRun(False, f"agents disabled ({DISABLE_ENV_VAR} is set)")
     exe = shutil.which(str(cfg.get("claude_command", "claude")))
     if not exe:
         return AgentRun(False, "Claude Code (the `claude` command) isn't installed or not on PATH")
@@ -82,7 +97,7 @@ def run_agents(run_dir: Path, repo_root: Path, cfg: dict[str, Any]) -> AgentRun:
         rel = run_dir.resolve().relative_to(repo_root.resolve()).as_posix()
     except ValueError:
         return AgentRun(False, f"run directory {run_dir} must be inside the repo")
-    cmd = build_command(exe, rel, cfg)
+    cmd = build_command(exe, rel, cfg, prompt)
     timeout = int(float(cfg.get("timeout_minutes", 20)) * 60)
     log.info("Starting the research agents (Claude Code, up to %d min)", timeout // 60)
     try:
