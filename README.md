@@ -93,7 +93,9 @@ It runs the research desk below on every watchlist stock: up to 3 stocks with ne
 the full two-analyst treatment, the rest get a short card the CIO writes from the
 packet. The Python validator checks every claim and number. If Claude Code can't run
 (not installed, usage limit, timeout), the classic digest goes out instead, with the
-reason at the top. `market-intel report --dry-run` builds it from stored data;
+reason at the top, and the run exits with code 1 so Task Scheduler shows the
+failure (e.g. an expired Claude Code login: run `claude auth login`).
+`market-intel report --dry-run` builds it from stored data;
 `report.enabled: false` goes back to the classic digest.
 
 The run takes longer than the digest did (the agents need a few minutes), so with the
