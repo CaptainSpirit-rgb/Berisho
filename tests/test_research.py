@@ -460,3 +460,18 @@ def test_research_run_end_to_end_dry_run(tmp_path, monkeypatch, capsys):
     c = dbmod.connect(path)
     assert c.execute("SELECT status FROM research_runs").fetchone()[0] == "dry_run"
     c.close()
+
+
+@pytest.mark.parametrize(
+    "text, forbidden",
+    [
+        ("Allocate 5% of your portfolio here", True),
+        ("Trim KO to 50% of the portfolio", True),
+        ("Consider an allocation to NVDA", True),
+        ("Price target of $120", True),
+        ("KO is 76.3% of the portfolio, so the concentration is worth noting", False),
+        ("The new CFO may signal a capital allocation shift", False),
+    ],
+)
+def test_sizing_filter_allows_facts(text, forbidden):
+    assert bool(validate._FORBIDDEN.search(text)) is forbidden
