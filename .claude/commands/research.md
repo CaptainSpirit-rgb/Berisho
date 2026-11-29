@@ -61,6 +61,13 @@ no shell commands, no other files.
   (`upcoming.next_earnings`), price levels from `quant.stock` (50-day and 200-day
   averages, 52-week high and low), or a filing or event to read. Copy the numbers.
 - A light card on a quiet day can be two lines: the move and one thing to watch.
+- **Keep it short: Luka reads this on a phone.** Each `brief` line at most 30 words.
+  Full cards: at most 3 reasons, 2 bull, 2 bear and 2 watch_next points, each at most
+  25 words; `move` at most 40 words. Light cards: headline, move and 1-2 watch_next
+  points only (no bull/bear). Pick the points that matter most; the raw data and the
+  packets hold the rest.
+- Quote only numbers that are in the packet. If a figure you want (e.g. "% above the
+  52-week low") isn't there, describe it in words instead of computing it.
 
 ## Hard rules (the validator checks these)
 

@@ -279,6 +279,7 @@ def _deliver_report(
     )
     con.close()  # the agents only read files; don't hold the database for 20 minutes
     final = validation = None
+    claude_failed = False
     if getattr(args, "no_llm", False):
         reason = "--no-llm was given"
     elif not manifest["tickers"]:
@@ -290,6 +291,7 @@ def _deliver_report(
             final, validation = validate_run(run_dir)
             if not validation["summary"]["publishable"]:
                 reason, final = "none of Claude's claims passed the checks", None
+        claude_failed = final is None
     con = _open_db(args)
     try:
         if final is None:
@@ -303,10 +305,13 @@ def _deliver_report(
                 "is the standard digest.",
             ]
             text = render.render_text(d, a)
+            # The digest still goes out, but a failed Claude run (bad login, usage limit)
+            # makes the exit code 1 so Task Scheduler shows it. --no-llm is not a failure.
+            ok = exported and not claude_failed
             if args.dry_run:
                 print(text)
-                return exported
-            return _send_html(render.render_html(d, a), text, "Digest") and exported
+                return ok
+            return _send_html(render.render_html(d, a), text, "Digest") and ok
 
         raw = str(rcfg.get("raw_data", "bottom"))
         text = report_render.render(final, manifest, d, as_html=False, raw_data=raw)
@@ -880,17 +885,19 @@ def cmd_weekly_report(args: argparse.Namespace) -> int:
                 report, reason = None, "none of Claude's claims passed the checks"
     if report is None:
         log.error("Weekly analysis not available: %s", reason)
-    (run_dir / "weekly.sent.json").write_text(
-        json.dumps({"claude": report is not None, "reason": reason}), encoding="utf-8"
+    (run_dir / "weekly.status.json").write_text(
+        json.dumps({"claude": report is not None, "reason": reason, "dry_run": args.dry_run}),
+        encoding="utf-8",
     )
+    claude_failed = report is None and not args.no_llm
     text = render.render(packet, report, as_html=False, reason=reason)
     if args.dry_run:
         print(text)
-        return 0
+        return 1 if claude_failed else 0
     ok = _send_html(
         render.render(packet, report, as_html=True, reason=reason), text, "Weekly deep dive"
     )
-    return 0 if ok else 1
+    return 0 if ok and not claude_failed else 1
 
 
 def build_parser() -> argparse.ArgumentParser:

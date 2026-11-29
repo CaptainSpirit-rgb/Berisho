@@ -150,6 +150,7 @@ def price_stats(con, symbol: str, as_of: dt.date) -> dict[str, Any] | None:
         "high_52w": _r(hi),
         "low_52w": _r(lo),
         "pct_below_52w_high": _r(100 * (1 - last / hi), 1) if hi else None,
+        "pct_above_52w_low": _r(100 * (last / lo - 1), 1) if lo else None,
         "volume_vs_20d_avg": _r(c[-1][2] / (sum(vols) / len(vols)), 1)
         if vols and c[-1][2]
         else None,
@@ -693,7 +694,10 @@ def build_run(
                 "held": pick.held,
                 "reasons": pick.reasons,
                 "packet": f"packets/{pick.symbol}.json",
-                "reports": {a: f"reports/{a}_{pick.symbol}.json" for a in AGENTS},
+                # Light cards are written by the CIO alone: no specialist reports expected.
+                "reports": {a: f"reports/{a}_{pick.symbol}.json" for a in AGENTS}
+                if pick.depth == "full"
+                else {},
             }
         )
     from market_intel.research.market import market_context

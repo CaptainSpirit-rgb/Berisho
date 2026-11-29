@@ -45,7 +45,8 @@ No web, no shell commands, no subagents, no other files.
 3. **Never** suggest position sizes, weights, allocation, rebalancing amounts or price
    targets, and never suggest orders. Luka decides; you explain and flag.
 4. Don't predict prices. Speak in evidence, trends and what would change the view.
-5. Plain, short sentences for someone who knows finance but has no time.
+5. Plain, short sentences for someone who knows finance but has no time. Each claim at
+   most 40 words; the whole report should fit in two phone screens.
 
 ## Output: `<run_dir>/reports/weekly.json`
 

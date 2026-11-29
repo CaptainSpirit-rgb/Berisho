@@ -66,6 +66,7 @@ def test_market_context_and_move_vs_market(db):
     assert {"prices:SPY", "prices:QQQ"} <= set(src.items)
     nvda = packet.price_stats(db, "NVDA", d.as_of)
     assert market.move_vs_market(nvda, m)["vs_index_1d_pts"] == -13.3
+    assert nvda["pct_above_52w_low"] == 0.0  # today's close is the 52-week low
     line = report_render.market_line(m)
     assert "S&P 500 -0.7% today" in line and "Nasdaq 100 +1.0% today" in line
     assert "regime BEAR" in line
@@ -145,6 +146,20 @@ def test_packets_carry_market_and_earnings(run):
     assert nvda["upcoming"]["next_earnings"]["earnings_date"] == "2027-02-25"
     assert nvda["quant"]["vs_market"]["vs_index_1d_pts"] == -13.3
     assert "prices:QQQ" in nvda["sources"]
+
+
+def test_light_cards_expect_no_specialist_reports(run):
+    run_dir, m = run
+    assert [t["reports"] == {} for t in m["tickers"]] == [False, True, True]
+    _, validation = validate.validate_run(run_dir)
+    missing = [i for i in validation["issues"] if i["problem"] == "report missing"]
+    assert {i["where"].split("/")[1] for i in missing} == {"NVDA"}
+
+
+def test_no_llm_is_not_a_failure(tmp_path, monkeypatch, capsys):
+    cli, path = _cli_env(tmp_path, monkeypatch, None)
+    rc = cli.main(["report", "--dry-run", "--no-llm", "--no-fetch", "--db", str(path)])
+    assert rc == 0 and "MARKET DIGEST" in capsys.readouterr().out
 
 
 def test_validator_checks_the_new_fields(run):
@@ -257,6 +272,6 @@ def test_report_falls_back_to_digest(tmp_path, monkeypatch, capsys):
     cli, path = _cli_env(tmp_path, monkeypatch, None)
     rc = cli.main(["report", "--dry-run", "--no-fetch", "--db", str(path)])
     out = capsys.readouterr().out
-    assert rc == 0, out
+    assert rc == 1, out  # digest still printed, but the failed Claude run shows in the exit code
     assert "MARKET DIGEST" in out
     assert "analytical report couldn't be written today" in out and "usage limit" in out
