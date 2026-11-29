@@ -61,6 +61,9 @@ no shell commands, no other files.
   (`upcoming.next_earnings`), price levels from `quant.stock` (50-day and 200-day
   averages, 52-week high and low), or a filing or event to read. Copy the numbers.
 - A light card on a quiet day can be two lines: the move and one thing to watch.
+- A **light card for a stock Luka owns** still needs 1-2 `reasons` with `source_ids`
+  (e.g. `portfolio:<T>`, `prices:<T>`, the latest XBRL report) so a hold/review stance
+  can be earned; otherwise the validator withholds the stance.
 - **Keep it short: Luka reads this on a phone.** Each `brief` line at most 30 words.
   Full cards: at most 3 reasons, 2 bull, 2 bear and 2 watch_next points, each at most
   25 words; `move` at most 40 words. Light cards: headline, move and 1-2 watch_next

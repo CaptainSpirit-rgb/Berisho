@@ -61,10 +61,13 @@ _SCALE = {
     "thousand": 1e3,
     "k": 1e3,
 }
+# Advice on how much to hold. Facts about the portfolio ("KO is 76.3% of the portfolio")
+# and a company's own "capital allocation" are allowed; instructions are not.
 _FORBIDDEN = re.compile(
     r"\b(price target|target price|fair value of \$|position siz\w*|portfolio weight\w*|"
-    r"allocate|allocation|rebalanc\w*|(?:put|invest|move) \d+\s?% of|"
-    r"\d+\s?% of (?:your|the) portfolio)\b",
+    r"(?<!capital )allocat(?:e|es|ing|ion)\b(?! of capital)|rebalanc\w*|"
+    r"(?:put|invest|move|allocate|add|keep|hold|raise|increase|reduce|cut|trim)"
+    r"(?:\s+\w+){0,3}\s+(?:to\s+)?\d+(?:\.\d+)?\s?% of)",
     re.IGNORECASE,
 )
 
