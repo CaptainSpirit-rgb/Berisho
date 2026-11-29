@@ -8,6 +8,26 @@ benchmark:
   symbol: SPY
   regime_ma_days: 200        # bull if close > 200-day MA (thesis rule)
 
+# Market regime: a vote of free indicators instead of the single 200-day line, which
+# flipped to BEAR with SPY only 0.4% under it. Each votes +1/0/-1; net score (sum /
+# indicators) >= min_net_score = BULL, <= -min_net_score = BEAR, else MIXED.
+# method: thesis = the old single rule. See src/market_intel/signals/regime.py.
+regime:
+  method: multi
+  trend_band_pct: 2.0        # SPY within ±2% of its 200-day average = neutral vote
+  slope_days: 20             # 200-day average rising/falling over 20 trading days
+  vix_symbol: "^VIX"         # calm < 20, stressed > 25 (falls back to SPY's own volatility)
+  vix_calm: 20
+  vix_stressed: 25
+  credit_pair: [HYG, IEF]    # high yield vs Treasuries vs its 100-day average (spreads)
+  credit_ma_days: 100
+  credit_band_pct: 1.0
+  breadth_min_members: 250   # % of S&P 500 above their 200-day (uses run-weekly prices)
+  breadth_bull_pct: 60
+  breadth_bear_pct: 40
+  max_stale_days: 7
+  min_net_score: 0.33
+
 signals:
   price_gap_pct: 5.0         # overnight gap, absolute %
   volume_spike_multiple: 3.0 # volume vs 20-day average
@@ -32,6 +52,7 @@ sentiment:
   volume_multiple: 3.0       # headlines vs usual daily count to flag a volume spike
   regime_multiplier:         # thesis: sentiment predicted better in bull markets
     bull: 1.0
+    mixed: 0.75
     bear: 0.5
 
 scoring:
@@ -44,6 +65,7 @@ scoring:
     news_volume_spike: 0.5
   regime_multiplier:
     bull: 1.0
+    mixed: 1.0
     bear: 1.0
 
 digest:
@@ -90,9 +112,12 @@ research:
   news_per_symbol: 15
   max_chars_per_document: 20000
   fetch_fundamentals: true     # fetch SEC financials for selected stocks that have none
-  stance:                      # a stance (add/hold/trim/...) only when evidence earns it
-    min_confidence: medium
+  stance:                      # hold / review / watch only when evidence earns it,
+    min_confidence: medium     # otherwise "insufficient evidence"
     min_independent_sources: 2
+  freshness:                   # financials age = days since the period end
+    financials_aging_days: 100
+    financials_stale_days: 135 # a newer quarter should be out; confidence capped at medium
   claude_command: claude       # Claude Code CLI
   model: null                  # null = Claude Code's default for your plan
   max_turns: 80
@@ -113,6 +138,12 @@ report:
     scorecard_days: 120        # stances this recent are scored vs the S&P 500
     upcoming_days: 21          # earnings dates this close are listed under "next week"
     candidates: 5              # screener picks shown to Claude
+
+# Portfolio as a whole (daily report): sectors, growth vs defensive, themes, correlation.
+portfolio_view:
+  correlation_days: 120        # trading days of daily returns
+  high_correlation: 0.6        # a watchlist stock this correlated with a holding = same risk
+  # themes: {"Big tech & AI": [AAPL, MSFT, NVDA, ...]}   # defaults in research/exposure.py
 
 prices:
   lookback_days: 400         # first fetch for a new symbol; enough for the 200-day MA

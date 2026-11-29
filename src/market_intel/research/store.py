@@ -54,7 +54,7 @@ def save_run(
             "VALUES (?, 'cio', ?, ?, ?)",
             [day, ticker, json.dumps(report), json.dumps(mine)],
         )
-        if item.get("stance"):
+        if item.get("stance") and item["stance"] != "insufficient_evidence":
             closes = []
             for sym in (ticker, benchmark):
                 row = con.execute(

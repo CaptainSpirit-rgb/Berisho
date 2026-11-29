@@ -58,15 +58,9 @@ def _table(d: Digest) -> list[str]:
 
 
 def _regime_line(d: Digest) -> str:
-    r = d.regime
-    if r and "regime" in r:
-        return (
-            f"Regime: {r['regime'].upper()} ({r['benchmark']} {r['close']:.2f} vs "
-            f"{r['ma_days']}-day avg {r['ma']:.2f})"
-        )
-    if r:
-        return f"Regime: unknown ({r['benchmark']} has {r['history']} of {r['needed']} days)"
-    return "Regime: unknown"
+    from market_intel.signals.regime import describe
+
+    return f"Regime: {describe(d.regime)}"
 
 
 def _filing_lines(d: Digest) -> list[tuple[str, str | None]]:

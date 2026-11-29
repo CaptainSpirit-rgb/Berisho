@@ -84,13 +84,7 @@ def market_context(
     r = regime or {}
     out: dict[str, Any] = {"indexes": indexes}
     if "regime" in r:
-        out["regime"] = {
-            "regime": r["regime"],
-            "rule": f"{r['benchmark']} vs its {r['ma_days']}-day average",
-            "benchmark_close": round(r["close"], 2),
-            "benchmark_moving_average": round(r["ma"], 2),
-            "source_id": f"prices:{r['benchmark']}",
-        }
+        out["regime"] = regime_block(r, f"prices:{r['benchmark']}")
         sources.add(
             f"prices:{r['benchmark']}",
             "prices",
@@ -100,6 +94,33 @@ def market_context(
         )
     else:
         out["regime"] = {"regime": "unknown"}
+    return out
+
+
+def regime_block(r: dict[str, Any], source_id: str) -> dict[str, Any]:
+    """The regime as the agents see it: the call, each indicator's vote, the thesis rule."""
+    from market_intel.signals.regime import describe
+
+    out: dict[str, Any] = {
+        "regime": r["regime"],
+        "rule": r.get("rule") or f"{r['benchmark']} vs its {r['ma_days']}-day average",
+        "summary": describe(r),
+        "benchmark_close": round(r["close"], 2),
+        "benchmark_moving_average": round(r["ma"], 2),
+        "benchmark_pct_vs_moving_average": round(100 * (r["close"] / r["ma"] - 1), 1),
+        "source_id": source_id,
+    }
+    if r.get("method") == "multi":
+        out["thesis_rule"] = r["thesis_rule"]
+        out["score"] = r["score"]
+        out["indicators"] = [
+            {"name": i["name"], "vote": i["vote"], "value": i["value"], "detail": i["detail"]}
+            for i in r["indicators"]
+        ]
+        out["note"] = (
+            "Each indicator votes +1 bullish, 0 neutral, -1 bearish. MIXED = no clear "
+            "majority: treat the market as a neutral backdrop."
+        )
     return out
 
 

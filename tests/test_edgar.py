@@ -102,6 +102,46 @@ def test_parse_form4_non_derivative_only():
     assert buy.accepted_at == accepted
 
 
+def test_parse_form4_10b5_1_plan_and_ownership():
+    txns = edgar.parse_form4(FORM4_XML, "acc-1", 320193, "AAPL", None)
+    assert [t.plan_10b5_1 for t in txns] == [False, False]
+    # A footnote on the trade citing a 10b5-1 plan.
+    footnoted = FORM4_XML.replace(
+        "<transactionCode>P</transactionCode>",
+        '<transactionCode>P</transactionCode><footnoteId id="F1"/>',
+    ).replace(
+        "</ownershipDocument>",
+        '<footnotes><footnote id="F1">Sold under a Rule 10b5-1 trading plan adopted '
+        "May 1, 2026.</footnote></footnotes></ownershipDocument>",
+    )
+    a, b = edgar.parse_form4(footnoted, "acc-1", 320193, "AAPL", None)
+    assert a.plan_10b5_1 is True and b.plan_10b5_1 is False
+    # The form's own 10b5-1 box covers every trade on it.
+    boxed = FORM4_XML.replace(
+        "<documentType>4</documentType>", "<documentType>4</documentType><aff10b5One>1</aff10b5One>"
+    ).replace(
+        "</postTransactionAmounts>",
+        "</postTransactionAmounts><ownershipNature><directOrIndirectOwnership><value>I"
+        "</value></directOrIndirectOwnership></ownershipNature>",
+        1,
+    )
+    a, b = edgar.parse_form4(boxed, "acc-1", 320193, "AAPL", None)
+    assert a.plan_10b5_1 and b.plan_10b5_1 and a.ownership == "I" and b.ownership is None
+
+
+def test_form4_parsed_before_the_plan_column_is_parsed_again(con):
+    client = apple_client()
+    edgar.collect_filings(con, [AAPL], client, today=TODAY)
+    con.execute("UPDATE insider_transactions SET plan_10b5_1 = NULL")
+    [res] = edgar.collect_filings(con, [AAPL], client, today=TODAY)
+    assert res.form4_parsed == 1
+    assert con.execute(
+        "SELECT count(*) FROM insider_transactions WHERE plan_10b5_1 IS NULL"
+    ).fetchone() == (0,)
+    [res] = edgar.collect_filings(con, [AAPL], client, today=TODAY)
+    assert res.form4_parsed == 0  # once is enough
+
+
 def test_collect_filings_end_to_end_and_idempotent(con):
     client = apple_client()
     [res] = edgar.collect_filings(con, [AAPL], client, today=TODAY)

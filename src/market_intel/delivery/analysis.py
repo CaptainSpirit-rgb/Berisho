@@ -78,11 +78,15 @@ def relative_5d(row: TickerRow, market: TickerRow | None) -> float | None:
 
 
 def regime_sentence(d: Digest) -> str:
+    from market_intel.signals.regime import describe
+
     r = d.regime
     if not r or "regime" not in r:
         return "The market regime is unknown (not enough benchmark history yet)."
     gap = 100 * (r["close"] / r["ma"] - 1)
     side = "above" if gap >= 0 else "below"
+    if r.get("method") == "multi":
+        return f"The market regime is {describe(r)}."
     return (
         f"The market is in a {r['regime'].upper()} regime: {r['benchmark']} closed "
         f"{abs(gap):.1f}% {side} its {r['ma_days']}-day average."

@@ -294,6 +294,8 @@ class InsiderTransaction:
     price: float | None
     shares_after: float | None
     accepted_at: dt.datetime | None
+    plan_10b5_1: bool | None = None  # pre-scheduled under a Rule 10b5-1 plan
+    ownership: str | None = None  # D direct, I indirect (trust, family, ...)
 
 
 def form4_xml_url(cik: int, accession_no: str, primary_doc: str) -> str:
@@ -339,6 +341,9 @@ def _insider_title(owner_rel: ET.Element | None) -> str | None:
     return ", ".join(parts) or None
 
 
+_PLAN_RE = re.compile(r"10b5-?1", re.IGNORECASE)
+
+
 def parse_form4(
     xml_text: str,
     accession_no: str,
@@ -355,9 +360,16 @@ def parse_form4(
     owner = root.find("reportingOwner")
     name = _text(owner, "reportingOwnerId/rptOwnerName")
     title = _insider_title(owner.find("reportingOwnerRelationship") if owner is not None else None)
+    # Since 2023 the form has a "made under a 10b5-1 plan" box; older filings (and many
+    # new ones) say so in a footnote on the trade instead.
+    box = _text(root, "aff10b5One")
+    plan_box = box in ("1", "true") if box is not None else None
+    notes = {f.get("id"): (f.text or "") for f in root.findall("footnotes/footnote") if f.get("id")}
 
     out = []
     for i, txn in enumerate(root.findall("nonDerivativeTable/nonDerivativeTransaction"), 1):
+        cited = " ".join(notes.get(f.get("id"), "") for f in txn.iter("footnoteId"))
+        plan = bool(_PLAN_RE.search(cited)) or bool(plan_box)
         out.append(
             InsiderTransaction(
                 accession_no=accession_no,
@@ -377,6 +389,8 @@ def parse_form4(
                     _text(txn, "postTransactionAmounts/sharesOwnedFollowingTransaction/value")
                 ),
                 accepted_at=accepted_at,
+                plan_10b5_1=plan,
+                ownership=_text(txn, "ownershipNature/directOrIndirectOwnership/value"),
             )
         )
     return out
@@ -400,6 +414,8 @@ def upsert_insider_transactions(
             t.price,
             t.shares_after,
             t.accepted_at,
+            t.plan_10b5_1,
+            t.ownership,
         )
         for t in txns
     ]
@@ -409,8 +425,8 @@ def upsert_insider_transactions(
             INSERT OR REPLACE INTO insider_transactions
                 (accession_no, line_no, cik, symbol, insider_name, insider_title,
                  transaction_date, transaction_code, acquired_disposed, shares, price,
-                 shares_after, accepted_at, ingested_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, current_timestamp)
+                 shares_after, accepted_at, plan_10b5_1, ownership, ingested_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, current_timestamp)
             """,
             rows,
         )
@@ -420,12 +436,15 @@ def upsert_insider_transactions(
 def pending_form4(
     con: duckdb.DuckDBPyConnection, cik: int, since: dt.date
 ) -> list[tuple[str, str, str | None, dt.datetime | None]]:
-    """Form 4 filings for a company not parsed yet: (accession, doc_url, symbol, accepted)."""
+    """Form 4 filings for a company not parsed yet: (accession, doc_url, symbol, accepted).
+    Filings parsed before the 10b5-1 column existed are parsed again once."""
     return con.execute(
         """
         SELECT accession_no, primary_doc_url, symbol, accepted_at
         FROM filings
-        WHERE cik = ? AND form_type IN ('4', '4/A') AND details_parsed_at IS NULL
+        WHERE cik = ? AND form_type IN ('4', '4/A')
+          AND (details_parsed_at IS NULL OR accession_no IN (
+                SELECT accession_no FROM insider_transactions WHERE plan_10b5_1 IS NULL))
           AND primary_doc_url IS NOT NULL AND filed_date >= ?
         ORDER BY filed_date
         """,
