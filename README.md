@@ -79,14 +79,25 @@ Claude's read first, the numbers behind it last.
 
 1. **In brief**: three lines: what changed, what matters, does anything need your attention.
 2. **Market**: S&P 500 and Nasdaq 100 today and over 5 days, plus the regime, so you can
-   tell a stock-specific move from a market-wide one.
-3. **Your holdings: thesis check**: each position against your reason for owning it
-   (🟢 intact, 🟡 weakening, 🔴 broken), with the evidence.
-4. **Stock by stock**: one card per watchlist stock: price line next to the market's
-   move, stance with confidence (or why there is none), what moved and the likely
-   reason, why it matters, bull/bear, what to watch next (earnings date, 50/200-day
-   averages, 52-week high/low) and what would change the view. Numbered sources.
-5. **Raw data**: the old digest's table, sentiment, filings, insiders and candidates
+   tell a stock-specific move from a market-wide one. The regime is a vote of trend
+   (SPY vs its 200-day average, neutral within ±2%), the 50/200-day cross, the 200-day
+   slope, VIX, high-yield vs Treasuries and S&P 500 breadth: BULL, BEAR or MIXED. The
+   thesis rule's answer is shown next to it (`regime.method: thesis` brings it back).
+3. **Your holdings: thesis check**: share price and what your money is worth
+   ("$97.40/share · your $5.00 → $6.91"), and each position against your reason for
+   owning it: 🟢 strengthening / intact, 🟡 weakening, 🔴 broken, ⚪ insufficient evidence.
+4. **Portfolio as a whole**: each holding's contribution to the return, sector and
+   growth/defensive split, themes (big tech and AI), how the holdings move together,
+   and which watchlist names would add more of the same risk. Facts only.
+5. **Stock by stock**: holdings first, then by significance. Header: stance | confidence
+   (HOLD, REVIEW, WATCH or INSUFFICIENT EVIDENCE; confidence is separate). Then the
+   price line, a data line (prices date, financials period and age: fresh, aging or
+   stale; stale financials cap confidence at medium), what moved and why, reasons
+   tagged Critical / High / Moderate / Low, bull/bear, what to watch next and a
+   "what would change the view" table (evidence, current read, what would change it).
+   Insider selling shows the share of each insider's holdings sold and whether it was a
+   pre-scheduled 10b5-1 plan. Numbered sources.
+6. **Raw data**: the old digest's table, sentiment, filings, insiders and candidates
    (`report.raw_data: off` leaves it out).
 
 It runs the research desk below on every watchlist stock: up to 3 stocks with news get

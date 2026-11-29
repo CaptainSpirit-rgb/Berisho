@@ -31,8 +31,17 @@ from market_intel.research.select import Pick
 
 PACKET_VERSION = 1
 
-HELD_STANCES = ["add", "hold", "trim", "review_to_sell"]
-WATCH_STANCES = ["consider_buying", "watch", "avoid"]
+# One vocabulary for every card (stance and confidence are separate fields):
+#   hold    the reason you own it is still supported (holdings only)
+#   review  material new evidence: reassess the position or the idea
+#   watch   developments worth following are emerging, nothing to act on yet
+#   insufficient_evidence  the data can't support a reliable view (set by the validator
+#           too, when a stance doesn't meet the evidence bar)
+HELD_STANCES = ["hold", "review", "watch"]
+WATCH_STANCES = ["review", "watch"]
+NO_STANCE = "insufficient_evidence"
+THESIS_STATUS = ["strengthening", "intact", "weakening", "broken", "insufficient_evidence"]
+SIGNIFICANCE = ["critical", "high", "moderate", "low"]
 AGENTS = ["fundamental_analyst", "news_filings_analyst"]
 
 
@@ -49,10 +58,12 @@ def research_settings(settings: dict[str, Any]) -> dict[str, Any]:
         "max_chars_per_document": 20000,
         "fetch_fundamentals": True,
         "stance": {"min_confidence": "medium", "min_independent_sources": 2},
+        "freshness": {"financials_aging_days": 100, "financials_stale_days": 135},
     }
     user = settings.get("research") or {}
     cfg.update({k: v for k, v in user.items() if k != "stance"})
     cfg["stance"] = {**cfg["stance"], **(user.get("stance") or {})}
+    cfg["freshness"] = {**cfg["freshness"], **(user.get("freshness") or {})}
     return cfg
 
 
@@ -204,17 +215,9 @@ def _quant(con, sec: Security, d: Digest, bench: str, as_of: dt.date, src: Sourc
         else:
             out["sector_fund"] = {"symbol": sec.sector_etf, "note": "no prices collected yet"}
     r = d.regime or {}
-    out["market_regime"] = (
-        {
-            "regime": r["regime"],
-            "rule": f"{r['benchmark']} vs its {r['ma_days']}-day average",
-            "benchmark_close": _r(r["close"]),
-            "benchmark_moving_average": _r(r["ma"]),
-            "source_id": bsid,
-        }
-        if "regime" in r
-        else {"regime": "unknown"}
-    )
+    from market_intel.research.market import regime_block
+
+    out["market_regime"] = regime_block(r, bsid) if "regime" in r else {"regime": "unknown"}
     out["rule_flags"] = [t for s, t in d.flags if s == sec.symbol]
     out["news_sentiment"] = next((line for s, line in d.sentiment if s == sec.symbol), None)
     return out
@@ -384,7 +387,7 @@ def _insiders(con, symbol: str, since: dt.date, src: Sources) -> dict[str, Any]:
     rows = con.execute(
         """
         SELECT accession_no, line_no, insider_name, insider_title, transaction_date,
-               transaction_code, shares, price
+               transaction_code, shares, price, shares_after, plan_10b5_1, ownership
         FROM insider_transactions
         WHERE symbol = ? AND transaction_date >= ? AND transaction_code IN ('P', 'S')
         ORDER BY transaction_date DESC, shares * price DESC NULLS LAST
@@ -392,9 +395,10 @@ def _insiders(con, symbol: str, since: dt.date, src: Sources) -> dict[str, Any]:
         [symbol, since],
     ).fetchall()
     trades = []
-    buy_value = sell_value = 0.0
+    buy_value = sell_value = planned_value = 0.0
     buyers, sellers = set(), set()
-    for acc, line, name, title, day, code, shares, price in rows:
+    people: dict[str, dict[str, Any]] = {}
+    for acc, line, name, title, day, code, shares, price, after, plan, own in rows:
         value = (shares or 0) * (price or 0)
         if code == "P":
             buy_value += value
@@ -402,6 +406,36 @@ def _insiders(con, symbol: str, since: dt.date, src: Sources) -> dict[str, Any]:
         else:
             sell_value += value
             sellers.add(name)
+            if plan:
+                planned_value += value
+            p = people.setdefault(
+                name,
+                {
+                    "insider": name,
+                    "title": title,
+                    "sales": 0,
+                    "shares_sold": 0.0,
+                    "value_usd": 0.0,
+                    "under_10b5_1_plan": [],
+                    "_direct_after": None,
+                    "_direct_sold": 0.0,
+                },
+            )
+            p["sales"] += 1
+            p["shares_sold"] += shares or 0
+            p["value_usd"] += value
+            p["under_10b5_1_plan"].append(plan)
+            if own != "I":
+                p["_direct_sold"] += shares or 0
+                if p["_direct_after"] is None and after is not None:
+                    p["_direct_after"] = (
+                        after  # rows are newest first: holdings after the last sale
+                    )
+        pct = (
+            100 * shares / (shares + after)
+            if code == "S" and shares and after is not None and own != "I"
+            else None
+        )
         if len(trades) < 15:
             sid = src.add(
                 f"form4:{acc}:{line}",
@@ -412,28 +446,59 @@ def _insiders(con, symbol: str, since: dt.date, src: Sources) -> dict[str, Any]:
                 date=day,
                 group=f"form4:{acc}",
             )
-            trades.append(
-                {
-                    "source_id": sid,
-                    "insider": name,
-                    "title": title,
-                    "date": str(day),
-                    "type": "buy (open market)" if code == "P" else "sale",
-                    "shares": _r(shares, 0),
-                    "price": _r(price),
-                    "value_usd": _r(value, 0),
-                }
-            )
+            trade = {
+                "source_id": sid,
+                "insider": name,
+                "title": title,
+                "date": str(day),
+                "type": "buy (open market)" if code == "P" else "sale",
+                "shares": _r(shares, 0),
+                "price": _r(price),
+                "value_usd": _r(value, 0),
+                "under_10b5_1_plan": _plan_label(plan),
+            }
+            if pct is not None:
+                trade["pct_of_direct_holdings_sold"] = _r(pct, 1)
+            trades.append(trade)
+    sellers_out = []
+    for p in sorted(people.values(), key=lambda x: -x["value_usd"]):
+        after, sold = p.pop("_direct_after"), p.pop("_direct_sold")
+        flags = p.pop("under_10b5_1_plan")
+        p["shares_sold"] = _r(p["shares_sold"], 0)
+        p["value_usd"] = _r(p["value_usd"], 0)
+        p["under_10b5_1_plan"] = (
+            "all"
+            if all(flags)
+            else "none"
+            if flags and all(f is False for f in flags)
+            else "unknown"
+            if all(f is None for f in flags)
+            else "some"
+        )
+        if after is not None and sold:
+            p["pct_of_direct_holdings_sold"] = _r(100 * sold / (sold + after), 1)
+            p["direct_shares_left"] = _r(after, 0)
+        sellers_out.append(p)
     return {
         "window_days_from": str(since),
         "open_market_buyers": len(buyers),
         "buy_value_usd": _r(buy_value, 0),
         "sellers": len(sellers),
         "sell_value_usd": _r(sell_value, 0),
+        "sell_value_under_10b5_1_plans_usd": _r(planned_value, 0),
+        "sellers_detail": sellers_out,
         "largest_recent": trades,
         "note": "Sales are weak evidence on their own (taxes, planned programs); "
-        "open-market buys are stronger.",
+        "open-market buys are stronger. A sale under a 10b5-1 plan was scheduled months "
+        "ahead. pct_of_direct_holdings_sold = shares sold in the window / (sold + directly "
+        "held shares left after the last sale); indirect holdings (trusts, family) and "
+        "options are not counted. 'unknown' plan status = parsed before the app read "
+        "the 10b5-1 flag. History beyond this window isn't collected.",
     }
+
+
+def _plan_label(plan: bool | None) -> str:
+    return "yes" if plan else "no" if plan is False else "unknown"
 
 
 def _news(
@@ -607,8 +672,56 @@ def build_packet(
             group=f"portfolio:{sec.symbol}",
         )
         holding["source_id"] = f"portfolio:{sec.symbol}"
+    packet["data_freshness"] = data_freshness(packet, as_of, cfg["freshness"])
     packet["sources"] = src.items
     return packet
+
+
+def _latest(dates: list[Any]) -> str | None:
+    vals = [str(x)[:10] for x in dates if x]
+    return max(vals) if vals else None
+
+
+def data_freshness(packet: dict[str, Any], as_of: dt.date, cfg: dict[str, Any]) -> dict:
+    """How old each kind of data is, with one status the report shows on every card.
+    Stale or missing financials cap the card's confidence at medium (validator)."""
+    stock = (packet.get("quant") or {}).get("stock") or {}
+    last = stock.get("last_close_date")
+    prices = {"last_close_date": last}
+    if not last:
+        prices["status"] = "missing"
+    else:
+        lag = (as_of - dt.date.fromisoformat(last)).days
+        prices.update(days_behind=lag, status="current" if lag <= 0 else "behind")
+    f = packet.get("fundamentals") or {}
+    if not f.get("available"):
+        fin = {"status": "missing"}
+    else:
+        age = int(f.get("data_age_days") or 0)
+        status = (
+            "stale"
+            if age > int(cfg["financials_stale_days"])
+            else "aging"
+            if age > int(cfg["financials_aging_days"])
+            else "fresh"
+        )
+        fin = {"period_end": f.get("period_end"), "age_days": age, "status": status}
+    filings = packet.get("filings") or []
+    news = packet.get("news") or []
+    trades = (packet.get("insiders") or {}).get("largest_recent") or []
+    rank = {"missing": 3, "stale": 2, "behind": 2, "aging": 1, "fresh": 0, "current": 0}
+    worst = max(prices["status"], fin["status"], key=lambda s: rank[s])
+    return {
+        "prices": prices,
+        "financials": fin,
+        "latest_filing": _latest([x.get("accepted_utc") for x in filings]),
+        "latest_headline": _latest([x.get("published_utc") for x in news]),
+        "latest_insider_trade": _latest([x.get("date") for x in trades]),
+        "overall": {0: "fresh", 1: "aging", 2: "stale", 3: "missing"}[rank[worst]],
+        "note": f"Financials: fresh up to {cfg['financials_aging_days']} days after the "
+        f"period end, stale after {cfg['financials_stale_days']} (a newer quarter should be "
+        "out). Stale or missing financials: confidence at most medium.",
+    }
 
 
 def fetch_missing_fundamentals(con, securities: list[Security], client) -> list[str]:
@@ -669,6 +782,17 @@ def build_run(
     )
     as_of = d.as_of or now.date()
     portfolio = portfolio_summary(con, positions, as_of, bench) if positions else None
+    if portfolio:
+        from market_intel.research.exposure import portfolio_exposure
+
+        portfolio["exposure"] = portfolio_exposure(
+            con,
+            portfolio,
+            {s.symbol: s.sector_etf for s in by_symbol.values()},
+            [s.symbol for s in securities],
+            as_of,
+            settings,
+        )
     holdings = {p["symbol"]: p for p in (portfolio or {}).get("positions", [])}
 
     if sec_client is not None and cfg.get("fetch_fundamentals", True):
@@ -718,6 +842,9 @@ def build_run(
         "rules": {
             "held_stances": HELD_STANCES,
             "watch_stances": WATCH_STANCES,
+            "no_stance": NO_STANCE,
+            "thesis_status": THESIS_STATUS,
+            "significance": SIGNIFICANCE,
             "stance_min_confidence": cfg["stance"]["min_confidence"],
             "stance_min_independent_sources": int(cfg["stance"]["min_independent_sources"]),
             "no_position_sizing": True,

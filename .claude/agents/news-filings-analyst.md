@@ -19,7 +19,8 @@ packet. Use these sections:
 - `filings`: 8-Ks (item descriptions; `documents[].text_file` is the filing and
   press-release text, read those files, paths are relative to the run directory, i.e.
   the folder that contains `packets/`), 10-Q/10-K dates, 13D/13G.
-- `insiders`: Form 4 open-market buys and sales.
+- `insiders`: Form 4 open-market buys and sales, per-insider totals in `sellers_detail`
+  (share of holdings sold, 10b5-1 plan or not).
 - `news`: headlines with source, time, FinBERT score and `may_repeat_filing` (a headline
   within 48 h after an 8-K probably just reports that filing).
 - `quant.rule_flags` and `quant.news_sentiment`: what the app's rules flagged today.
@@ -37,7 +38,11 @@ Don't judge valuation or financial ratios; another analyst covers fundamentals.
    Several headlines repeating one press release are one source, not several.
 4. A headline is only a headline: say what it reports, not why the stock moved.
 5. Insider sales are weak evidence (taxes, planned programs); open-market buys are
-   stronger. Don't assume a sale was pre-planned unless the data says so.
+   stronger. Use `insiders.sellers_detail`: say how many insiders sold, the share of
+   their directly held shares sold (`pct_of_direct_holdings_sold`) and whether the
+   trades were under a 10b5-1 plan (`under_10b5_1_plan`: scheduled ahead, weaker
+   signal). Breadth (several insiders) and large shares of a stake matter more than one
+   big dollar amount. If the plan status is "unknown", say so; don't assume either way.
 6. **Every finding and risk cites `source_ids`** from the packet's `sources`
    (`filing:...`, `news:...`, `form4:...`). A claim you can't cite doesn't go in.
 7. If Luka owns the stock, include at least one finding that bears on their stated reason

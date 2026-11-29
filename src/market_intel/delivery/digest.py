@@ -161,26 +161,11 @@ def _ticker_rows(
     return [found.get(s, TickerRow(s)) for s in symbols]
 
 
-def _regime(con: duckdb.DuckDBPyConnection, benchmark: str, ma_days: int) -> dict[str, Any] | None:
-    rows = con.execute(
-        """
-        SELECT trade_date, coalesce(adj_close, close) FROM prices_daily
-        WHERE symbol = ? ORDER BY trade_date DESC LIMIT ?
-        """,
-        [benchmark, ma_days],
-    ).fetchall()
-    if len(rows) < ma_days:
-        return {"benchmark": benchmark, "history": len(rows), "needed": ma_days}
-    close = rows[0][1]
-    ma = sum(r[1] for r in rows) / ma_days
-    return {
-        "benchmark": benchmark,
-        "as_of": rows[0][0],
-        "close": close,
-        "ma": ma,
-        "ma_days": ma_days,
-        "regime": "bull" if close > ma else "bear",
-    }
+def _regime(con: duckdb.DuckDBPyConnection, settings: dict[str, Any]) -> dict[str, Any]:
+    """The market regime with its indicators (see ``signals/regime.py``)."""
+    from market_intel.signals.regime import assess
+
+    return assess(con, settings)
 
 
 def build_digest(
@@ -212,7 +197,7 @@ def build_digest(
     rows, market = all_rows[:-1], all_rows[-1]
     if bench_symbol in symbols:
         market = rows[symbols.index(bench_symbol)]
-    regime = _regime(con, bench_symbol, int(bench.get("regime_ma_days", 200)))
+    regime = _regime(con, settings)
 
     flags: list[tuple[str, str]] = []
     for r in rows:

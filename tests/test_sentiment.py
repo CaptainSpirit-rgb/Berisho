@@ -208,7 +208,7 @@ def test_settings_defaults_merge():
     )
     assert cfg["shift_z"] == 3
     assert cfg["baseline_days"] == 60
-    assert cfg["regime_multiplier"] == {"bull": 1.0, "bear": 0.2}
+    assert cfg["regime_multiplier"] == {"bull": 1.0, "mixed": 0.75, "bear": 0.2}
 
 
 # ---------------------------------------------------------------- regime

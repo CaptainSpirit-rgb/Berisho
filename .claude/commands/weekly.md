@@ -25,8 +25,8 @@ No web, no shell commands, no subagents, no other files.
    steadily lagging the market (`stocks[].vs_market`), repeated themes in
    `week_views`, a stock moving towards its 50- or 200-day average or 52-week high.
 4. **holdings**: one entry per stock Luka owns (`stocks[].held`). Restate the reason
-   (`portfolio.positions[].thesis`), give `status` intact | weakening | broken |
-   no_thesis, and the evidence in `text`. Compare with the week's daily thesis checks
+   (`portfolio.positions[].thesis`), give `status` strengthening | intact | weakening |
+   broken | insufficient_evidence | no_thesis, and the evidence in `text`. Compare with the week's daily thesis checks
    (`week_views[].thesis_status`): say if it changed during the week.
 5. **calls_review**: 1 to 4 claims from `scorecard`. How the desk's stances did against
    the S&P 500 (`by_stance`, `calls`), and one honest lesson. If there are fewer than 5

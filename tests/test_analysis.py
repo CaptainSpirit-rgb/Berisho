@@ -22,7 +22,7 @@ def test_rule_based_picks_nvda_and_jpm_and_explains(con):
     assert nvda.sources == [NVDA_8K]
     jpm = a.items[1]
     assert "Leadership" in jpm.why and jpm.sources == [JPM_8K]
-    assert a.summary.startswith("The market is in a BEAR regime: SPY closed")
+    assert a.summary.startswith("The market regime is BEAR (1 bullish, 2 bearish")
     assert any(b.startswith("AAPL: -3.8% over 5 days") for b in a.background)
     assert any("Insider selling" in b and "AAPL $35.1M (2 people)" in b for b in a.background)
 
