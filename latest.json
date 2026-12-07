@@ -1,80 +1,85 @@
 {
  "schema_version": 1,
- "generated_at_utc": "2026-12-02T12:01:41+00:00",
+ "generated_at_utc": "2026-12-07T12:02:35+00:00",
  "display_timezone": "Asia/Tbilisi",
- "data_as_of": "2026-12-01",
+ "data_as_of": "2026-12-04",
  "regime": {
   "benchmark": "SPY",
-  "regime": "bull",
-  "close": 739.05,
-  "moving_average": 731.58,
+  "regime": "bear",
+  "close": 728.08,
+  "moving_average": 732.42,
   "moving_average_days": 200,
-  "pct_vs_average": 1.0,
-  "as_of": "2026-12-01"
+  "pct_vs_average": -0.6,
+  "as_of": "2026-12-04"
  },
  "market": {
   "symbol": "SPY",
-  "change_1d_pct": 0.8,
-  "change_5d_pct": 2.3
+  "change_1d_pct": -1.5,
+  "change_5d_pct": -0.0
  },
  "watchlist": [
   {
    "symbol": "KO",
    "name": "The Coca-Cola Company",
-   "last_bar": "2026-12-01",
-   "close": 93.98,
-   "change_1d_pct": -2.0,
-   "change_5d_pct": -2.0,
-   "change_5d_vs_market_pts": -4.3,
-   "opening_gap_pct": -0.8,
-   "volume_vs_20d_avg": 1.1
+   "last_bar": "2026-12-04",
+   "close": 95.72,
+   "change_1d_pct": 0.9,
+   "change_5d_pct": -1.7,
+   "change_5d_vs_market_pts": -1.7,
+   "opening_gap_pct": 0.6,
+   "volume_vs_20d_avg": 1.0
   },
   {
    "symbol": "AAPL",
    "name": "Apple Inc.",
-   "last_bar": "2026-12-01",
-   "close": 351.19,
-   "change_1d_pct": -0.8,
-   "change_5d_pct": 0.6,
-   "change_5d_vs_market_pts": -1.7,
-   "opening_gap_pct": -0.9,
+   "last_bar": "2026-12-04",
+   "close": 345.87,
+   "change_1d_pct": -0.3,
+   "change_5d_pct": -3.5,
+   "change_5d_vs_market_pts": -3.5,
+   "opening_gap_pct": 0.8,
    "volume_vs_20d_avg": 0.8
   },
   {
    "symbol": "NVDA",
    "name": "NVIDIA Corporation",
-   "last_bar": "2026-12-01",
-   "close": 156.67,
-   "change_1d_pct": 2.7,
-   "change_5d_pct": -5.1,
-   "change_5d_vs_market_pts": -7.4,
-   "opening_gap_pct": 2.9,
-   "volume_vs_20d_avg": 0.6
+   "last_bar": "2026-12-04",
+   "close": 138.81,
+   "change_1d_pct": -7.8,
+   "change_5d_pct": -7.8,
+   "change_5d_vs_market_pts": -7.7,
+   "opening_gap_pct": -7.0,
+   "volume_vs_20d_avg": 0.9
   },
   {
    "symbol": "MSFT",
    "name": "Microsoft Corporation",
-   "last_bar": "2026-12-01",
-   "close": 475.46,
-   "change_1d_pct": -2.4,
-   "change_5d_pct": -3.5,
-   "change_5d_vs_market_pts": -5.8,
-   "opening_gap_pct": -0.6,
-   "volume_vs_20d_avg": 1.2
+   "last_bar": "2026-12-04",
+   "close": 450.0,
+   "change_1d_pct": -3.7,
+   "change_5d_pct": -8.7,
+   "change_5d_vs_market_pts": -8.7,
+   "opening_gap_pct": -2.0,
+   "volume_vs_20d_avg": 1.0
   },
   {
    "symbol": "JPM",
    "name": "JPMorgan Chase & Co.",
-   "last_bar": "2026-12-01",
-   "close": 324.11,
-   "change_1d_pct": 0.6,
-   "change_5d_pct": 2.4,
-   "change_5d_vs_market_pts": 0.0,
-   "opening_gap_pct": 0.8,
-   "volume_vs_20d_avg": 0.8
+   "last_bar": "2026-12-04",
+   "close": 317.85,
+   "change_1d_pct": -1.0,
+   "change_5d_pct": -1.6,
+   "change_5d_vs_market_pts": -1.5,
+   "opening_gap_pct": 0.2,
+   "volume_vs_20d_avg": 0.9
   }
  ],
- "rule_flags": [],
+ "rule_flags": [
+  {
+   "symbol": "NVDA",
+   "flag": "opened -7.0% vs prior close (gap)"
+  }
+ ],
  "filings_last_days": 7,
  "filings": [],
  "insider_window_days": 30,
@@ -84,14 +89,14 @@
    "buyers": 0,
    "buy_value_usd": 0,
    "sellers": 3,
-   "sell_value_usd": 73879632.0
+   "sell_value_usd": 73939687.0
   },
   {
    "symbol": "KO",
    "buyers": 0,
    "buy_value_usd": 0,
-   "sellers": 5,
-   "sell_value_usd": 25614701.0
+   "sellers": 4,
+   "sell_value_usd": 17235244.0
   },
   {
    "symbol": "MSFT",
@@ -112,108 +117,108 @@
  "news_headlines": [
   {
    "symbol": "AAPL",
-   "published_utc": "2026-12-02 11:45:00",
-   "source": "Moneywise",
-   "headline": "Michael Burry calls shorting 'a nasty habit' like gambling and cigarettes — and opens shorts on Apple and 'safe' stocks",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/michael-burry-calls-shorting-nasty-114500164.html"
+   "published_utc": "2026-12-07 11:25:28",
+   "source": "InvestorsHub",
+   "headline": "Skydance Signs Five-Year Television Content Agreement With France’s Mediawan to Expand International Streaming Offering",
+   "url": "https://investorshub.advfn.com/market-news/article/41307/skydance-signs-five-year-television-content-agreement-with-frances-mediawan-to-expand-international-streaming-offering"
   },
   {
    "symbol": "AAPL",
-   "published_utc": "2026-12-02 11:27:33",
-   "source": "24/7 Wall St.",
-   "headline": "Warren Buffett Expected Berkshire to Rise After His Death. History Shows What Usually Happens When a Legend Leaves.",
-   "url": "https://247wallst.com/investing/2026/12/02/warren-buffett-expected-berkshire-to-rise-after-his-death-history-shows-what-usually-happens-when-a-legend-leaves/"
+   "published_utc": "2026-12-07 11:00:00",
+   "source": "Yahoo Finance Video",
+   "headline": "Why John Morgan spends $700M a year on advertising his law firm",
+   "url": "https://finance.yahoo.com/video/why-john-morgan-spends-700m-110000112.html"
   },
   {
    "symbol": "AAPL",
-   "published_utc": "2026-12-02 11:03:36",
+   "published_utc": "2026-12-07 10:47:01",
    "source": "MT Newswires",
-   "headline": "Apple Wins Appeal Against $502 Million Patent Fee in Optis Dispute",
-   "url": "https://finance.yahoo.com/technology/articles/apple-wins-appeal-against-502-110336843.html"
+   "headline": "Update: US Department of State Reportedly Concerned Over UK Government Proposal to Extend BBC Licensing Fee to Streaming Platforms",
+   "url": "https://finance.yahoo.com/media-advertising/articles/us-department-state-reportedly-concerned-104701324.html"
   },
   {
    "symbol": "JPM",
-   "published_utc": "2026-12-02 01:54:00",
-   "source": "Barrons.com",
-   "headline": "Tim Cook, Jamie Dimon, Bill Gates, and More Pay Tribute to Warren Buffett",
-   "url": "https://www.barrons.com/articles/warren-buffett-tributes-4b6fb73c?siteid=yhoof2&yptr=yahoo"
+   "published_utc": "2026-12-07 11:00:00",
+   "source": "Yahoo Finance Video",
+   "headline": "Why John Morgan spends $700M a year on advertising his law firm",
+   "url": "https://finance.yahoo.com/video/why-john-morgan-spends-700m-110000112.html"
   },
   {
    "symbol": "JPM",
-   "published_utc": "2026-12-02 00:22:37",
-   "source": "Insider Monkey",
-   "headline": "J.P. Morgan’s AI Playbook for 2027: 5 Stocks to Watch and Why",
-   "url": "https://finance.yahoo.com/technology/ai/articles/j-p-morgan-ai-playbook-002237763.html"
-  },
-  {
-   "symbol": "JPM",
-   "published_utc": "2026-12-02 00:18:49",
-   "source": "Insider Monkey",
-   "headline": "Nebius Targets Up to $13 Billion in 2027 Sales. Can Capacity Catch Up?",
-   "url": "https://finance.yahoo.com/technology/ai/articles/nebius-targets-13-billion-2027-001849992.html"
-  },
-  {
-   "symbol": "KO",
-   "published_utc": "2026-12-02 11:32:02",
-   "source": "GuruFocus.com",
-   "headline": "Warren Buffett Leaves a Six-Decade Lesson in Compounding",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/warren-buffett-leaves-six-decade-113202169.html"
-  },
-  {
-   "symbol": "KO",
-   "published_utc": "2026-12-02 11:07:14",
-   "source": "Stocktwits",
-   "headline": "Brian Chesky Reveals How Berkshire Shareholders Sparked Warren Buffett’s Interest In Airbnb",
-   "url": "https://stocktwits.com/news-articles/markets/equity/brian-chesky-reveals-how-berkshire-shareholders-sparked-warren-buffett-s-interest-in-airbnb/cN5Ti5ZR9p7"
-  },
-  {
-   "symbol": "KO",
-   "published_utc": "2026-12-02 10:20:02",
-   "source": "Motley Fool",
-   "headline": "This Dividend Stock Crushed the S&P 500 in 2026. I Would Still Buy It for 2027.",
-   "url": "https://www.fool.com/investing/2026/12/02/this-dividend-stock-crushed-the-sp-500-in-2026-id-still-buy-it-for-2027/"
-  },
-  {
-   "symbol": "MSFT",
-   "published_utc": "2026-12-02 11:27:33",
+   "published_utc": "2026-12-07 10:35:14",
    "source": "24/7 Wall St.",
-   "headline": "Warren Buffett Expected Berkshire to Rise After His Death. History Shows What Usually Happens When a Legend Leaves.",
-   "url": "https://247wallst.com/investing/2026/12/02/warren-buffett-expected-berkshire-to-rise-after-his-death-history-shows-what-usually-happens-when-a-legend-leaves/"
+   "headline": "Jamie Dimon Says It’s Like “Buying A Fire Extinguisher From The Arsonists” As AI Could Force Banks Into a $25 Billion Encryption Rush",
+   "url": "https://247wallst.com/investing/2026/12/07/jamie-dimon-says-its-like-buying-a-fire-extinguisher-from-the-arsonists-as-ai-could-force-banks-into-a-25-billion-encryption-rush/"
+  },
+  {
+   "symbol": "JPM",
+   "published_utc": "2026-12-07 10:21:46",
+   "source": "Investing.com",
+   "headline": "J.P. Morgan turns cautious on Renk as battlefield technology shifts; stock down 5%",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/j-p-morgan-turns-cautious-102146628.html"
+  },
+  {
+   "symbol": "KO",
+   "published_utc": "2026-12-07 10:26:02",
+   "source": "Motley Fool",
+   "headline": "8 Standout Stocks Warren Buffett Wants His Successor, Greg Abel, to Hold \"Indefinitely\"",
+   "url": "https://www.fool.com/investing/2026/12/07/8-standout-stocks-warren-buffett-wants-his-successor-greg-abel-to-hold-indefinitely/"
+  },
+  {
+   "symbol": "KO",
+   "published_utc": "2026-12-07 09:10:09",
+   "source": "Simply Wall St.",
+   "headline": "What Is Coca-Cola (KO) Signaling By Lifting Voting Rights Above 18%?",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/coca-cola-ko-signaling-lifting-091009729.html"
+  },
+  {
+   "symbol": "KO",
+   "published_utc": "2026-12-07 07:12:11",
+   "source": "MarketBeat",
+   "headline": "Monster Beverage Targets Restaurants and Budget Energy Drinks for Growth",
+   "url": "https://www.marketbeat.com/instant-alerts/event-monster-beverage-targets-restaurants-and-budget-energy-drinks-for-growth-2026-12-07/?utm_source=yahoofinance&utm_medium=yahoofinance"
   },
   {
    "symbol": "MSFT",
-   "published_utc": "2026-12-02 11:26:55",
+   "published_utc": "2026-12-07 11:40:09",
    "source": "GuruFocus.com",
-   "headline": "Microsoft executive delivers a $500 million warning",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/microsoft-executive-delivers-500-million-112655922.html"
+   "headline": "AI Chip Stocks Just Had a Brutal November -- Jefferies Says the Worst May Be Over",
+   "url": "https://finance.yahoo.com/technology/ai/articles/ai-chip-stocks-just-had-114009408.html"
   },
   {
    "symbol": "MSFT",
-   "published_utc": "2026-12-02 09:08:03",
-   "source": "Simply Wall St.",
-   "headline": "Is TD SYNNEX (SNX) Undervalued After Its Microsoft AI Push?",
-   "url": "https://finance.yahoo.com/technology/ai/articles/td-synnex-snx-undervalued-microsoft-090803853.html"
+   "published_utc": "2026-12-07 10:52:51",
+   "source": "Yahoo Finance",
+   "headline": "Microsoft stock is getting crushed. OpenAI's slowdown may be to blame",
+   "url": "https://finance.yahoo.com/markets/article/microsoft-stock-is-getting-crushed-openais-slowdown-may-be-to-blame-105251901.html"
+  },
+  {
+   "symbol": "MSFT",
+   "published_utc": "2026-12-07 10:51:17",
+   "source": "Stocktwits",
+   "headline": "Stock Futures Mixed As Investors Brace For Fed Decision — MSFT, NVDA, ORCL, SOFI In Focus",
+   "url": "https://stocktwits.com/news-articles/markets/equity/stock-futures-mixed-as-investors-brace-for-fed-decision-msft-nvda-orcl-sofi-in-focus/cN5WWWKR9MP"
   },
   {
    "symbol": "NVDA",
-   "published_utc": "2026-12-02 11:52:53",
-   "source": "Investor's Business Daily",
-   "headline": "Dow Jones Futures Rise, Techs Fall As Lawmakers Rip Nvidia CEO Jensen Huang; Warren Buffett Dies At 96",
-   "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-futures-nvidia-bloom-energy-lead-ai-rebound-okta/?src=A00220&yptr=yahoo"
-  },
-  {
-   "symbol": "NVDA",
-   "published_utc": "2026-12-02 11:42:40",
+   "published_utc": "2026-12-07 11:47:09",
    "source": "Reuters",
-   "headline": "Morning Bid: Homage to Omaha",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/morning-bid-homage-omaha-114240412.html"
+   "headline": "Morning Bid: Market that almost never sleeps",
+   "url": "https://finance.yahoo.com/news/morning-bid-market-almost-never-114709415.html"
   },
   {
    "symbol": "NVDA",
-   "published_utc": "2026-12-02 11:37:27",
+   "published_utc": "2026-12-07 11:43:01",
+   "source": "MT Newswires",
+   "headline": "Central Bank, AI Outlooks Cap European Bourses Midday",
+   "url": "https://finance.yahoo.com/markets/world-indices/articles/central-bank-ai-outlooks-cap-114301413.html"
+  },
+  {
+   "symbol": "NVDA",
+   "published_utc": "2026-12-07 11:37:03",
    "source": "Simply Wall St.",
-   "headline": "AI Chips Today - AI-Driven Market Boom Expected in Data Center Growth",
-   "url": "https://finance.yahoo.com/technology/ai/articles/ai-chips-today-ai-driven-113727590.html"
+   "headline": "AI Chips Today - AMD Faces Legal Scrutiny Amid Alleged Misconduct and Market Decline",
+   "url": "https://finance.yahoo.com/technology/ai/articles/ai-chips-today-amd-faces-113703320.html"
   }
  ],
  "largest_insider_trades": [
@@ -283,19 +288,19 @@
   },
   {
    "symbol": "KO",
-   "insider": "Perez Beatriz R",
+   "insider": "QUAN NANCY",
    "title": "Executive Vice President",
    "type": "sell",
-   "date": "2026-11-02",
-   "value_usd": 2909829.0
+   "date": "2026-11-12",
+   "value_usd": 1470000.0
   },
   {
    "symbol": "KO",
-   "insider": "Perez Beatriz R",
+   "insider": "Douglas Monica Howard",
    "title": "Executive Vice President",
    "type": "sell",
-   "date": "2026-11-02",
-   "value_usd": 2552808.0
+   "date": "2026-11-16",
+   "value_usd": 528939.0
   },
   {
    "symbol": "MSFT",
@@ -365,28 +370,28 @@
  "sentiment": [
   {
    "symbol": "KO",
-   "note": "neutral -0.02 (20 headlines, last 24h) · baseline 10/20 days"
+   "note": "neutral +0.02 (7 headlines, last 24h) · baseline 15/20 days"
   },
   {
    "symbol": "AAPL",
-   "note": "neutral -0.03 (20 headlines, last 24h) · baseline 10/20 days"
+   "note": "neutral -0.01 (18 headlines, last 24h) · baseline 15/20 days"
   },
   {
    "symbol": "NVDA",
-   "note": "negative -0.18 (20 headlines, last 24h) · baseline 10/20 days"
+   "note": "negative -0.33 (19 headlines, last 24h) · baseline 15/20 days"
   },
   {
    "symbol": "MSFT",
-   "note": "neutral -0.03 (20 headlines, last 24h) · baseline 10/20 days"
+   "note": "negative -0.24 (20 headlines, last 24h) · baseline 15/20 days"
   },
   {
    "symbol": "JPM",
-   "note": "neutral -0.05 (19 headlines, last 24h) · baseline 10/20 days"
+   "note": "positive +0.19 (8 headlines, last 24h) · baseline 15/20 days"
   }
  ],
  "candidates": {
   "run_date": "2026-11-28",
-  "age_days": 4,
+  "age_days": 9,
   "picks": [
    {
     "rank": 1,
@@ -496,5 +501,5 @@
  },
  "problems": [],
  "code_commit": "2007ce6",
- "digest_text": "MARKET DIGEST · Wed 02 Dec 2026, 16:01 Asia/Tbilisi\n\nTODAY IN BRIEF\nThe market is in a BULL regime: SPY closed 1.0% above its 200-day\naverage. SPY is up 2.3% over 5 days. Nothing on the watchlist stands out\ntoday.\n\nWHAT MATTERS\nNothing stands out today.\n\nBACKGROUND\n· KO: -2.0% over 5 days, 4.3 points worse than the market. Nothing new\n  filed. Latest headline: \"Warren Buffett Leaves a Six-Decade Lesson in\n  Compounding\" (GuruFocus.com).\n· AAPL: +0.6% over 5 days, roughly in line with the market. Nothing new\n  filed. Latest headline: \"Michael Burry calls shorting 'a nasty habit'\n  like gambling and cigarettes — and opens shorts on Apple and 'safe'\n  stocks\" (Moneywise).\n· NVDA: -5.1% over 5 days, 7.4 points worse than the market. Nothing new\n  filed. Latest headline: \"Dow Jones Futures Rise, Techs Fall As\n  Lawmakers Rip Nvidia CEO Jensen Huang; Warren Buffett Dies At 96\"\n  (Investor's Business Daily).\n· MSFT: -3.5% over 5 days, 5.8 points worse than the market. Nothing new\n  filed. Latest headline: \"Warren Buffett Expected Berkshire to Rise\n  After His Death. History Shows What Usually Happens When a Legend\n  Leaves.\" (24/7 Wall St.).\n· JPM: +2.4% over 5 days, roughly in line with the market. Nothing new\n  filed. Latest headline: \"Tim Cook, Jamie Dimon, Bill Gates, and More\n  Pay Tribute to Warren Buffett\" (Barrons.com).\n· Insider selling, last 30 days, no buying: AAPL $73.9M (3 people), KO\n  $25.6M (5 people), MSFT $6.6M (2 people), NVDA $4.5M (1 person).\n  Selling alone is weak evidence: insiders sell for taxes,\n  diversification and pre-planned programs.\n\nNUMBERS (last close 2026-12-01)\n        CLOSE     1D     5D   VOL\nKO      93.98  -2.0%  -2.0%  1.1x\nAAPL   351.19  -0.8%  +0.6%  0.8x\nNVDA   156.67  +2.7%  -5.1%  0.6x\nMSFT   475.46  -2.4%  -3.5%  1.2x\nJPM    324.11  +0.6%  +2.4%  0.8x\nSPY    739.05  +0.8%  +2.3%  0.7x\nRegime: BULL (SPY 739.05 vs 200-day avg 731.58)\n\nNEWS SENTIMENT (FinBERT, vs each stock's own baseline)\nKO    neutral -0.02 (20 headlines, last 24h) · baseline 10/20 days\nAAPL  neutral -0.03 (20 headlines, last 24h) · baseline 10/20 days\nNVDA  negative -0.18 (20 headlines, last 24h) · baseline 10/20 days\nMSFT  neutral -0.03 (20 headlines, last 24h) · baseline 10/20 days\nJPM   neutral -0.05 (19 headlines, last 24h) · baseline 10/20 days\nBaselines are still building: signals start after 20 days of headlines\n(the first around 12 Dec). Until then the number is today's raw FinBERT\ntone (-1 to +1), which on its own says little.\n\nFILINGS (last 7 days, excluding Form 4)\nNone.\n\nINSIDER OPEN-MARKET TRADES (last 30 days)\nAAPL: bought $0 (0), sold $73.9M (3)\nKO: bought $0 (0), sold $25.6M (5)\nMSFT: bought $0 (0), sold $6.6M (2)\nNVDA: bought $0 (0), sold $4.5M (1)\n\nNEW CANDIDATES (from the weekly S&P 500 screen of 28 Nov, top 5 of 10)\n1. SNDK Sandisk ($12.1B, Information Technology) · score 0.95\n   + Sales +272% over the last 12 months ($29.0B)\n   ! Sales more than doubled; check whether an acquisition explains it\n2. MU Micron Technology ($732.0B, Information Technology) · score 0.92\n   + Sales +256% over the last 12 months ($133.2B)\n   ! Sales more than doubled; check whether an acquisition explains it\n3. WDC Western Digital ($109.3B, Information Technology) · score 0.78\n   + Sales +43% over the last 12 months ($14.5B)\n4. NVDA Nvidia ($3626.8B, Information Technology) · score 0.77 [on your\n   watchlist]\n   + Sales +83% over the last 12 months ($303.0B)\n   ! Latest report covers the period to 2026-07-26 (125 days ago)\n5. EXE Expand Energy ($20.2B, Energy) · score 0.75\n   + Sales +28% over the last 12 months ($13.9B)\nFull reasons and warnings are in the weekly screen message. A screen\nranks how companies look on paper; it doesn't predict prices.\n\nNotes from fixed rules; quotes are verbatim from the filings.\nDecision support only, not financial advice."
+ "digest_text": "MARKET DIGEST · Mon 07 Dec 2026, 16:02 Asia/Tbilisi\n\nTODAY IN BRIEF\nThe market is in a BEAR regime: SPY closed 0.6% below its 200-day\naverage. SPY is down 0.0% over 5 days. Worth a look today: NVDA, MSFT.\n\nWHAT MATTERS\n1. NVDA  138.81 · -7.8% today · -7.8% 5d · vol 0.9x\n   NVDA moved -7.8% on the day, -7.8% over 5 days (SPY -0.0% over 5\n   days)\n   What: Flag: opened -7.0% vs prior close (gap).\n   Why it may matter: No company filing explains this move; the recent\n   headlines below may.\n   Check next: Read the headlines to see what drove the move.\n   News (07 Dec 15:47, Reuters): Morning Bid: Market that almost never\n   sleeps\n   News (07 Dec 15:43, MT Newswires): Central Bank, AI Outlooks Cap\n   European Bourses Midday\n   News (07 Dec 15:37, Simply Wall St.): AI Chips Today - AMD Faces\n   Legal Scrutiny Amid Alleged Misconduct and Market Decline\n\n2. MSFT  450.00 · -3.7% today · -8.7% 5d · vol 1.0x\n   MSFT moved -3.7% on the day, -8.7% over 5 days (SPY -0.0% over 5\n   days)\n   What: MSFT moved -3.7% on the day, -8.7% over 5 days (SPY -0.0% over\n   5 days).\n   Why it may matter: No company filing explains this move; the recent\n   headlines below may.\n   Check next: Read the headlines to see what drove the move.\n   News (07 Dec 15:40, GuruFocus.com): AI Chip Stocks Just Had a Brutal\n   November -- Jefferies Says the Worst May Be Over\n   News (07 Dec 14:52, Yahoo Finance): Microsoft stock is getting\n   crushed. OpenAI's slowdown may be to blame\n   News (07 Dec 14:51, Stocktwits): Stock Futures Mixed As Investors\n   Brace For Fed Decision — MSFT, NVDA, ORCL, SOFI In Focus\n\nBACKGROUND\n· KO: -1.7% over 5 days, roughly in line with the market. Nothing new\n  filed. Latest headline: \"8 Standout Stocks Warren Buffett Wants His\n  Successor, Greg Abel, to Hold \"Indefinitely\"\" (Motley Fool).\n· AAPL: -3.5% over 5 days, 3.5 points worse than the market. Nothing new\n  filed. Latest headline: \"Skydance Signs Five-Year Television Content\n  Agreement With France’s Mediawan to Expand International Streaming\n  Offering\" (InvestorsHub).\n· JPM: -1.6% over 5 days, roughly in line with the market. Nothing new\n  filed. Latest headline: \"Why John Morgan spends $700M a year on\n  advertising his law firm\" (Yahoo Finance Video).\n· Insider selling, last 30 days, no buying: AAPL $73.9M (3 people), KO\n  $17.2M (4 people), MSFT $6.6M (2 people), NVDA $4.5M (1 person).\n  Selling alone is weak evidence: insiders sell for taxes,\n  diversification and pre-planned programs.\n\nNUMBERS (last close 2026-12-04)\n        CLOSE     1D     5D   VOL\nKO      95.72  +0.9%  -1.7%  1.0x\nAAPL   345.87  -0.3%  -3.5%  0.8x\nNVDA   138.81  -7.8%  -7.8%  0.9x\nMSFT   450.00  -3.7%  -8.7%  1.0x\nJPM    317.85  -1.0%  -1.6%  0.9x\nSPY    728.08  -1.5%  -0.0%  0.9x\nRegime: BEAR (SPY 728.08 vs 200-day avg 732.42)\n\nNEWS SENTIMENT (FinBERT, vs each stock's own baseline)\nKO    neutral +0.02 (7 headlines, last 24h) · baseline 15/20 days\nAAPL  neutral -0.01 (18 headlines, last 24h) · baseline 15/20 days\nNVDA  negative -0.33 (19 headlines, last 24h) · baseline 15/20 days\nMSFT  negative -0.24 (20 headlines, last 24h) · baseline 15/20 days\nJPM   positive +0.19 (8 headlines, last 24h) · baseline 15/20 days\nBaselines are still building: signals start after 20 days of headlines\n(the first around 12 Dec). Until then the number is today's raw FinBERT\ntone (-1 to +1), which on its own says little.\n\nFILINGS (last 7 days, excluding Form 4)\nNone.\n\nINSIDER OPEN-MARKET TRADES (last 30 days)\nAAPL: bought $0 (0), sold $73.9M (3)\nKO: bought $0 (0), sold $17.2M (4)\nMSFT: bought $0 (0), sold $6.6M (2)\nNVDA: bought $0 (0), sold $4.5M (1)\n\nNEW CANDIDATES (from the weekly S&P 500 screen of 28 Nov, top 5 of 10)\n1. SNDK Sandisk ($12.1B, Information Technology) · score 0.95\n   + Sales +272% over the last 12 months ($29.0B)\n   ! Sales more than doubled; check whether an acquisition explains it\n2. MU Micron Technology ($732.0B, Information Technology) · score 0.92\n   + Sales +256% over the last 12 months ($133.2B)\n   ! Sales more than doubled; check whether an acquisition explains it\n3. WDC Western Digital ($109.3B, Information Technology) · score 0.78\n   + Sales +43% over the last 12 months ($14.5B)\n4. NVDA Nvidia ($3626.8B, Information Technology) · score 0.77 [on your\n   watchlist]\n   + Sales +83% over the last 12 months ($303.0B)\n   ! Latest report covers the period to 2026-07-26 (125 days ago)\n5. EXE Expand Energy ($20.2B, Energy) · score 0.75\n   + Sales +28% over the last 12 months ($13.9B)\nFull reasons and warnings are in the weekly screen message. A screen\nranks how companies look on paper; it doesn't predict prices.\n\nNotes from fixed rules; quotes are verbatim from the filings.\nDecision support only, not financial advice."
 }
