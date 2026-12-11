@@ -1,0 +1,533 @@
+{
+ "schema_version": 1,
+ "generated_at_utc": "2026-12-11T12:01:26+00:00",
+ "display_timezone": "Asia/Tbilisi",
+ "data_as_of": "2026-12-10",
+ "regime": {
+  "benchmark": "SPY",
+  "regime": "bear",
+  "close": 703.5,
+  "moving_average": 733.13,
+  "moving_average_days": 200,
+  "pct_vs_average": -4.0,
+  "as_of": "2026-12-10"
+ },
+ "market": {
+  "symbol": "SPY",
+  "change_1d_pct": -2.9,
+  "change_5d_pct": -4.8
+ },
+ "watchlist": [
+  {
+   "symbol": "KO",
+   "name": "The Coca-Cola Company",
+   "last_bar": "2026-12-10",
+   "close": 95.18,
+   "change_1d_pct": -0.9,
+   "change_5d_pct": 0.3,
+   "change_5d_vs_market_pts": 5.2,
+   "opening_gap_pct": -0.2,
+   "volume_vs_20d_avg": 0.9
+  },
+  {
+   "symbol": "AAPL",
+   "name": "Apple Inc.",
+   "last_bar": "2026-12-10",
+   "close": 341.43,
+   "change_1d_pct": -3.1,
+   "change_5d_pct": -1.6,
+   "change_5d_vs_market_pts": 3.3,
+   "opening_gap_pct": -1.2,
+   "volume_vs_20d_avg": 1.0
+  },
+  {
+   "symbol": "NVDA",
+   "name": "NVIDIA Corporation",
+   "last_bar": "2026-12-10",
+   "close": 125.57,
+   "change_1d_pct": -5.5,
+   "change_5d_pct": -16.6,
+   "change_5d_vs_market_pts": -11.8,
+   "opening_gap_pct": -1.6,
+   "volume_vs_20d_avg": 0.7
+  },
+  {
+   "symbol": "MSFT",
+   "name": "Microsoft Corporation",
+   "last_bar": "2026-12-10",
+   "close": 441.6,
+   "change_1d_pct": -3.6,
+   "change_5d_pct": -5.5,
+   "change_5d_vs_market_pts": -0.6,
+   "opening_gap_pct": -1.1,
+   "volume_vs_20d_avg": 0.9
+  },
+  {
+   "symbol": "JPM",
+   "name": "JPMorgan Chase & Co.",
+   "last_bar": "2026-12-10",
+   "close": 303.18,
+   "change_1d_pct": -3.0,
+   "change_5d_pct": -5.5,
+   "change_5d_vs_market_pts": -0.7,
+   "opening_gap_pct": -0.9,
+   "volume_vs_20d_avg": 1.3
+  }
+ ],
+ "rule_flags": [
+  {
+   "symbol": "NVDA",
+   "flag": "new 8-K (5.02 officer/director change)"
+  },
+  {
+   "symbol": "MSFT",
+   "flag": "new 8-K (5.07 shareholder vote results)"
+  }
+ ],
+ "filings_last_days": 7,
+ "filings": [
+  {
+   "symbol": "NVDA",
+   "form": "10-Q",
+   "accepted_utc": "2026-12-09 21:41:29",
+   "items": "",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+  },
+  {
+   "symbol": "NVDA",
+   "form": "8-K",
+   "accepted_utc": "2026-12-09 21:39:34",
+   "items": "5.02 officer/director change",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm",
+   "documents": [
+    {
+     "type": "8-K",
+     "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm",
+     "text": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWASHINGTON, DC 20549\n______________\nFORM 8-K\nCURRENT REPORT\nPURSUANT TO SECTION 13 OR 15(d) OF\nTHE SECURITIES EXCHANGE ACT OF 1934\nDate of Report (Date of earliest event reported): December 7, 2026\nNVIDIA CORPORATION\n(Exact name of registrant as specified in its charter)\nDelaware 0-23985 94-3177549\n(State or other jurisdiction (Commission (IRS Employer\nof incorporation) File Number) Identification No.)\n2788 San Tomas Expressway, Santa Clara, CA 95051\n(Address of principal executive offices) (Zip Code)\nRegistrant’s telephone number, including area code: (408) 486-2000\nNot Applicable\n(Former name or former address, if changed since last report)\nCheck the appropriate box below if the Form 8-K filing is intended to simultaneously satisfy the filing obligation of the registrant under any of the following provisions:\n☐ Written communications pursuant to Rule 425 under the Securities Act (17 CFR 230.425)\n☐ Soliciting material pursuant to Rule 14a-12 under the Exchange Act (17 CFR 240.14a-12)\n☐ Pre-commencement communications pursuant to Rule 14d-2(b) under the Exchange Act (17 CFR 240.14d-2(b))\n☐ Pre-commencement communications pursuant to Rule 13e-4(c) under the Exchange Act (17 CFR 240.13e-4(c))\nSecurities registered pursuant to Section 12(b) of the Act:\nTitle of each class Trading Symbol(s) Name of each exchange on which registered\nCommon Stock, $0.001 par value per share NVDA The Nasdaq Global Select Market\nIndicate by check mark whether the registrant is an emerging growth company as defined in Rule 405 of the Securities Act of 1933 (§230.405 of this chapter) or Rule 12b-2 of the Securities Exchange Act of 1934 (§240.12b-2 of this chapter).\nEmerging Growth Company ☐\nIf an emerging growth company, indicate by check mark if the registrant has elected not to use the extended transition period for complying with any new or revised financial accounting standards provided pursuant to Section 13(a) of the Exchange Act. ☐\nItem 5.02. Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers.\n(e)\nOn December 7, 2026, the Compensation Committee, or the Committee, of the Board of Directors of NVIDIA Corporation, or the Company, approved certain compensation changes for the Company’s executive officers, as described below.\nChief Executive Officer Compensation\nJen-Hsun Huang, the Company’s President and Chief Executive Officer, resigned on November 11, 2026 due to his violations of the Company’s Code of Conduct and Conflict of Interest Policy. Upon his resignation, Mr. Huang forfeited all equity awards that were unvested, valued at approximately $189 million based on the Company’s closing stock price on November 11, 2026, assuming maximum achievement of associated corporate performance goals.\nAfter Mr. Huang’s reinstatement as the Company’s President and Chief Executive Officer, the Committee determined, and Mr. Huang agreed, to reduce his annual base salary to $1 (after deductions for amounts necessary to cover employee benefit contributions), and that he will not participate in any cash incentive plan, through the end of the Company’s fiscal year 2028, or Fiscal 2028, nor receive any new equity awards during the Fiscal 2028 annual executive compensation process expected in March 2027.\nOther Executive Officer Retention Awards\nThe Committee approved the grant, effective December 8, 2026, of retention awards of restricted stock units, or RSUs, under the Company’s Amended and Restated 2007 Equity Incentive Plan, or the Plan, to each executive officer set forth below, vesting quarterly over a two-year period, subject to the executive officer’s continuous service to the Company through each applicable vesting date. The awards are intended to support leadership team continuity and consistent execution of the Company’s strategic and operating priorities.\nExecutive Officer\nRetention RSU Target Value\nColette M. Kress\nExecutive Vice President and Chief Financial Officer\n$15,000,000\nNicholas Parker\nChief Commercial Officer\n$15,000,000\nDebora Shoquist\nExecutive Vice President, Operations\n$15,000,000\nTimothy S. Teter\nExecutive Vice President, General Counsel and Secretary\n$15,000,000\nInterim Chief Executive Officer Compensation\nIn recognition of the significant additional responsibilities assumed by Ms. Kress during her tenure as the Company’s Interim Chief Executive Officer in November 2026, the Committee determined that Ms. Kress would also receive (i) a cash stipend of $250,000 and, (ii) effective December 8, 2026, a grant of RSUs under the Plan with a target value of $20,000,000, vesting quarterly over a two-year period, subject to Ms. Kress’s continuous service to the Company through each applicable vesting date.\nSIGNATURE\nPursuant to the requirements of the Securities Exchange Act of 1934, the registrant has duly caused this report to be signed on its behalf by the undersigned hereunto duly authorized.\nNVIDIA Corporation\nDate: December 9, 2026 By: /s/ Patrick Bombach\nPatrick Bombach\nVice President, Deputy General Counsel and Assistant Secretary"
+    }
+   ]
+  },
+  {
+   "symbol": "MSFT",
+   "form": "8-K",
+   "accepted_utc": "2026-12-09 21:11:18",
+   "items": "5.07 shareholder vote results",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm",
+   "documents": [
+    {
+     "type": "8-K",
+     "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm",
+     "text": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWASHINGTON, D.C. 20549\nFORM 8-K\nCURRENT REPORT\nPURSUANT TO SECTION 13 OR 15(D)\nOF THE SECURITIES EXCHANGE ACT OF 1934\nDate of Report (Date of earliest event reported) December 8, 2026\nMicrosoft Corporation\nWashington\n001-37845\n91-1144442\n(State or Other Jurisdiction\nof Incorporation)\n(Commission\nFile Number)\n(IRS Employer\nIdentification No.)\nOne Microsoft Way, Redmond, Washington 98052-6399\n(425) 882-8080\nwww.microsoft.com/investor\nCheck the appropriate box below if the Form 8-K filing is intended to simultaneously satisfy the filing obligation of the registrant under any of the following provisions (see General Instruction A.2. below):\n☐\nWritten communications pursuant to Rule 425 under the Securities Act (17 CFR 230.425)\n☐\nSoliciting material pursuant to Rule 14a-12 under the Exchange Act (17 CFR 240.14a-12)\n☐\nPre-commencement communications pursuant to Rule 14d-2(b) under the Exchange Act (17 CFR 240.14d-2(b))\n☐\nPre-commencement communications pursuant to Rule 13e-4(c) under the Exchange Act (17 CFR 240.13e-4(c))\nSecurities registered pursuant to Section 12(b) of the Act:\nTitle of each class\nTrading\nSymbol\nName of exchange\non which registered\nCommon stock, $0.00000625 par value per share\nMSFT\nNASDAQ\n3.125% Notes due 2028\nMSFT\nNASDAQ\n2.625% Notes due 2033\nMSFT\nNASDAQ\nIndicate by check mark whether the registrant is an emerging growth company as defined in Rule 405 of the Securities Act of 1933 (§230.405 of this chapter) or Rule 12b-2 of the Securities Exchange Act of 1934 (§240.12b-2 of this chapter).\nEmerging growth company ☐\nIf an emerging growth company, indicate by check mark if the registrant has elected not to use the extended transition period for complying with any new or revised financial accounting standards provided pursuant to Section 13(a) of the Exchange Act. ☐\nItem 5.07.\nSubmission of Matters to a Vote of Security Holders\nOn December 8, 2026, Microsoft Corporation (the “Company” or “Microsoft”) held its 2026 Annual Shareholders Meeting (the “Annual Meeting”). There were 7,426,426,719 shares of common stock entitled to be voted at the Annual Meeting, of which 6,294,324,822 were present or represented by proxy. The results for each item submitted for a vote of shareholders are as follows. The shareholders:\n(1)\nVoted to elect each of the 11 nominees for director.\n(2)\nApproved, on an advisory basis, the compensation of the Company’s named executive officers.\n(3)\nVoted to ratify the selection of Deloitte & Touche LLP as the Company’s independent auditor for fiscal year 2027.\n(4)\nDid not approve a shareholder proposal regarding additional disclosures meeting climate commitments.\n(5)\nDid not approve a shareholder proposal regarding a report on human rights due diligence.\n(6)\nDid not approve a shareholder proposal regarding a report on data operations in human rights and conflict hotspots.\n(7)\nDid not approve a shareholder proposal regarding Board Chair and CEO separation.\nThe Company’s inspector of election certified the following vote tabulations:\nElection of directors\nDirector\nVote Results\n% Votes\nFor\nFor\nAgainst\nAbstain\nBroker\nNon-Votes\nJohn Collison\nElected\n99.70\n5,134,927,844\n15,225,385\n11,966,907\n1,132,204,686\nCarmine Di Sibio\nElected\n99.66\n5,133,140,922\n17,340,290\n11,638,924\n1,132,204,686\nTeri L. List\nRe-elected\n95.58\n4,922,471,006\n227,837,702\n11,811,428\n1,132,204,686\nCatherine MacGregor\nRe-elected\n97.20\n5,006,503,925\n144,255,431\n11,360,780\n1,132,204,686\nMark A. L. Mason\nRe-elected\n98.91\n5,094,140,113\n56,075,849\n11,904,174\n1,132,204,686\nSatya Nadella\nRe-elected\n95.46\n4,897,732,065\n232,901,410\n31,486,661\n1,132,204,686\nSandra E. Peterson\nRe-elected\n96.16\n4,953,109,836\n197,564,344\n11,445,956\n1,132,204,686\nPenny S. Pritzker\nRe-elected\n99.41\n5,120,115,999\n30,613,986\n11,390,151\n1,132,204,686\nJohn David Rainey\nRe-elected\n99.70\n5,135,005,750\n15,336,449\n11,777,937\n1,132,204,686\nCharles W. Scharf\nRe-elected\n97.22\n5,007,024,815\n143,207,820\n11,887,501\n1,132,204,686\nJohn W. Stanton\nRe-elected\n96.89\n4,989,973,454\n160,263,585\n11,883,097\n1,132,204,686\nAdvisory Vote to Approve Named Executive Officer Compensation\nVote result\n% Votes For\nFor\nAgainst\nAbstain\nBroker\nNon-Votes\nApproved\n88.53\n4,555,590,508\n589,938,115\n16,591,513\n1,132,204,686\nRatification of the Selection of Independent Auditor for Fiscal Year 2027\nVote result\n% Votes For\nFor\nAgainst\nAbstain\nBroker\nNon-Votes\nApproved\n92.93\n5,836,379,819\n443,755,166\n14,189,837\nN/A\nShareholder Proposal: Additional Disclosures Meeting Climate Commitments\nVote result\n% Votes For\nFor\nAgainst\nAbstain\nBroker\nNon-Votes\nNot approved\n21.66\n1,108,781,093\n4,010,554,310\n42,784,733\n1,132,204,686\nShareholder Proposal: Report on Human Rights Due Diligence\nVote result\n% Votes For\nFor\nAgainst\nAbstain\nBroker\nNon-Votes\nNot approved\n12.08\n614,237,421\n4,469,485,033\n78,397,682\n1,132,204,686\nShareholder Proposal: Report on Data Operations in Human Rights and Conflict Hotspots\nVote result\n% Votes For\nFor\nAgainst\nAbstain\nBroker\nNon-Votes\nNot approved\n12.42\n630,952,083\n4,449,511,912\n81,656,141\n1,132,204,686\nShareholder Proposal: Board Chair and CEO Separation\nVote result\n% Votes For\nFor\nAgainst\nAbstain\nBroker\nNon-Votes\nNot approved\n22.68\n1,164,849,622\n3,970,358,823\n26,911,691\n1,132,204,686\nSIGNATURE\nPursuant to the requirements of the Securities Exchange Act of 1934, the registrant has duly caused this report to be signed on its behalf by the undersigned hereunto duly authorized.\nMICROSOFT CORPORATION\nDate: December 9, 2026\n/s/ Brian B. DeFoe\nBrian B. DeFoe\nCorporate Secretary"
+    }
+   ]
+  },
+  {
+   "symbol": "JPM",
+   "form": "8-K",
+   "accepted_utc": "2026-12-07 21:16:23",
+   "items": "5.02 officer/director change",
+   "url": "https://www.sec.gov/Archives/edgar/data/19617/000001961726000424/jpm-20261207.htm",
+   "documents": [
+    {
+     "type": "EX-99.1",
+     "url": "https://www.sec.gov/Archives/edgar/data/19617/000001961726000424/jpmcpressrelease12072026.htm",
+     "text": "EX-99.1\n2\njpmcpressrelease12072026.htm\nJPMORGAN CHASE & CO. PRESS RELEASE DATED DECEMBER 7, 2026\nJPMorgan Chase & Co. 383 Madison Avenue, New York, NY 10017-2070 NYSE symbol: JPM www.jpmorganchase.com News release: IMMEDIATE RELEASE Investor Contact: Media Contact: Mikael Grubb Joseph Evangelisti jpmcinvestorrelations@jpmchase.com joseph.evangelisti@jpmchase.com JPMorganChase Elects Paul Ryan to its Board of Directors NEW YORK, December 7, 2026 – JPMorganChase (NYSE: JPM) announced today that Paul Ryan, 56, former Speaker of the U.S. House of Representatives, has been elected as a director of the company, effective immediately. Mr. Ryan is a Partner of Solamere Capital and serves on the boards of Fox Corporation, Xactus and SHINE Medical Technologies. He is Vice Chairman of Teneo and serves on the advisory board of Robert Bosch GmbH. Mr. Ryan is a Professor of the Practice at the University of Notre Dame, the Vice Chairman of the Center for Strategic & International Studies, and a visiting fellow at the American Enterprise Institute. He is also a member of JPMorganChase’s Security & Resiliency Initiative’s External Advisory Council and has served as a senior advisor to JPMorganChase. Mr. Ryan served as the 54th Speaker of the U.S. House of Representatives from 2015 to 2019 and represented Wisconsin’s First Congressional District for two decades from 1999 to 2019. Before becoming Speaker, he chaired the House Ways and Means Committee, the House Budget Committee, and the Joint Committee on Taxation. During his tenure as Speaker, he led efforts on tax reform, national defense, domestic energy production, the opioid epidemic, criminal justice reform and economic opportunity. “Paul Ryan brings exceptional leadership, strategic insight and a deep understanding of how policy, business, and geopolitics intersect,” said Jamie Dimon, Chairman and CEO of JPMorganChase. “His experience at the highest levels of government will provide valuable perspective on how policy and regulatory developments affect our customers, clients and communities.” Mr. Ryan said, “I am honored to join the Board of JPMorganChase. The company plays an important role in supporting customers, businesses and communities around the world. Through my work with the Security & Resiliency Initiative, I’ve seen the importance of strengthening resilience in an increasingly complex environment. I look forward to continuing to support this work and contributing my experience as the company navigates a changing economic, policy and geopolitical landscape.” About JPMorganChase JPMorgan Chase & Co. (NYSE: JPM) is a leading financial services firm based in the United States of America (“U.S.”), with operations worldwide. JPMorganChase had $5.1 trillion in assets and $372 billion in stockholders’ equity as of September 30, 2026. The Firm is a leader in investment banking, financial services for consumers and small businesses, commercial banking, financial transaction processing and asset management. Under the J.P. Morgan and Chase brands, the Firm serves millions of customers in the U.S., and many of the world’s most prominent corporate, institutional and\nJ.P. Morgan Chase & Co. News Release government clients globally. Information about JPMorgan Chase & Co. is available at www.jpmorganchase.com. ###"
+    },
+    {
+     "type": "8-K",
+     "url": "https://www.sec.gov/Archives/edgar/data/19617/000001961726000424/jpm-20261207.htm",
+     "text": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\nFORM 8-K\nCURRENT REPORT\nPursuant to Section 13 or 15(d) of the Securities Exchange Act of 1934\nDate of Report (date of earliest event reported): December 7, 2026\nJPMorgan Chase & Co.\n(Exact name of registrant as specified in its charter)\nDelaware 1-5805 13-2624428\n(State or other jurisdiction of\nincorporation or organization) (Commission File Number) (I.R.S. employer\nidentification no.)\n270 Park Avenue,\nNew York,\nNew York*\n10017\n(Address of principal executive offices) (Zip Code)\nRegistrant’s telephone number, including area code: (212) 270-6000\nCheck the appropriate box below if the Form 8-K filing is intended to simultaneously satisfy the filing obligation of the registrant under any of the following provisions:\n☐ Written communications pursuant to Rule 425 under the Securities Act (17 CFR 230.425)\n☐ Soliciting material pursuant to Rule 14a-12 under the Exchange Act (17 CFR 240.14a-12)\n☐ Pre-commencement communications pursuant to Rule 14d-2(b) under the Exchange Act (17 CFR 240.14d-2(b))\n☐ Pre-commencement communications pursuant to Rule 13e-4(c) under the Exchange Act (17 CFR 240.13e-4(c))\nSecurities registered pursuant to Section 12(b) of the Act:\nTitle of each class Trading Symbol(s) Name of each exchange on which registered\nCommon stock JPM The New York Stock Exchange\nDepositary Shares, each representing a one-four hundredth interest in a share of 5.75% Non-Cumulative Preferred Stock, Series DD JPM PR D The New York Stock Exchange\nDepositary Shares, each representing a one-four hundredth interest in a share of 6.00% Non-Cumulative Preferred Stock, Series EE JPM PR C The New York Stock Exchange\nDepositary Shares, each representing a one-four hundredth interest in a share of 4.75% Non-Cumulative Preferred Stock, Series GG JPM PR J The New York Stock Exchange\nDepositary Shares, each representing a one-four hundredth interest in a share of 4.55% Non-Cumulative Preferred Stock, Series JJ JPM PR K The New York Stock Exchange\nDepositary Shares, each representing a one-four hundredth interest in a share of 4.625% Non-Cumulative Preferred Stock, Series LL JPM PR L The New York Stock Exchange\nDepositary Shares, each representing a one-four hundredth interest in a share of 4.20% Non-Cumulative Preferred Stock, Series MM JPM PR M The New York Stock Exchange\nGuarantee of Callable Fixed Rate Notes due June 10, 2032 of JPMorgan Chase Financial Company LLC\nJPM/32 The New York Stock Exchange\nGuarantee of Alerian MLP Index ETNs due January 28, 2044 of JPMorgan Chase Financial Company LLC AMJB NYSE Arca, Inc.\nGuarantee of Inverse VIX Short-Term Futures ETNs due March 22, 2045 of JPMorgan Chase Financial Company LLC VYLD NYSE Arca, Inc.\nIndicate by check mark whether the registrant is an emerging growth company as defined in Rule 405 of the Securities Act of 1933 (§230.405 of this chapter) or Rule 12b-2 of the Securities Exchange Act of 1934 (§240.12b-2 of this chapter).\nEmerging growth company ☐\nIf an emerging growth company, indicate by check mark if the registrant has elected not to use the extended transition period for complying with any new or revised financial accounting standards provided pursuant to Section 13(a) of the Exchange Act. ☐\n*Any Issuer Notice to JPMorgan Chase & Co. under SEC Release No. 34-106402 should be delivered to the above principal executive officers with a copy to TSV.Notice@jpmchase.com.\nItem 5.02 Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers\nJPMorgan Chase & Co. elected Paul Ryan as a director, effective December 7, 2026, and the Board of Directors appointed him as a member of the Risk Committee. Mr. Ryan was the 54th Speaker of the U.S. House of Representatives from 2015 to 2019 and is a Partner at Solamere Capital, LLC. He also was elected a manager of JPMorgan Chase Holdings LLC, effective December 7, 2026, and a director of JPMorgan Chase Bank, N.A., effective December 18, 2026, and may be elected a director of such other subsidiary or subsidiaries as may be determined from time to time.\nA copy of the press release related to this announcement is attached hereto as Exhibit 99.1.\nItem 9.01 Financial Statements and Exhibits\n(d) Exhibit\nExhibit No. Description of Exhibit\n99.1\nJPMorgan Chase & Co. Press Release dated December 7, 2026\n101 Pursuant to Rule 406 of Regulation S-T, the cover page is formatted in Inline XBRL (Inline eXtensible Business Reporting Language).\n104 Cover Page Interactive Data File (embedded within the Inline XBRL document and included in Exhibit 101).\nSIGNATURE\nPursuant to the requirements of the Securities Exchange Act of 1934, the Registrant has duly caused this report to be signed on its behalf by the undersigned hereunto duly authorized.\nJPMorgan Chase & Co.\n(Registrant)\nBy: /s/ Reid R. Broda\nReid R. Broda\nCorporate Secretary\nDated: December 7, 2026\n2"
+    }
+   ]
+  }
+ ],
+ "insider_window_days": 30,
+ "insider_summary": [
+  {
+   "symbol": "AAPL",
+   "buyers": 0,
+   "buy_value_usd": 0,
+   "sellers": 3,
+   "sell_value_usd": 73936962.0
+  },
+  {
+   "symbol": "KO",
+   "buyers": 0,
+   "buy_value_usd": 0,
+   "sellers": 4,
+   "sell_value_usd": 17235244.0
+  },
+  {
+   "symbol": "NVDA",
+   "buyers": 0,
+   "buy_value_usd": 0,
+   "sellers": 2,
+   "sell_value_usd": 4599729.0
+  }
+ ],
+ "news_last_days": 3,
+ "news_headlines": [
+  {
+   "symbol": "AAPL",
+   "published_utc": "2026-12-11 11:35:00",
+   "source": "The Wall Street Journal",
+   "headline": "The CEO Is a Total Dork. That’s Good.",
+   "url": "https://www.wsj.com/finance/investing/the-ceo-is-a-total-dork-thats-good-264a75b3?siteid=yhoof2&yptr=yahoo"
+  },
+  {
+   "symbol": "AAPL",
+   "published_utc": "2026-12-11 09:32:09",
+   "source": "Investing.com",
+   "headline": "These 9 crowded ’quality havens’ are exposed to a bond rotation: BofA’s Hartnett",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/9-crowded-quality-havens-exposed-093209041.html"
+  },
+  {
+   "symbol": "AAPL",
+   "published_utc": "2026-12-11 07:17:04",
+   "source": "Simply Wall St.",
+   "headline": "Does Board Refresh Change The Bull Case For Insulet (PODD)?",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/does-board-refresh-change-bull-071704768.html"
+  },
+  {
+   "symbol": "JPM",
+   "published_utc": "2026-12-11 10:20:02",
+   "source": "Zacks",
+   "headline": "Is JPMorgan Diversified Return Emerging Markets Equity ETF (JPEM) a Strong ETF Right Now?",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/jpmorgan-diversified-return-emerging-markets-102002830.html"
+  },
+  {
+   "symbol": "JPM",
+   "published_utc": "2026-12-11 09:43:35",
+   "source": "TIKR",
+   "headline": "Nubank’s “Return on Assets Sits Around 5%,” Five Times What Banks Call Solid. JPMorgan Can’t Match It",
+   "url": "https://www.tikr.com/blog/nubanks-return-on-assets-sits-around-5-five-times-what-banks-call-solid-jpmorgan-cant-match-it?ref=yahoofinance&tlnk=yf-261211-72m34mfw"
+  },
+  {
+   "symbol": "JPM",
+   "published_utc": "2026-12-11 07:07:21",
+   "source": "Simply Wall St.",
+   "headline": "Genius Sports (GENI) Stock Sees Modest Fair Value Cut As Analysts Weigh Growth Risks",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/genius-sports-geni-stock-sees-070721699.html"
+  },
+  {
+   "symbol": "KO",
+   "published_utc": "2026-12-11 11:20:02",
+   "source": "Motley Fool",
+   "headline": "If I Could Only Buy 1 Value Stock With $250 Before the End of the Year, This Would Be It",
+   "url": "https://www.fool.com/investing/2026/12/11/if-i-could-only-buy-1-value-stock-with-250-before-the-end-of-the-year-this-would-be-it/"
+  },
+  {
+   "symbol": "KO",
+   "published_utc": "2026-12-10 18:39:58",
+   "source": "MT Newswires",
+   "headline": "Sector Update: Consumer Stocks Lower in Afternoon Trading",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/sector-consumer-stocks-lower-afternoon-183958564.html"
+  },
+  {
+   "symbol": "KO",
+   "published_utc": "2026-12-10 18:33:50",
+   "source": "24/7 Wall St.",
+   "headline": "Berkshire Hathaway’s Chairman Howard Buffett Just Joined Coca-Cola’s Board",
+   "url": "https://247wallst.com/investing/2026/12/10/berkshire-hathaways-chairman-howard-buffett-just-joined-coca-colas-board/"
+  },
+  {
+   "symbol": "MSFT",
+   "published_utc": "2026-12-11 11:35:00",
+   "source": "The Wall Street Journal",
+   "headline": "The CEO Is a Total Dork. That’s Good.",
+   "url": "https://www.wsj.com/finance/investing/the-ceo-is-a-total-dork-thats-good-264a75b3?siteid=yhoof2&yptr=yahoo"
+  },
+  {
+   "symbol": "MSFT",
+   "published_utc": "2026-12-11 11:05:35",
+   "source": "TIKR",
+   "headline": "AI Could See “a Lot of Failure in the Sector, Probably Up to CoreWeave,” Without Systemic Damage, per CNBC’s Peterson",
+   "url": "https://www.tikr.com/blog/ai-could-see-a-lot-of-failure-in-the-sector-probably-up-to-coreweave-without-systemic-damage-per-cnbcs-peterson?ref=yahoofinance&tlnk=yf-261211-w84w26cp"
+  },
+  {
+   "symbol": "MSFT",
+   "published_utc": "2026-12-11 11:00:40",
+   "source": "Trefis",
+   "headline": "CoreWeave Stock Falls 6% As A Builder Pauses. Who's Next?",
+   "url": "https://www.trefis.com/stock/crwv/articles/633677/coreweave-stock-falls-3-as-a-builder-pauses-who-s-next/2026-12-11"
+  },
+  {
+   "symbol": "NVDA",
+   "published_utc": "2026-12-11 11:59:14",
+   "source": "Investor's Business Daily",
+   "headline": "Dow Jones Futures Rise, Oil Prices Dive After Market Sells Off, Nvidia Nears Lows",
+   "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-futures-market-dives-fed-reaction-nvidia-lows/?src=A00220&yptr=yahoo"
+  },
+  {
+   "symbol": "NVDA",
+   "published_utc": "2026-12-11 11:48:13",
+   "source": "Reuters",
+   "headline": "Morning Bid: Don't fight the Fed",
+   "url": "https://finance.yahoo.com/economy/policy/articles/morning-bid-dont-fight-fed-114813000.html"
+  },
+  {
+   "symbol": "NVDA",
+   "published_utc": "2026-12-11 11:35:00",
+   "source": "The Wall Street Journal",
+   "headline": "The CEO Is a Total Dork. That’s Good.",
+   "url": "https://www.wsj.com/finance/investing/the-ceo-is-a-total-dork-thats-good-264a75b3?siteid=yhoof2&yptr=yahoo"
+  }
+ ],
+ "largest_insider_trades": [
+  {
+   "symbol": "AAPL",
+   "insider": "Khan Sabih",
+   "title": "COO",
+   "type": "sell",
+   "date": "2026-11-27",
+   "value_usd": 19594300.0
+  },
+  {
+   "symbol": "AAPL",
+   "insider": "Khan Sabih",
+   "title": "COO",
+   "type": "sell",
+   "date": "2026-11-25",
+   "value_usd": 19215900.0
+  },
+  {
+   "symbol": "AAPL",
+   "insider": "LEVINSON ARTHUR D",
+   "title": "Director",
+   "type": "sell",
+   "date": "2026-11-16",
+   "value_usd": 18805303.0
+  },
+  {
+   "symbol": "AAPL",
+   "insider": "LEVINSON ARTHUR D",
+   "title": "Director",
+   "type": "sell",
+   "date": "2026-11-16",
+   "value_usd": 12960350.0
+  },
+  {
+   "symbol": "AAPL",
+   "insider": "Newstead Jennifer",
+   "title": "SVP, GC and Government Affairs",
+   "type": "sell",
+   "date": "2026-11-17",
+   "value_usd": 845942.0
+  },
+  {
+   "symbol": "KO",
+   "insider": "ARROYO MANUEL",
+   "title": "Executive Vice President",
+   "type": "sell",
+   "date": "2026-11-17",
+   "value_usd": 5723834.0
+  },
+  {
+   "symbol": "KO",
+   "insider": "Braun Henrique",
+   "title": "CEO",
+   "type": "sell",
+   "date": "2026-11-27",
+   "value_usd": 5405300.0
+  },
+  {
+   "symbol": "KO",
+   "insider": "Braun Henrique",
+   "title": "CEO",
+   "type": "sell",
+   "date": "2026-11-27",
+   "value_usd": 3728441.0
+  },
+  {
+   "symbol": "KO",
+   "insider": "QUAN NANCY",
+   "title": "Executive Vice President",
+   "type": "sell",
+   "date": "2026-11-12",
+   "value_usd": 1470000.0
+  },
+  {
+   "symbol": "KO",
+   "insider": "Douglas Monica Howard",
+   "title": "Executive Vice President",
+   "type": "sell",
+   "date": "2026-11-16",
+   "value_usd": 528939.0
+  },
+  {
+   "symbol": "NVDA",
+   "insider": "Teter Timothy S.",
+   "title": "EVP, General Counsel and Sec",
+   "type": "sell",
+   "date": "2026-11-19",
+   "value_usd": 721615.0
+  },
+  {
+   "symbol": "NVDA",
+   "insider": "Teter Timothy S.",
+   "title": "EVP, General Counsel and Sec",
+   "type": "sell",
+   "date": "2026-11-19",
+   "value_usd": 626671.0
+  },
+  {
+   "symbol": "NVDA",
+   "insider": "Teter Timothy S.",
+   "title": "EVP, General Counsel and Sec",
+   "type": "sell",
+   "date": "2026-11-19",
+   "value_usd": 620917.0
+  },
+  {
+   "symbol": "NVDA",
+   "insider": "Teter Timothy S.",
+   "title": "EVP, General Counsel and Sec",
+   "type": "sell",
+   "date": "2026-11-19",
+   "value_usd": 455649.0
+  },
+  {
+   "symbol": "NVDA",
+   "insider": "Teter Timothy S.",
+   "title": "EVP, General Counsel and Sec",
+   "type": "sell",
+   "date": "2026-11-19",
+   "value_usd": 412197.0
+  }
+ ],
+ "sentiment": [
+  {
+   "symbol": "KO",
+   "note": "neutral -0.12 (12 headlines, last 24h) · baseline 19/20 days"
+  },
+  {
+   "symbol": "AAPL",
+   "note": "neutral +0.03 (20 headlines, last 24h) · baseline 19/20 days"
+  },
+  {
+   "symbol": "NVDA",
+   "note": "negative -0.35 (20 headlines, last 24h) · baseline 19/20 days"
+  },
+  {
+   "symbol": "MSFT",
+   "note": "negative -0.37 (20 headlines, last 24h) · baseline 19/20 days"
+  },
+  {
+   "symbol": "JPM",
+   "note": "neutral -0.00 (20 headlines, last 24h) · baseline 19/20 days"
+  }
+ ],
+ "candidates": {
+  "run_date": "2026-11-28",
+  "age_days": 13,
+  "picks": [
+   {
+    "rank": 1,
+    "ticker": "SNDK",
+    "name": "Sandisk",
+    "cik": 2023554,
+    "score": 0.9534875974156937,
+    "market_cap": 12145820283.246536,
+    "sector": "Information Technology",
+    "reasons": [
+     "Sales +272% over the last 12 months ($29.0B)",
+     "Growth speeding up: latest quarter +378% vs +372% the quarter before",
+     "Operating margin 72%, +91.6 pts vs a year ago",
+     "Net cash: $5.1B more cash than debt",
+     "Cheap vs its sector: EV/sales 0.2x vs sector median 6.0x",
+     "Earnings yield 299% (operating profit / EV)",
+     "Free cash flow yield 143%"
+    ],
+    "warnings": [
+     "Sales more than doubled; check whether an acquisition explains it"
+    ],
+    "new": false,
+    "on_watchlist": false
+   },
+   {
+    "rank": 2,
+    "ticker": "MU",
+    "name": "Micron Technology",
+    "cik": 723125,
+    "score": 0.9193283750988963,
+    "market_cap": 731974260814.7185,
+    "sector": "Information Technology",
+    "reasons": [
+     "Sales +256% over the last 12 months ($133.2B)",
+     "Growth speeding up: latest quarter +379% vs +346% the quarter before",
+     "Operating margin 75%, +48.4 pts vs a year ago",
+     "Net cash: $35.6B more cash than debt",
+     "Earnings yield 14% (operating profit / EV)",
+     "Free cash flow yield 8%"
+    ],
+    "warnings": [
+     "Sales more than doubled; check whether an acquisition explains it"
+    ],
+    "new": false,
+    "on_watchlist": false
+   },
+   {
+    "rank": 3,
+    "ticker": "WDC",
+    "name": "Western Digital",
+    "cik": 106040,
+    "score": 0.7790245409488193,
+    "market_cap": 109343564624.33899,
+    "sector": "Information Technology",
+    "reasons": [
+     "Sales +43% over the last 12 months ($14.5B)",
+     "Growth speeding up: latest quarter +55% vs +44% the quarter before",
+     "Operating margin 39%, +11.8 pts vs a year ago",
+     "Net cash: $262M more cash than debt"
+    ],
+    "warnings": [],
+    "new": false,
+    "on_watchlist": false
+   },
+   {
+    "rank": 4,
+    "ticker": "NVDA",
+    "name": "Nvidia",
+    "cik": 1045810,
+    "score": 0.7693418987747095,
+    "market_cap": 3626809132385.254,
+    "sector": "Information Technology",
+    "reasons": [
+     "Sales +83% over the last 12 months ($303.0B)",
+     "Growth speeding up: latest quarter +106% vs +85% the quarter before",
+     "Operating margin 65%, +7.1 pts vs a year ago",
+     "Low debt: net debt 0.1x yearly operating profit (EBITDA)",
+     "Earnings yield 5% (operating profit / EV)"
+    ],
+    "warnings": [
+     "Latest report covers the period to 2026-07-26 (125 days ago)"
+    ],
+    "new": false,
+    "on_watchlist": true
+   },
+   {
+    "rank": 5,
+    "ticker": "EXE",
+    "name": "Expand Energy",
+    "cik": 895126,
+    "score": 0.7547412256043019,
+    "market_cap": 20197219377.77411,
+    "sector": "Energy",
+    "reasons": [
+     "Sales +28% over the last 12 months ($13.9B)",
+     "Growth speeding up: latest quarter +11% vs -20% the quarter before",
+     "Operating margin 26%, +13.4 pts vs a year ago",
+     "Low debt: net debt 0.7x yearly operating profit (EBITDA)",
+     "Cheap vs its sector: EV/sales 1.8x vs sector median 3.0x",
+     "Earnings yield 14% (operating profit / EV)"
+    ],
+    "warnings": [],
+    "new": false,
+    "on_watchlist": false
+   }
+  ]
+ },
+ "problems": [],
+ "code_commit": "2007ce6",
+ "digest_text": "MARKET DIGEST · Fri 11 Dec 2026, 16:01 Asia/Tbilisi\n\nTODAY IN BRIEF\nThe market is in a BEAR regime: SPY closed 4.0% below its 200-day\naverage. SPY is down 4.8% over 5 days. Worth a look today: NVDA, JPM,\nMSFT.\n\nWHAT MATTERS\n1. NVDA  125.57 · -5.5% today · -16.6% 5d · vol 0.7x\n   NVDA moved -5.5% on the day, -16.6% over 5 days (SPY -4.8% over 5\n   days)\n   What: Filed an 8-K (5.02 officer/director change). From the filing:\n   \"Chief Executive Officer Compensation\" \"Jen-Hsun Huang, the Company’s\n   President and Chief Executive Officer, resigned on November 11, 2026\n   due to his violations of the Company’s Code of Conduct and Conflict\n   of Interest Policy.\" \"Upon his resignation, Mr. Huang forfeited all\n   equity awards that were unvested, valued at approximately $189\n   million based on the Company’s closing stock price on November 11,\n   2026, assuming maximum achievement of associated corporate\n   performance goals.\"\n   Why it may matter: A large move next to a fresh company filing; the\n   filing may explain it. Leadership changes can signal a shift in\n   strategy or a problem.\n   Check next: Check whether the change is a planned succession or a\n   sudden departure, and whether the filing gives a reason.\n   Source: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm\n   News (11 Dec 15:59, Investor's Business Daily): Dow Jones Futures\n   Rise, Oil Prices Dive After Market Sells Off, Nvidia Nears Lows\n   News (11 Dec 15:48, Reuters): Morning Bid: Don't fight the Fed\n   News (11 Dec 15:35, The Wall Street Journal): The CEO Is a Total\n   Dork. That’s Good.\n\n2. JPM  303.18 · -3.0% today · -5.5% 5d · vol 1.3x\n   JPM moved -3.0% on the day, -5.5% over 5 days (SPY -4.8% over 5 days)\n   What: Filed an 8-K (5.02 officer/director change). From the filing:\n   \"House of Representatives, has been elected as a director of the\n   company, effective immediately.\" \"JPMorgan Chase & Co. elected Paul\n   Ryan as a director, effective December 7, 2026, and the Board of\n   Directors appointed him as a member of the Risk Committee.\" \"He also\n   was elected a manager of JPMorgan Chase Holdings LLC, effective\n   December 7, 2026, and a director of JPMorgan Chase Bank, N.A.,\n   effective December 18, 2026, and may be elected a director of such\n   other subsidiary or subsidiaries as may be determined from time to\n   time.\"\n   Why it may matter: Leadership changes can signal a shift in strategy\n   or a problem.\n   Check next: Check whether the change is a planned succession or a\n   sudden departure, and whether the filing gives a reason.\n   Source: https://www.sec.gov/Archives/edgar/data/19617/000001961726000424/jpm-20261207.htm\n   News (11 Dec 14:20, Zacks): Is JPMorgan Diversified Return Emerging\n   Markets Equity ETF (JPEM) a Strong ETF Right Now?\n   News (11 Dec 13:43, TIKR): Nubank’s “Return on Assets Sits Around\n   5%,” Five Times What Banks Call Solid. JPMorgan Can’t Match It\n   News (11 Dec 11:07, Simply Wall St.): Genius Sports (GENI) Stock Sees\n   Modest Fair Value Cut As Analysts Weigh Growth Risks\n\n3. MSFT  441.60 · -3.6% today · -5.5% 5d · vol 0.9x\n   MSFT moved -3.6% on the day, -5.5% over 5 days (SPY -4.8% over 5\n   days)\n   What: Filed an 8-K (5.07 shareholder vote results). From the filing:\n   \"On December 8, 2026, Microsoft Corporation (the “Company” or\n   “Microsoft”) held its 2026 Annual Shareholders Meeting (the “Annual\n   Meeting”).\" \"There were 7,426,426,719 shares of common stock entitled\n   to be voted at the Annual Meeting, of which 6,294,324,822 were\n   present or represented by proxy.\"\n   Why it may matter: A material-event filing; check whether it changes\n   the investment case.\n   Check next: Read the full filing to see what the event is and its\n   size.\n   Source: https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm\n   News (11 Dec 15:35, The Wall Street Journal): The CEO Is a Total\n   Dork. That’s Good.\n   News (11 Dec 15:05, TIKR): AI Could See “a Lot of Failure in the\n   Sector, Probably Up to CoreWeave,” Without Systemic Damage, per\n   CNBC’s Peterson\n   News (11 Dec 15:00, Trefis): CoreWeave Stock Falls 6% As A Builder\n   Pauses. Who's Next?\n\nBACKGROUND\n· KO: +0.3% over 5 days, 5.2 points better than the market. Nothing new\n  filed. Latest headline: \"If I Could Only Buy 1 Value Stock With $250\n  Before the End of the Year, This Would Be It\" (Motley Fool).\n· AAPL: -1.6% over 5 days, 3.3 points better than the market. Nothing\n  new filed. Latest headline: \"The CEO Is a Total Dork. That’s Good.\"\n  (The Wall Street Journal).\n· Insider selling, last 30 days, no buying: AAPL $73.9M (3 people), KO\n  $17.2M (4 people), NVDA $4.6M (2 people). Selling alone is weak\n  evidence: insiders sell for taxes, diversification and pre-planned\n  programs.\n\nNUMBERS (last close 2026-12-10)\n        CLOSE     1D     5D   VOL\nKO      95.18  -0.9%  +0.3%  0.9x\nAAPL   341.43  -3.1%  -1.6%  1.0x\nNVDA   125.57  -5.5% -16.6%  0.7x\nMSFT   441.60  -3.6%  -5.5%  0.9x\nJPM    303.18  -3.0%  -5.5%  1.3x\nSPY    703.50  -2.9%  -4.8%  1.2x\nRegime: BEAR (SPY 703.50 vs 200-day avg 733.13)\n\nNEWS SENTIMENT (FinBERT, vs each stock's own baseline)\nKO    neutral -0.12 (12 headlines, last 24h) · baseline 19/20 days\nAAPL  neutral +0.03 (20 headlines, last 24h) · baseline 19/20 days\nNVDA  negative -0.35 (20 headlines, last 24h) · baseline 19/20 days\nMSFT  negative -0.37 (20 headlines, last 24h) · baseline 19/20 days\nJPM   neutral -0.00 (20 headlines, last 24h) · baseline 19/20 days\nBaselines are still building: signals start after 20 days of headlines\n(the first around 12 Dec). Until then the number is today's raw FinBERT\ntone (-1 to +1), which on its own says little.\n\nFILINGS (last 7 days, excluding Form 4)\n10 Dec 01:41 NVDA 10-Q\n  https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm\n10 Dec 01:39 NVDA 8-K 5.02 officer/director change\n  https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm\n10 Dec 01:11 MSFT 8-K 5.07 shareholder vote results\n  https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm\n08 Dec 01:16 JPM 8-K 5.02 officer/director change\n  https://www.sec.gov/Archives/edgar/data/19617/000001961726000424/jpm-20261207.htm\n\nINSIDER OPEN-MARKET TRADES (last 30 days)\nAAPL: bought $0 (0), sold $73.9M (3)\nKO: bought $0 (0), sold $17.2M (4)\nNVDA: bought $0 (0), sold $4.6M (2)\n\nNEW CANDIDATES (from the weekly S&P 500 screen of 28 Nov, top 5 of 10)\n1. SNDK Sandisk ($12.1B, Information Technology) · score 0.95\n   + Sales +272% over the last 12 months ($29.0B)\n   ! Sales more than doubled; check whether an acquisition explains it\n2. MU Micron Technology ($732.0B, Information Technology) · score 0.92\n   + Sales +256% over the last 12 months ($133.2B)\n   ! Sales more than doubled; check whether an acquisition explains it\n3. WDC Western Digital ($109.3B, Information Technology) · score 0.78\n   + Sales +43% over the last 12 months ($14.5B)\n4. NVDA Nvidia ($3626.8B, Information Technology) · score 0.77 [on your\n   watchlist]\n   + Sales +83% over the last 12 months ($303.0B)\n   ! Latest report covers the period to 2026-07-26 (125 days ago)\n5. EXE Expand Energy ($20.2B, Energy) · score 0.75\n   + Sales +28% over the last 12 months ($13.9B)\nThis list is 13 days old. Run market-intel run-weekly to refresh it. A\nscreen ranks how companies look on paper; it doesn't predict prices.\n\nNotes from fixed rules; quotes are verbatim from the filings.\nDecision support only, not financial advice."
+}

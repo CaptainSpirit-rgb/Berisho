@@ -1,87 +1,126 @@
 {
  "schema_version": 1,
- "generated_at_utc": "2026-12-09T12:02:54+00:00",
+ "generated_at_utc": "2026-12-11T12:01:26+00:00",
  "display_timezone": "Asia/Tbilisi",
- "data_as_of": "2026-12-08",
+ "data_as_of": "2026-12-10",
  "regime": {
   "benchmark": "SPY",
   "regime": "bear",
-  "close": 724.36,
-  "moving_average": 732.84,
+  "close": 703.5,
+  "moving_average": 733.13,
   "moving_average_days": 200,
-  "pct_vs_average": -1.2,
-  "as_of": "2026-12-08"
+  "pct_vs_average": -4.0,
+  "as_of": "2026-12-10"
  },
  "market": {
   "symbol": "SPY",
-  "change_1d_pct": 0.4,
-  "change_5d_pct": -2.0
+  "change_1d_pct": -2.9,
+  "change_5d_pct": -4.8
  },
  "watchlist": [
   {
    "symbol": "KO",
    "name": "The Coca-Cola Company",
-   "last_bar": "2026-12-08",
-   "close": 97.05,
-   "change_1d_pct": 0.7,
-   "change_5d_pct": 3.3,
-   "change_5d_vs_market_pts": 5.3,
-   "opening_gap_pct": -0.6,
-   "volume_vs_20d_avg": 0.8
+   "last_bar": "2026-12-10",
+   "close": 95.18,
+   "change_1d_pct": -0.9,
+   "change_5d_pct": 0.3,
+   "change_5d_vs_market_pts": 5.2,
+   "opening_gap_pct": -0.2,
+   "volume_vs_20d_avg": 0.9
   },
   {
    "symbol": "AAPL",
    "name": "Apple Inc.",
-   "last_bar": "2026-12-08",
-   "close": 354.05,
-   "change_1d_pct": 1.3,
-   "change_5d_pct": 0.8,
-   "change_5d_vs_market_pts": 2.8,
-   "opening_gap_pct": 0.3,
-   "volume_vs_20d_avg": 0.9
+   "last_bar": "2026-12-10",
+   "close": 341.43,
+   "change_1d_pct": -3.1,
+   "change_5d_pct": -1.6,
+   "change_5d_vs_market_pts": 3.3,
+   "opening_gap_pct": -1.2,
+   "volume_vs_20d_avg": 1.0
   },
   {
    "symbol": "NVDA",
    "name": "NVIDIA Corporation",
-   "last_bar": "2026-12-08",
-   "close": 129.86,
-   "change_1d_pct": -0.8,
-   "change_5d_pct": -17.1,
-   "change_5d_vs_market_pts": -15.1,
-   "opening_gap_pct": -0.1,
-   "volume_vs_20d_avg": 0.6
+   "last_bar": "2026-12-10",
+   "close": 125.57,
+   "change_1d_pct": -5.5,
+   "change_5d_pct": -16.6,
+   "change_5d_vs_market_pts": -11.8,
+   "opening_gap_pct": -1.6,
+   "volume_vs_20d_avg": 0.7
   },
   {
    "symbol": "MSFT",
    "name": "Microsoft Corporation",
-   "last_bar": "2026-12-08",
-   "close": 476.88,
-   "change_1d_pct": 4.0,
-   "change_5d_pct": 0.3,
-   "change_5d_vs_market_pts": 2.3,
-   "opening_gap_pct": 0.7,
-   "volume_vs_20d_avg": 1.0
+   "last_bar": "2026-12-10",
+   "close": 441.6,
+   "change_1d_pct": -3.6,
+   "change_5d_pct": -5.5,
+   "change_5d_vs_market_pts": -0.6,
+   "opening_gap_pct": -1.1,
+   "volume_vs_20d_avg": 0.9
   },
   {
    "symbol": "JPM",
    "name": "JPMorgan Chase & Co.",
-   "last_bar": "2026-12-08",
-   "close": 311.53,
-   "change_1d_pct": -1.0,
-   "change_5d_pct": -3.9,
-   "change_5d_vs_market_pts": -1.9,
-   "opening_gap_pct": 0.2,
-   "volume_vs_20d_avg": 1.5
+   "last_bar": "2026-12-10",
+   "close": 303.18,
+   "change_1d_pct": -3.0,
+   "change_5d_pct": -5.5,
+   "change_5d_vs_market_pts": -0.7,
+   "opening_gap_pct": -0.9,
+   "volume_vs_20d_avg": 1.3
   }
  ],
  "rule_flags": [
   {
-   "symbol": "JPM",
+   "symbol": "NVDA",
    "flag": "new 8-K (5.02 officer/director change)"
+  },
+  {
+   "symbol": "MSFT",
+   "flag": "new 8-K (5.07 shareholder vote results)"
   }
  ],
  "filings_last_days": 7,
  "filings": [
+  {
+   "symbol": "NVDA",
+   "form": "10-Q",
+   "accepted_utc": "2026-12-09 21:41:29",
+   "items": "",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+  },
+  {
+   "symbol": "NVDA",
+   "form": "8-K",
+   "accepted_utc": "2026-12-09 21:39:34",
+   "items": "5.02 officer/director change",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm",
+   "documents": [
+    {
+     "type": "8-K",
+     "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm",
+     "text": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWASHINGTON, DC 20549\n______________\nFORM 8-K\nCURRENT REPORT\nPURSUANT TO SECTION 13 OR 15(d) OF\nTHE SECURITIES EXCHANGE ACT OF 1934\nDate of Report (Date of earliest event reported): December 7, 2026\nNVIDIA CORPORATION\n(Exact name of registrant as specified in its charter)\nDelaware 0-23985 94-3177549\n(State or other jurisdiction (Commission (IRS Employer\nof incorporation) File Number) Identification No.)\n2788 San Tomas Expressway, Santa Clara, CA 95051\n(Address of principal executive offices) (Zip Code)\nRegistrant’s telephone number, including area code: (408) 486-2000\nNot Applicable\n(Former name or former address, if changed since last report)\nCheck the appropriate box below if the Form 8-K filing is intended to simultaneously satisfy the filing obligation of the registrant under any of the following provisions:\n☐ Written communications pursuant to Rule 425 under the Securities Act (17 CFR 230.425)\n☐ Soliciting material pursuant to Rule 14a-12 under the Exchange Act (17 CFR 240.14a-12)\n☐ Pre-commencement communications pursuant to Rule 14d-2(b) under the Exchange Act (17 CFR 240.14d-2(b))\n☐ Pre-commencement communications pursuant to Rule 13e-4(c) under the Exchange Act (17 CFR 240.13e-4(c))\nSecurities registered pursuant to Section 12(b) of the Act:\nTitle of each class Trading Symbol(s) Name of each exchange on which registered\nCommon Stock, $0.001 par value per share NVDA The Nasdaq Global Select Market\nIndicate by check mark whether the registrant is an emerging growth company as defined in Rule 405 of the Securities Act of 1933 (§230.405 of this chapter) or Rule 12b-2 of the Securities Exchange Act of 1934 (§240.12b-2 of this chapter).\nEmerging Growth Company ☐\nIf an emerging growth company, indicate by check mark if the registrant has elected not to use the extended transition period for complying with any new or revised financial accounting standards provided pursuant to Section 13(a) of the Exchange Act. ☐\nItem 5.02. Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers.\n(e)\nOn December 7, 2026, the Compensation Committee, or the Committee, of the Board of Directors of NVIDIA Corporation, or the Company, approved certain compensation changes for the Company’s executive officers, as described below.\nChief Executive Officer Compensation\nJen-Hsun Huang, the Company’s President and Chief Executive Officer, resigned on November 11, 2026 due to his violations of the Company’s Code of Conduct and Conflict of Interest Policy. Upon his resignation, Mr. Huang forfeited all equity awards that were unvested, valued at approximately $189 million based on the Company’s closing stock price on November 11, 2026, assuming maximum achievement of associated corporate performance goals.\nAfter Mr. Huang’s reinstatement as the Company’s President and Chief Executive Officer, the Committee determined, and Mr. Huang agreed, to reduce his annual base salary to $1 (after deductions for amounts necessary to cover employee benefit contributions), and that he will not participate in any cash incentive plan, through the end of the Company’s fiscal year 2028, or Fiscal 2028, nor receive any new equity awards during the Fiscal 2028 annual executive compensation process expected in March 2027.\nOther Executive Officer Retention Awards\nThe Committee approved the grant, effective December 8, 2026, of retention awards of restricted stock units, or RSUs, under the Company’s Amended and Restated 2007 Equity Incentive Plan, or the Plan, to each executive officer set forth below, vesting quarterly over a two-year period, subject to the executive officer’s continuous service to the Company through each applicable vesting date. The awards are intended to support leadership team continuity and consistent execution of the Company’s strategic and operating priorities.\nExecutive Officer\nRetention RSU Target Value\nColette M. Kress\nExecutive Vice President and Chief Financial Officer\n$15,000,000\nNicholas Parker\nChief Commercial Officer\n$15,000,000\nDebora Shoquist\nExecutive Vice President, Operations\n$15,000,000\nTimothy S. Teter\nExecutive Vice President, General Counsel and Secretary\n$15,000,000\nInterim Chief Executive Officer Compensation\nIn recognition of the significant additional responsibilities assumed by Ms. Kress during her tenure as the Company’s Interim Chief Executive Officer in November 2026, the Committee determined that Ms. Kress would also receive (i) a cash stipend of $250,000 and, (ii) effective December 8, 2026, a grant of RSUs under the Plan with a target value of $20,000,000, vesting quarterly over a two-year period, subject to Ms. Kress’s continuous service to the Company through each applicable vesting date.\nSIGNATURE\nPursuant to the requirements of the Securities Exchange Act of 1934, the registrant has duly caused this report to be signed on its behalf by the undersigned hereunto duly authorized.\nNVIDIA Corporation\nDate: December 9, 2026 By: /s/ Patrick Bombach\nPatrick Bombach\nVice President, Deputy General Counsel and Assistant Secretary"
+    }
+   ]
+  },
+  {
+   "symbol": "MSFT",
+   "form": "8-K",
+   "accepted_utc": "2026-12-09 21:11:18",
+   "items": "5.07 shareholder vote results",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm",
+   "documents": [
+    {
+     "type": "8-K",
+     "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm",
+     "text": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWASHINGTON, D.C. 20549\nFORM 8-K\nCURRENT REPORT\nPURSUANT TO SECTION 13 OR 15(D)\nOF THE SECURITIES EXCHANGE ACT OF 1934\nDate of Report (Date of earliest event reported) December 8, 2026\nMicrosoft Corporation\nWashington\n001-37845\n91-1144442\n(State or Other Jurisdiction\nof Incorporation)\n(Commission\nFile Number)\n(IRS Employer\nIdentification No.)\nOne Microsoft Way, Redmond, Washington 98052-6399\n(425) 882-8080\nwww.microsoft.com/investor\nCheck the appropriate box below if the Form 8-K filing is intended to simultaneously satisfy the filing obligation of the registrant under any of the following provisions (see General Instruction A.2. below):\n☐\nWritten communications pursuant to Rule 425 under the Securities Act (17 CFR 230.425)\n☐\nSoliciting material pursuant to Rule 14a-12 under the Exchange Act (17 CFR 240.14a-12)\n☐\nPre-commencement communications pursuant to Rule 14d-2(b) under the Exchange Act (17 CFR 240.14d-2(b))\n☐\nPre-commencement communications pursuant to Rule 13e-4(c) under the Exchange Act (17 CFR 240.13e-4(c))\nSecurities registered pursuant to Section 12(b) of the Act:\nTitle of each class\nTrading\nSymbol\nName of exchange\non which registered\nCommon stock, $0.00000625 par value per share\nMSFT\nNASDAQ\n3.125% Notes due 2028\nMSFT\nNASDAQ\n2.625% Notes due 2033\nMSFT\nNASDAQ\nIndicate by check mark whether the registrant is an emerging growth company as defined in Rule 405 of the Securities Act of 1933 (§230.405 of this chapter) or Rule 12b-2 of the Securities Exchange Act of 1934 (§240.12b-2 of this chapter).\nEmerging growth company ☐\nIf an emerging growth company, indicate by check mark if the registrant has elected not to use the extended transition period for complying with any new or revised financial accounting standards provided pursuant to Section 13(a) of the Exchange Act. ☐\nItem 5.07.\nSubmission of Matters to a Vote of Security Holders\nOn December 8, 2026, Microsoft Corporation (the “Company” or “Microsoft”) held its 2026 Annual Shareholders Meeting (the “Annual Meeting”). There were 7,426,426,719 shares of common stock entitled to be voted at the Annual Meeting, of which 6,294,324,822 were present or represented by proxy. The results for each item submitted for a vote of shareholders are as follows. The shareholders:\n(1)\nVoted to elect each of the 11 nominees for director.\n(2)\nApproved, on an advisory basis, the compensation of the Company’s named executive officers.\n(3)\nVoted to ratify the selection of Deloitte & Touche LLP as the Company’s independent auditor for fiscal year 2027.\n(4)\nDid not approve a shareholder proposal regarding additional disclosures meeting climate commitments.\n(5)\nDid not approve a shareholder proposal regarding a report on human rights due diligence.\n(6)\nDid not approve a shareholder proposal regarding a report on data operations in human rights and conflict hotspots.\n(7)\nDid not approve a shareholder proposal regarding Board Chair and CEO separation.\nThe Company’s inspector of election certified the following vote tabulations:\nElection of directors\nDirector\nVote Results\n% Votes\nFor\nFor\nAgainst\nAbstain\nBroker\nNon-Votes\nJohn Collison\nElected\n99.70\n5,134,927,844\n15,225,385\n11,966,907\n1,132,204,686\nCarmine Di Sibio\nElected\n99.66\n5,133,140,922\n17,340,290\n11,638,924\n1,132,204,686\nTeri L. List\nRe-elected\n95.58\n4,922,471,006\n227,837,702\n11,811,428\n1,132,204,686\nCatherine MacGregor\nRe-elected\n97.20\n5,006,503,925\n144,255,431\n11,360,780\n1,132,204,686\nMark A. L. Mason\nRe-elected\n98.91\n5,094,140,113\n56,075,849\n11,904,174\n1,132,204,686\nSatya Nadella\nRe-elected\n95.46\n4,897,732,065\n232,901,410\n31,486,661\n1,132,204,686\nSandra E. Peterson\nRe-elected\n96.16\n4,953,109,836\n197,564,344\n11,445,956\n1,132,204,686\nPenny S. Pritzker\nRe-elected\n99.41\n5,120,115,999\n30,613,986\n11,390,151\n1,132,204,686\nJohn David Rainey\nRe-elected\n99.70\n5,135,005,750\n15,336,449\n11,777,937\n1,132,204,686\nCharles W. Scharf\nRe-elected\n97.22\n5,007,024,815\n143,207,820\n11,887,501\n1,132,204,686\nJohn W. Stanton\nRe-elected\n96.89\n4,989,973,454\n160,263,585\n11,883,097\n1,132,204,686\nAdvisory Vote to Approve Named Executive Officer Compensation\nVote result\n% Votes For\nFor\nAgainst\nAbstain\nBroker\nNon-Votes\nApproved\n88.53\n4,555,590,508\n589,938,115\n16,591,513\n1,132,204,686\nRatification of the Selection of Independent Auditor for Fiscal Year 2027\nVote result\n% Votes For\nFor\nAgainst\nAbstain\nBroker\nNon-Votes\nApproved\n92.93\n5,836,379,819\n443,755,166\n14,189,837\nN/A\nShareholder Proposal: Additional Disclosures Meeting Climate Commitments\nVote result\n% Votes For\nFor\nAgainst\nAbstain\nBroker\nNon-Votes\nNot approved\n21.66\n1,108,781,093\n4,010,554,310\n42,784,733\n1,132,204,686\nShareholder Proposal: Report on Human Rights Due Diligence\nVote result\n% Votes For\nFor\nAgainst\nAbstain\nBroker\nNon-Votes\nNot approved\n12.08\n614,237,421\n4,469,485,033\n78,397,682\n1,132,204,686\nShareholder Proposal: Report on Data Operations in Human Rights and Conflict Hotspots\nVote result\n% Votes For\nFor\nAgainst\nAbstain\nBroker\nNon-Votes\nNot approved\n12.42\n630,952,083\n4,449,511,912\n81,656,141\n1,132,204,686\nShareholder Proposal: Board Chair and CEO Separation\nVote result\n% Votes For\nFor\nAgainst\nAbstain\nBroker\nNon-Votes\nNot approved\n22.68\n1,164,849,622\n3,970,358,823\n26,911,691\n1,132,204,686\nSIGNATURE\nPursuant to the requirements of the Securities Exchange Act of 1934, the registrant has duly caused this report to be signed on its behalf by the undersigned hereunto duly authorized.\nMICROSOFT CORPORATION\nDate: December 9, 2026\n/s/ Brian B. DeFoe\nBrian B. DeFoe\nCorporate Secretary"
+    }
+   ]
+  },
   {
    "symbol": "JPM",
    "form": "8-K",
@@ -109,7 +148,7 @@
    "buyers": 0,
    "buy_value_usd": 0,
    "sellers": 3,
-   "sell_value_usd": 73939687.0
+   "sell_value_usd": 73936962.0
   },
   {
    "symbol": "KO",
@@ -119,126 +158,119 @@
    "sell_value_usd": 17235244.0
   },
   {
-   "symbol": "MSFT",
-   "buyers": 0,
-   "buy_value_usd": 0,
-   "sellers": 2,
-   "sell_value_usd": 6631633.0
-  },
-  {
    "symbol": "NVDA",
    "buyers": 0,
    "buy_value_usd": 0,
-   "sellers": 1,
-   "sell_value_usd": 4542781.0
+   "sellers": 2,
+   "sell_value_usd": 4599729.0
   }
  ],
  "news_last_days": 3,
  "news_headlines": [
   {
    "symbol": "AAPL",
-   "published_utc": "2026-12-09 10:15:01",
-   "source": "Motley Fool",
-   "headline": "Ranking the \"Magnificent Seven\" for 2027: Here's My No. 1 Pick (Hint: It's Not Nvidia)",
-   "url": "https://www.fool.com/investing/2026/12/09/ranking-magnificent-seven-2027-no-1-pick-hint-not-nvidia-alphabet/"
-  },
-  {
-   "symbol": "AAPL",
-   "published_utc": "2026-12-09 10:15:00",
+   "published_utc": "2026-12-11 11:35:00",
    "source": "The Wall Street Journal",
-   "headline": "Apple Challenges EU’s $2 Billion Antitrust Fine",
-   "url": "https://www.wsj.com/tech/apple-challenges-eus-2-billion-antitrust-fine-7fb20883?siteid=yhoof2&yptr=yahoo"
+   "headline": "The CEO Is a Total Dork. That’s Good.",
+   "url": "https://www.wsj.com/finance/investing/the-ceo-is-a-total-dork-thats-good-264a75b3?siteid=yhoof2&yptr=yahoo"
   },
   {
    "symbol": "AAPL",
-   "published_utc": "2026-12-09 10:08:02",
+   "published_utc": "2026-12-11 09:32:09",
+   "source": "Investing.com",
+   "headline": "These 9 crowded ’quality havens’ are exposed to a bond rotation: BofA’s Hartnett",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/9-crowded-quality-havens-exposed-093209041.html"
+  },
+  {
+   "symbol": "AAPL",
+   "published_utc": "2026-12-11 07:17:04",
    "source": "Simply Wall St.",
-   "headline": "Apple Stock And AI Infrastructure Leaders Worth A Closer Look",
-   "url": "https://finance.yahoo.com/technology/articles/apple-stock-ai-infrastructure-leaders-100802924.html"
+   "headline": "Does Board Refresh Change The Bull Case For Insulet (PODD)?",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/does-board-refresh-change-bull-071704768.html"
   },
   {
    "symbol": "JPM",
-   "published_utc": "2026-12-09 11:04:17",
-   "source": "TIKR",
-   "headline": "Could JPMorgan Actually Climb 24%? Or Is Wells Fargo’s Mike Mayo Asking Too Much?",
-   "url": "https://www.tikr.com/blog/could-jpmorgan-actually-climb-24-or-is-wells-fargos-mike-mayo-asking-too-much?ref=yahoofinance&tlnk=yf-261209-65864c55"
-  },
-  {
-   "symbol": "JPM",
-   "published_utc": "2026-12-09 10:45:00",
-   "source": "Barrons.com",
-   "headline": "4 Active Muni Bond Funds That Beat the Indexes",
-   "url": "https://www.barrons.com/articles/4-active-muni-bond-funds-that-beat-the-indexes-2e3b8fbb?siteid=yhoof2&yptr=yahoo"
-  },
-  {
-   "symbol": "JPM",
-   "published_utc": "2026-12-09 10:20:02",
+   "published_utc": "2026-12-11 10:20:02",
    "source": "Zacks",
-   "headline": "Should JPMorgan Diversified Return U.S. Equity ETF (JPUS) Be on Your Investing Radar?",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/jpmorgan-diversified-return-u-equity-102002911.html"
+   "headline": "Is JPMorgan Diversified Return Emerging Markets Equity ETF (JPEM) a Strong ETF Right Now?",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/jpmorgan-diversified-return-emerging-markets-102002830.html"
   },
   {
-   "symbol": "KO",
-   "published_utc": "2026-12-09 07:25:02",
-   "source": "Motley Fool",
-   "headline": "Greg Abel Is Holding On to Warren Buffett's Coca-Cola Stake. New Investors Should Be Patient.",
-   "url": "https://www.fool.com/investing/2026/12/09/greg-abel-is-holding-on-to-warren-buffett-s-coca-cola-stake-new-investors-should-be-patient/"
-  },
-  {
-   "symbol": "KO",
-   "published_utc": "2026-12-09 00:53:04",
-   "source": "Barchart",
-   "headline": "‘My Ambition Is to Be Our Generation’s Berkshire Hathaway’: Chamath Palihapitiya’s 4 SPAC Companies Are Down as Much as 99% Since IPO",
-   "url": "https://www.barchart.com/story/news/9197257/my-ambition-is-to-be-our-generations-berkshire-hathaway-chamath-palihapitiyas-4-spac-companies-are-down-as-much-as-99-since-ipo"
-  },
-  {
-   "symbol": "KO",
-   "published_utc": "2026-12-09 00:41:49",
-   "source": "24/7 Wall St.",
-   "headline": "Warren Buffett Said Not Buying or Selling a Share of Coca-Cola or American Express Extended Berkshire’s ‘Rip Van Winkle Slumber.’ Those Two Stocks Now Pay Greg Abel’s Berkshire More Than $1.4 Billion a Year in Dividends",
-   "url": "https://247wallst.com/investing/2026/12/08/warren-buffett-said-not-buying-or-selling-a-share-of-coca-cola-or-american-express-extended-berkshires-rip-van-winkle-slumber-those-two-stocks-now-pay-greg-abels-berkshire-more-than-1-4-bill/"
-  },
-  {
-   "symbol": "MSFT",
-   "published_utc": "2026-12-09 11:34:48",
-   "source": "Trefis",
-   "headline": "Meta Up 6%, Chipmakers Down 4%. AI Spending Slowing?",
-   "url": "https://www.trefis.com/stock/meta/articles/632283/meta-up-6-chipmakers-down-4-ai-spending-slowing/2026-12-09"
-  },
-  {
-   "symbol": "MSFT",
-   "published_utc": "2026-12-09 11:32:52",
-   "source": "Verdict",
-   "headline": "EU designates AWS and Azure gatekeepers under Digital Markets Act",
-   "url": "https://www.verdict.co.uk/eu-aws-azure-gatekeepers-digital-markets-act/"
-  },
-  {
-   "symbol": "MSFT",
-   "published_utc": "2026-12-09 11:20:24",
+   "symbol": "JPM",
+   "published_utc": "2026-12-11 09:43:35",
    "source": "TIKR",
-   "headline": "Axios Co-Founder: “97% of the Country Right Now Doesn’t Pay a Penny for AI.” That’s Microsoft’s Real Problem",
-   "url": "https://www.tikr.com/blog/axios-co-founder-97-of-the-country-right-now-doesnt-pay-a-penny-for-ai-thats-microsofts-real-problem?ref=yahoofinance&tlnk=yf-261209-jrmv9prc"
+   "headline": "Nubank’s “Return on Assets Sits Around 5%,” Five Times What Banks Call Solid. JPMorgan Can’t Match It",
+   "url": "https://www.tikr.com/blog/nubanks-return-on-assets-sits-around-5-five-times-what-banks-call-solid-jpmorgan-cant-match-it?ref=yahoofinance&tlnk=yf-261211-72m34mfw"
   },
   {
-   "symbol": "NVDA",
-   "published_utc": "2026-12-09 11:50:02",
+   "symbol": "JPM",
+   "published_utc": "2026-12-11 07:07:21",
+   "source": "Simply Wall St.",
+   "headline": "Genius Sports (GENI) Stock Sees Modest Fair Value Cut As Analysts Weigh Growth Risks",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/genius-sports-geni-stock-sees-070721699.html"
+  },
+  {
+   "symbol": "KO",
+   "published_utc": "2026-12-11 11:20:02",
    "source": "Motley Fool",
-   "headline": "Warren Buffett Wanted 90% of His Wife's Inheritance in an S&P 500 Index Fund. Is Berkshire Hathaway Stock Still Worth Owning?",
-   "url": "https://www.fool.com/investing/2026/12/09/warren-buffett-wanted-90-of-his-wifes-inheritance-in-an-sp-500-index-fund-is-berkshire-hathaway-stock-still-worth-owning/"
+   "headline": "If I Could Only Buy 1 Value Stock With $250 Before the End of the Year, This Would Be It",
+   "url": "https://www.fool.com/investing/2026/12/11/if-i-could-only-buy-1-value-stock-with-250-before-the-end-of-the-year-this-would-be-it/"
+  },
+  {
+   "symbol": "KO",
+   "published_utc": "2026-12-10 18:39:58",
+   "source": "MT Newswires",
+   "headline": "Sector Update: Consumer Stocks Lower in Afternoon Trading",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/sector-consumer-stocks-lower-afternoon-183958564.html"
+  },
+  {
+   "symbol": "KO",
+   "published_utc": "2026-12-10 18:33:50",
+   "source": "24/7 Wall St.",
+   "headline": "Berkshire Hathaway’s Chairman Howard Buffett Just Joined Coca-Cola’s Board",
+   "url": "https://247wallst.com/investing/2026/12/10/berkshire-hathaways-chairman-howard-buffett-just-joined-coca-colas-board/"
+  },
+  {
+   "symbol": "MSFT",
+   "published_utc": "2026-12-11 11:35:00",
+   "source": "The Wall Street Journal",
+   "headline": "The CEO Is a Total Dork. That’s Good.",
+   "url": "https://www.wsj.com/finance/investing/the-ceo-is-a-total-dork-thats-good-264a75b3?siteid=yhoof2&yptr=yahoo"
+  },
+  {
+   "symbol": "MSFT",
+   "published_utc": "2026-12-11 11:05:35",
+   "source": "TIKR",
+   "headline": "AI Could See “a Lot of Failure in the Sector, Probably Up to CoreWeave,” Without Systemic Damage, per CNBC’s Peterson",
+   "url": "https://www.tikr.com/blog/ai-could-see-a-lot-of-failure-in-the-sector-probably-up-to-coreweave-without-systemic-damage-per-cnbcs-peterson?ref=yahoofinance&tlnk=yf-261211-w84w26cp"
+  },
+  {
+   "symbol": "MSFT",
+   "published_utc": "2026-12-11 11:00:40",
+   "source": "Trefis",
+   "headline": "CoreWeave Stock Falls 6% As A Builder Pauses. Who's Next?",
+   "url": "https://www.trefis.com/stock/crwv/articles/633677/coreweave-stock-falls-3-as-a-builder-pauses-who-s-next/2026-12-11"
   },
   {
    "symbol": "NVDA",
-   "published_utc": "2026-12-09 11:50:02",
-   "source": "Motley Fool",
-   "headline": "Nvidia Has Given Up Nearly All of Its Gains Since Jensen Huang Came Back as CEO. Is This the Buying Opportunity of a Lifetime?",
-   "url": "https://www.fool.com/investing/2026/12/09/nvidia-has-given-up-nearly-all-of-its-gains-since-jensen-huang-came-back-as-ceo-is-this-the-buying-opportunity-of-a-lifetime/"
+   "published_utc": "2026-12-11 11:59:14",
+   "source": "Investor's Business Daily",
+   "headline": "Dow Jones Futures Rise, Oil Prices Dive After Market Sells Off, Nvidia Nears Lows",
+   "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-futures-market-dives-fed-reaction-nvidia-lows/?src=A00220&yptr=yahoo"
   },
   {
    "symbol": "NVDA",
-   "published_utc": "2026-12-09 11:47:53",
+   "published_utc": "2026-12-11 11:48:13",
    "source": "Reuters",
-   "headline": "Morning Bid: Screws tighten",
-   "url": "https://finance.yahoo.com/news/morning-bid-screws-tighten-114753017.html"
+   "headline": "Morning Bid: Don't fight the Fed",
+   "url": "https://finance.yahoo.com/economy/policy/articles/morning-bid-dont-fight-fed-114813000.html"
+  },
+  {
+   "symbol": "NVDA",
+   "published_utc": "2026-12-11 11:35:00",
+   "source": "The Wall Street Journal",
+   "headline": "The CEO Is a Total Dork. That’s Good.",
+   "url": "https://www.wsj.com/finance/investing/the-ceo-is-a-total-dork-thats-good-264a75b3?siteid=yhoof2&yptr=yahoo"
   }
  ],
  "largest_insider_trades": [
@@ -323,30 +355,6 @@
    "value_usd": 528939.0
   },
   {
-   "symbol": "MSFT",
-   "insider": "Hood Amy",
-   "title": "EVP, Chief Financial Officer",
-   "type": "sell",
-   "date": "2026-11-09",
-   "value_usd": 3217523.0
-  },
-  {
-   "symbol": "MSFT",
-   "insider": "Numoto Takeshi",
-   "title": "EVP, Chief Marketing Officer",
-   "type": "sell",
-   "date": "2026-11-10",
-   "value_usd": 2655000.0
-  },
-  {
-   "symbol": "MSFT",
-   "insider": "Hood Amy",
-   "title": "EVP, Chief Financial Officer",
-   "type": "sell",
-   "date": "2026-11-09",
-   "value_usd": 759111.0
-  },
-  {
    "symbol": "NVDA",
    "insider": "Teter Timothy S.",
    "title": "EVP, General Counsel and Sec",
@@ -390,28 +398,28 @@
  "sentiment": [
   {
    "symbol": "KO",
-   "note": "neutral +0.11 (12 headlines, last 24h) · baseline 17/20 days"
+   "note": "neutral -0.12 (12 headlines, last 24h) · baseline 19/20 days"
   },
   {
    "symbol": "AAPL",
-   "note": "neutral -0.13 (20 headlines, last 24h) · baseline 17/20 days"
+   "note": "neutral +0.03 (20 headlines, last 24h) · baseline 19/20 days"
   },
   {
    "symbol": "NVDA",
-   "note": "neutral -0.13 (20 headlines, last 24h) · baseline 17/20 days"
+   "note": "negative -0.35 (20 headlines, last 24h) · baseline 19/20 days"
   },
   {
    "symbol": "MSFT",
-   "note": "neutral -0.06 (20 headlines, last 24h) · baseline 17/20 days"
+   "note": "negative -0.37 (20 headlines, last 24h) · baseline 19/20 days"
   },
   {
    "symbol": "JPM",
-   "note": "neutral +0.02 (20 headlines, last 24h) · baseline 17/20 days"
+   "note": "neutral -0.00 (20 headlines, last 24h) · baseline 19/20 days"
   }
  ],
  "candidates": {
   "run_date": "2026-11-28",
-  "age_days": 11,
+  "age_days": 13,
   "picks": [
    {
     "rank": 1,
@@ -521,5 +529,5 @@
  },
  "problems": [],
  "code_commit": "2007ce6",
- "digest_text": "MARKET DIGEST · Wed 09 Dec 2026, 16:02 Asia/Tbilisi\n\nTODAY IN BRIEF\nThe market is in a BEAR regime: SPY closed 1.2% below its 200-day\naverage. SPY is down 2.0% over 5 days. Worth a look today: NVDA, JPM.\n\nWHAT MATTERS\n1. NVDA  129.86 · -0.8% today · -17.1% 5d · vol 0.6x\n   NVDA moved -0.8% on the day, -17.1% over 5 days (SPY -2.0% over 5\n   days)\n   What: NVDA moved -0.8% on the day, -17.1% over 5 days (SPY -2.0% over\n   5 days).\n   Why it may matter: No company filing explains this move; the recent\n   headlines below may.\n   Check next: Read the headlines to see what drove the move.\n   News (09 Dec 15:50, Motley Fool): Warren Buffett Wanted 90% of His\n   Wife's Inheritance in an S&P 500 Index Fund. Is Berkshire Hathaway\n   Stock Still Worth Owning?\n   News (09 Dec 15:50, Motley Fool): Nvidia Has Given Up Nearly All of\n   Its Gains Since Jensen Huang Came Back as CEO. Is This the Buying\n   Opportunity of a Lifetime?\n   News (09 Dec 15:47, Reuters): Morning Bid: Screws tighten\n\n2. JPM  311.53 · -1.0% today · -3.9% 5d · vol 1.5x\n   JPM moved -1.0% on the day, -3.9% over 5 days, on 1.5x normal volume\n   (SPY -2.0% over 5 days)\n   What: Filed an 8-K (5.02 officer/director change). From the filing:\n   \"House of Representatives, has been elected as a director of the\n   company, effective immediately.\" \"JPMorgan Chase & Co. elected Paul\n   Ryan as a director, effective December 7, 2026, and the Board of\n   Directors appointed him as a member of the Risk Committee.\" \"He also\n   was elected a manager of JPMorgan Chase Holdings LLC, effective\n   December 7, 2026, and a director of JPMorgan Chase Bank, N.A.,\n   effective December 18, 2026, and may be elected a director of such\n   other subsidiary or subsidiaries as may be determined from time to\n   time.\"\n   Why it may matter: Leadership changes can signal a shift in strategy\n   or a problem.\n   Check next: Check whether the change is a planned succession or a\n   sudden departure, and whether the filing gives a reason.\n   Source: https://www.sec.gov/Archives/edgar/data/19617/000001961726000424/jpm-20261207.htm\n   News (09 Dec 15:04, TIKR): Could JPMorgan Actually Climb 24%? Or Is\n   Wells Fargo’s Mike Mayo Asking Too Much?\n   News (09 Dec 14:45, Barrons.com): 4 Active Muni Bond Funds That Beat\n   the Indexes\n   News (09 Dec 14:20, Zacks): Should JPMorgan Diversified Return U.S.\n   Equity ETF (JPUS) Be on Your Investing Radar?\n\nBACKGROUND\n· KO: +3.3% over 5 days, 5.3 points better than the market. Nothing new\n  filed. Latest headline: \"Greg Abel Is Holding On to Warren Buffett's\n  Coca-Cola Stake. New Investors Should Be Patient.\" (Motley Fool).\n· AAPL: +0.8% over 5 days, roughly in line with the market. Nothing new\n  filed. Latest headline: \"Ranking the \"Magnificent Seven\" for 2027:\n  Here's My No. 1 Pick (Hint: It's Not Nvidia)\" (Motley Fool).\n· MSFT: +0.3% over 5 days, roughly in line with the market. Nothing new\n  filed. Latest headline: \"Meta Up 6%, Chipmakers Down 4%. AI Spending\n  Slowing?\" (Trefis).\n· Insider selling, last 30 days, no buying: AAPL $73.9M (3 people), KO\n  $17.2M (4 people), MSFT $6.6M (2 people), NVDA $4.5M (1 person).\n  Selling alone is weak evidence: insiders sell for taxes,\n  diversification and pre-planned programs.\n\nNUMBERS (last close 2026-12-08)\n        CLOSE     1D     5D   VOL\nKO      97.05  +0.7%  +3.3%  0.8x\nAAPL   354.05  +1.3%  +0.8%  0.9x\nNVDA   129.86  -0.8% -17.1%  0.6x\nMSFT   476.88  +4.0%  +0.3%  1.0x\nJPM    311.53  -1.0%  -3.9%  1.5x\nSPY    724.36  +0.4%  -2.0%  0.6x\nRegime: BEAR (SPY 724.36 vs 200-day avg 732.84)\n\nNEWS SENTIMENT (FinBERT, vs each stock's own baseline)\nKO    neutral +0.11 (12 headlines, last 24h) · baseline 17/20 days\nAAPL  neutral -0.13 (20 headlines, last 24h) · baseline 17/20 days\nNVDA  neutral -0.13 (20 headlines, last 24h) · baseline 17/20 days\nMSFT  neutral -0.06 (20 headlines, last 24h) · baseline 17/20 days\nJPM   neutral +0.02 (20 headlines, last 24h) · baseline 17/20 days\nBaselines are still building: signals start after 20 days of headlines\n(the first around 12 Dec). Until then the number is today's raw FinBERT\ntone (-1 to +1), which on its own says little.\n\nFILINGS (last 7 days, excluding Form 4)\n08 Dec 01:16 JPM 8-K 5.02 officer/director change\n  https://www.sec.gov/Archives/edgar/data/19617/000001961726000424/jpm-20261207.htm\n\nINSIDER OPEN-MARKET TRADES (last 30 days)\nAAPL: bought $0 (0), sold $73.9M (3)\nKO: bought $0 (0), sold $17.2M (4)\nMSFT: bought $0 (0), sold $6.6M (2)\nNVDA: bought $0 (0), sold $4.5M (1)\n\nNEW CANDIDATES (from the weekly S&P 500 screen of 28 Nov, top 5 of 10)\n1. SNDK Sandisk ($12.1B, Information Technology) · score 0.95\n   + Sales +272% over the last 12 months ($29.0B)\n   ! Sales more than doubled; check whether an acquisition explains it\n2. MU Micron Technology ($732.0B, Information Technology) · score 0.92\n   + Sales +256% over the last 12 months ($133.2B)\n   ! Sales more than doubled; check whether an acquisition explains it\n3. WDC Western Digital ($109.3B, Information Technology) · score 0.78\n   + Sales +43% over the last 12 months ($14.5B)\n4. NVDA Nvidia ($3626.8B, Information Technology) · score 0.77 [on your\n   watchlist]\n   + Sales +83% over the last 12 months ($303.0B)\n   ! Latest report covers the period to 2026-07-26 (125 days ago)\n5. EXE Expand Energy ($20.2B, Energy) · score 0.75\n   + Sales +28% over the last 12 months ($13.9B)\nThis list is 11 days old. Run market-intel run-weekly to refresh it. A\nscreen ranks how companies look on paper; it doesn't predict prices.\n\nNotes from fixed rules; quotes are verbatim from the filings.\nDecision support only, not financial advice."
+ "digest_text": "MARKET DIGEST · Fri 11 Dec 2026, 16:01 Asia/Tbilisi\n\nTODAY IN BRIEF\nThe market is in a BEAR regime: SPY closed 4.0% below its 200-day\naverage. SPY is down 4.8% over 5 days. Worth a look today: NVDA, JPM,\nMSFT.\n\nWHAT MATTERS\n1. NVDA  125.57 · -5.5% today · -16.6% 5d · vol 0.7x\n   NVDA moved -5.5% on the day, -16.6% over 5 days (SPY -4.8% over 5\n   days)\n   What: Filed an 8-K (5.02 officer/director change). From the filing:\n   \"Chief Executive Officer Compensation\" \"Jen-Hsun Huang, the Company’s\n   President and Chief Executive Officer, resigned on November 11, 2026\n   due to his violations of the Company’s Code of Conduct and Conflict\n   of Interest Policy.\" \"Upon his resignation, Mr. Huang forfeited all\n   equity awards that were unvested, valued at approximately $189\n   million based on the Company’s closing stock price on November 11,\n   2026, assuming maximum achievement of associated corporate\n   performance goals.\"\n   Why it may matter: A large move next to a fresh company filing; the\n   filing may explain it. Leadership changes can signal a shift in\n   strategy or a problem.\n   Check next: Check whether the change is a planned succession or a\n   sudden departure, and whether the filing gives a reason.\n   Source: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm\n   News (11 Dec 15:59, Investor's Business Daily): Dow Jones Futures\n   Rise, Oil Prices Dive After Market Sells Off, Nvidia Nears Lows\n   News (11 Dec 15:48, Reuters): Morning Bid: Don't fight the Fed\n   News (11 Dec 15:35, The Wall Street Journal): The CEO Is a Total\n   Dork. That’s Good.\n\n2. JPM  303.18 · -3.0% today · -5.5% 5d · vol 1.3x\n   JPM moved -3.0% on the day, -5.5% over 5 days (SPY -4.8% over 5 days)\n   What: Filed an 8-K (5.02 officer/director change). From the filing:\n   \"House of Representatives, has been elected as a director of the\n   company, effective immediately.\" \"JPMorgan Chase & Co. elected Paul\n   Ryan as a director, effective December 7, 2026, and the Board of\n   Directors appointed him as a member of the Risk Committee.\" \"He also\n   was elected a manager of JPMorgan Chase Holdings LLC, effective\n   December 7, 2026, and a director of JPMorgan Chase Bank, N.A.,\n   effective December 18, 2026, and may be elected a director of such\n   other subsidiary or subsidiaries as may be determined from time to\n   time.\"\n   Why it may matter: Leadership changes can signal a shift in strategy\n   or a problem.\n   Check next: Check whether the change is a planned succession or a\n   sudden departure, and whether the filing gives a reason.\n   Source: https://www.sec.gov/Archives/edgar/data/19617/000001961726000424/jpm-20261207.htm\n   News (11 Dec 14:20, Zacks): Is JPMorgan Diversified Return Emerging\n   Markets Equity ETF (JPEM) a Strong ETF Right Now?\n   News (11 Dec 13:43, TIKR): Nubank’s “Return on Assets Sits Around\n   5%,” Five Times What Banks Call Solid. JPMorgan Can’t Match It\n   News (11 Dec 11:07, Simply Wall St.): Genius Sports (GENI) Stock Sees\n   Modest Fair Value Cut As Analysts Weigh Growth Risks\n\n3. MSFT  441.60 · -3.6% today · -5.5% 5d · vol 0.9x\n   MSFT moved -3.6% on the day, -5.5% over 5 days (SPY -4.8% over 5\n   days)\n   What: Filed an 8-K (5.07 shareholder vote results). From the filing:\n   \"On December 8, 2026, Microsoft Corporation (the “Company” or\n   “Microsoft”) held its 2026 Annual Shareholders Meeting (the “Annual\n   Meeting”).\" \"There were 7,426,426,719 shares of common stock entitled\n   to be voted at the Annual Meeting, of which 6,294,324,822 were\n   present or represented by proxy.\"\n   Why it may matter: A material-event filing; check whether it changes\n   the investment case.\n   Check next: Read the full filing to see what the event is and its\n   size.\n   Source: https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm\n   News (11 Dec 15:35, The Wall Street Journal): The CEO Is a Total\n   Dork. That’s Good.\n   News (11 Dec 15:05, TIKR): AI Could See “a Lot of Failure in the\n   Sector, Probably Up to CoreWeave,” Without Systemic Damage, per\n   CNBC’s Peterson\n   News (11 Dec 15:00, Trefis): CoreWeave Stock Falls 6% As A Builder\n   Pauses. Who's Next?\n\nBACKGROUND\n· KO: +0.3% over 5 days, 5.2 points better than the market. Nothing new\n  filed. Latest headline: \"If I Could Only Buy 1 Value Stock With $250\n  Before the End of the Year, This Would Be It\" (Motley Fool).\n· AAPL: -1.6% over 5 days, 3.3 points better than the market. Nothing\n  new filed. Latest headline: \"The CEO Is a Total Dork. That’s Good.\"\n  (The Wall Street Journal).\n· Insider selling, last 30 days, no buying: AAPL $73.9M (3 people), KO\n  $17.2M (4 people), NVDA $4.6M (2 people). Selling alone is weak\n  evidence: insiders sell for taxes, diversification and pre-planned\n  programs.\n\nNUMBERS (last close 2026-12-10)\n        CLOSE     1D     5D   VOL\nKO      95.18  -0.9%  +0.3%  0.9x\nAAPL   341.43  -3.1%  -1.6%  1.0x\nNVDA   125.57  -5.5% -16.6%  0.7x\nMSFT   441.60  -3.6%  -5.5%  0.9x\nJPM    303.18  -3.0%  -5.5%  1.3x\nSPY    703.50  -2.9%  -4.8%  1.2x\nRegime: BEAR (SPY 703.50 vs 200-day avg 733.13)\n\nNEWS SENTIMENT (FinBERT, vs each stock's own baseline)\nKO    neutral -0.12 (12 headlines, last 24h) · baseline 19/20 days\nAAPL  neutral +0.03 (20 headlines, last 24h) · baseline 19/20 days\nNVDA  negative -0.35 (20 headlines, last 24h) · baseline 19/20 days\nMSFT  negative -0.37 (20 headlines, last 24h) · baseline 19/20 days\nJPM   neutral -0.00 (20 headlines, last 24h) · baseline 19/20 days\nBaselines are still building: signals start after 20 days of headlines\n(the first around 12 Dec). Until then the number is today's raw FinBERT\ntone (-1 to +1), which on its own says little.\n\nFILINGS (last 7 days, excluding Form 4)\n10 Dec 01:41 NVDA 10-Q\n  https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm\n10 Dec 01:39 NVDA 8-K 5.02 officer/director change\n  https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm\n10 Dec 01:11 MSFT 8-K 5.07 shareholder vote results\n  https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm\n08 Dec 01:16 JPM 8-K 5.02 officer/director change\n  https://www.sec.gov/Archives/edgar/data/19617/000001961726000424/jpm-20261207.htm\n\nINSIDER OPEN-MARKET TRADES (last 30 days)\nAAPL: bought $0 (0), sold $73.9M (3)\nKO: bought $0 (0), sold $17.2M (4)\nNVDA: bought $0 (0), sold $4.6M (2)\n\nNEW CANDIDATES (from the weekly S&P 500 screen of 28 Nov, top 5 of 10)\n1. SNDK Sandisk ($12.1B, Information Technology) · score 0.95\n   + Sales +272% over the last 12 months ($29.0B)\n   ! Sales more than doubled; check whether an acquisition explains it\n2. MU Micron Technology ($732.0B, Information Technology) · score 0.92\n   + Sales +256% over the last 12 months ($133.2B)\n   ! Sales more than doubled; check whether an acquisition explains it\n3. WDC Western Digital ($109.3B, Information Technology) · score 0.78\n   + Sales +43% over the last 12 months ($14.5B)\n4. NVDA Nvidia ($3626.8B, Information Technology) · score 0.77 [on your\n   watchlist]\n   + Sales +83% over the last 12 months ($303.0B)\n   ! Latest report covers the period to 2026-07-26 (125 days ago)\n5. EXE Expand Energy ($20.2B, Energy) · score 0.75\n   + Sales +28% over the last 12 months ($13.9B)\nThis list is 13 days old. Run market-intel run-weekly to refresh it. A\nscreen ranks how companies look on paper; it doesn't predict prices.\n\nNotes from fixed rules; quotes are verbatim from the filings.\nDecision support only, not financial advice."
 }
