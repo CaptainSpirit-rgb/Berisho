@@ -101,7 +101,7 @@ class Digest:
     sentiment_note: str = ""  # e.g. FinBERT not installed, or baselines still building
     candidates: Candidates | None = None  # latest saved weekly screen
     points: dict[str, float] = field(default_factory=dict)  # flag points per symbol
-    bear_weight: float = 1.0  # regime multiplier applied to news signals
+    news_weight: float = 1.0  # regime multiplier applied to news signals
     moves: dict[str, MoveContext] = field(default_factory=dict)  # big one-day moves
     problems: list[str] = field(default_factory=list)  # run problems, shown at the top
     code_commit: str | None = None  # the app version that built this digest
@@ -385,7 +385,7 @@ def build_digest(
         filings=filings,
         insiders=insiders,
         points=points,
-        bear_weight=_news_weight(settings, regime),
+        news_weight=_news_weight(settings, regime),
         moves=moves,
         windows={
             "filings": filings_days,

@@ -459,10 +459,11 @@ def rule_based(
         summary.append(
             f"{d.market.symbol} is {'up' if chg >= 0 else 'down'} {abs(chg):.1f}% over 5 days."
         )
-    if d.bear_weight != 1.0 and any("news " in t for _, t in d.flags):
+    if d.news_weight != 1.0 and any("news " in t for _, t in d.flags):
         summary.append(
-            f"News signals (tone and volume) count x{d.bear_weight:g} in today's ranking, because "
-            "your thesis found sentiment less reliable in bear markets."
+            f"News signals (tone and volume) count x{d.news_weight:g} in today's ranking: your "
+            f"thesis found sentiment most reliable in bull markets, and this is a "
+            f"{d.regime['regime']} one."
         )
     if items:
         summary.append("Worth a look today: " + ", ".join(i.symbol for i in items) + ".")

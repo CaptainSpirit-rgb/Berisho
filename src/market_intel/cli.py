@@ -192,9 +192,9 @@ def _score_sentiment(con, settings: dict, required: bool = False) -> bool:
     reg = regime.current_regime(
         con, bench.get("symbol", "SPY"), int(bench.get("regime_ma_days", 200))
     )
-    watchlist = config.load_watchlist()
+    symbols = [s.symbol for s in config.load_watchlist()]
     results = sentiment.detect(
-        con, [s.symbol for s in watchlist], settings, regime=reg, securities=watchlist
+        con, symbols, settings, regime=reg, securities=config.load_watchlist()
     )
     for r in results:
         log.info("Sentiment %-6s %s", r.symbol, sentiment.describe(r, cfg))
