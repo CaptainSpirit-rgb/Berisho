@@ -23,6 +23,8 @@ packet. Use these sections:
   (share of holdings sold, 10b5-1 plan or not).
 - `news`: headlines with source, time, FinBERT score and `may_repeat_filing` (a headline
   within 48 h after an 8-K probably just reports that filing).
+  Only headlines about the company are listed; `likely_driver_of_move` marks the one
+  that best explains a big move today.
 - `quant.rule_flags` and `quant.news_sentiment`: what the app's rules flagged today.
 - `holding` and `meta`: whether Luka owns it and their reason for owning it.
 - `previous_views`: what the desk said before, if anything.

@@ -12,8 +12,12 @@
    * ``sentiment_shift``: mean score of the last ``current_window_hours`` vs the
      baseline mean of the prior ``baseline_days``, as a z-score of the mean
      (difference / (baseline std / sqrt(n current))).
-   * ``news_volume_spike``: headline count in the current window vs the average daily
-     count over the baseline (zero days included).
+   * ``news_volume_spike``: headlines per hour in the current window vs the baseline,
+     counting only hours the news feed actually covered (``news_fetches``). Yahoo's feed
+     reaches back a fixed number of headlines, a few hours for a busy stock, so days the
+     app didn't run would otherwise look like days without news.
+   * Only headlines about the company count (``news_quality``), when ``detect`` is given
+     the securities.
 
    A ticker needs ``min_baseline_days`` of collection history and
    ``min_baseline_headlines`` scored headlines before it can raise a signal. Before that
@@ -32,11 +36,14 @@ import hashlib
 import json
 import logging
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 import duckdb
+
+from market_intel.config import Security
+from market_intel.signals.news_quality import NewsRules
 
 log = logging.getLogger(__name__)
 
@@ -52,6 +59,9 @@ DEFAULTS: dict[str, Any] = {
     "min_baseline_headlines": 30,
     "min_current_headlines": 3,
     "shift_z": 2.0,
+    "min_shift": 0.15,
+    "min_baseline_covered_hours": 120,
+    "min_current_covered_hours": 12,
     "volume_multiple": 3.0,
     "regime_multiplier": {"bull": 1.0, "mixed": 0.75, "bear": 0.5},
 }
@@ -194,7 +204,8 @@ class TickerSentiment:
     baseline_mean: float | None = None
     baseline_std: float | None = None
     z: float | None = None
-    daily_avg_count: float | None = None
+    daily_avg_count: float | None = None  # headlines per 24 covered hours, baseline
+    covered_hours: float = 0.0  # of the baseline, by the news feed
     volume_ratio: float | None = None
     signals: list[dict[str, Any]] = field(default_factory=list)
     line: str = ""  # plain-language summary, filled in by the digest
@@ -210,14 +221,44 @@ def _signal_id(signal_type: str, symbol: str, day: dt.date) -> str:
     return hashlib.sha256(f"{signal_type}|{symbol}|{day.isoformat()}".encode()).hexdigest()[:32]
 
 
+def covered_intervals(
+    con: duckdb.DuckDBPyConnection, symbol: str, start: dt.datetime, end: dt.datetime
+) -> list[tuple[dt.datetime, dt.datetime]]:
+    """The merged time spans within [start, end) for which every headline was fetched."""
+    merged: list[tuple[dt.datetime, dt.datetime]] = []
+    for lo, hi in con.execute(
+        """
+        SELECT greatest(covered_from, ?), least(fetched_at, ?) FROM news_fetches
+        WHERE symbol = ? AND fetched_at > ? AND covered_from < ? ORDER BY 1
+        """,
+        [start, end, symbol, start, end],
+    ).fetchall():
+        if merged and lo <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(hi, merged[-1][1]))
+        else:
+            merged.append((lo, hi))
+    return merged
+
+
+def _headlines_per_hour(
+    times: list[dt.datetime], spans: list[tuple[dt.datetime, dt.datetime]]
+) -> tuple[float, float]:
+    """(hours covered, headlines per covered hour)."""
+    hours = sum((hi - lo).total_seconds() for lo, hi in spans) / 3600
+    n = sum(1 for t in times if any(lo <= t < hi for lo, hi in spans))
+    return hours, n / hours if hours else 0.0
+
+
 def analyse_ticker(
     con: duckdb.DuckDBPyConnection,
     symbol: str,
     now: dt.datetime,
     cfg: dict[str, Any],
     regime: str | None = None,
+    is_relevant: Callable[[str, str], bool] | None = None,
 ) -> TickerSentiment:
-    """Compare one ticker's current window with its own baseline. ``now`` is naive UTC."""
+    """Compare one ticker's current window with its own baseline. ``now`` is naive UTC.
+    ``is_relevant(headline, source)`` drops headlines that aren't about the company."""
     start = con.execute("SELECT min(ingested_at) FROM news WHERE symbol = ?", [symbol]).fetchone()[
         0
     ]
@@ -233,15 +274,15 @@ def analyse_ticker(
 
     rows = con.execute(
         """
-        SELECT published_at, sentiment_score FROM news
+        SELECT published_at, sentiment_score, headline, source FROM news
         WHERE symbol = ? AND published_at >= ? AND published_at < ?
         """,
         [symbol, baseline_start, now],
     ).fetchall()
+    rows = [(t, s) for t, s, text, src in rows if is_relevant is None or is_relevant(text, src)]
     base = [s for t, s in rows if t < window_start and s is not None]
     cur_all = [s for t, s in rows if t >= window_start]
     cur = [s for s in cur_all if s is not None]
-    base_count = sum(1 for t, _ in rows if t < window_start)
 
     ts = TickerSentiment(
         symbol,
@@ -258,10 +299,15 @@ def analyse_ticker(
 
     ts.status = "ready"
     ts.baseline_mean, ts.baseline_std = _stats(base)
-    window_days = float(cfg["current_window_hours"]) / 24
-    ts.daily_avg_count = base_count / history_days
-    expected = ts.daily_avg_count * window_days
-    ts.volume_ratio = len(cur_all) / expected if expected > 0 else None
+    times = [t for t, _ in rows]
+    ts.covered_hours, usual = _headlines_per_hour(
+        times, covered_intervals(con, symbol, baseline_start, window_start)
+    )
+    cur_hours, rate = _headlines_per_hour(times, covered_intervals(con, symbol, window_start, now))
+    if ts.covered_hours >= float(cfg["min_baseline_covered_hours"]):
+        ts.daily_avg_count = 24 * usual
+        if usual > 0 and cur_hours >= float(cfg["min_current_covered_hours"]):
+            ts.volume_ratio = rate / usual
 
     mult = float(cfg["regime_multiplier"].get(regime, 1.0)) if regime else 1.0
     day = now.date()
@@ -274,7 +320,8 @@ def analyse_ticker(
     if len(cur) >= int(cfg["min_current_headlines"]):
         se = (ts.baseline_std or 0.0) / math.sqrt(len(cur))
         ts.z = (ts.current_mean - ts.baseline_mean) / se if se > 0 else None
-        if ts.z is not None and abs(ts.z) >= float(cfg["shift_z"]):
+        moved = abs(ts.current_mean - ts.baseline_mean) >= float(cfg["min_shift"])
+        if ts.z is not None and moved and abs(ts.z) >= float(cfg["shift_z"]):
             ts.signals.append(
                 {
                     "signal_id": _signal_id("sentiment_shift", symbol, day),
@@ -308,6 +355,7 @@ def analyse_ticker(
                     "ratio": round(ts.volume_ratio, 2),
                     "current_headlines": len(cur_all),
                     "baseline_daily_avg": round(ts.daily_avg_count, 3),
+                    "baseline_covered_hours": round(ts.covered_hours, 1),
                     "history_days": history_days,
                 },
             }
@@ -322,12 +370,21 @@ def detect(
     now: dt.datetime | None = None,
     regime: str | None = None,
     write: bool = True,
+    securities: Sequence[Security] = (),
 ) -> list[TickerSentiment]:
     """Analyse every ticker and (with ``write``) upsert its signals into ``signals``.
-    Re-running on the same UTC day replaces that day's signals."""
+    With ``securities``, only headlines about each company count. Re-running
+    on the same UTC day replaces that day's signals."""
     cfg = sentiment_settings(settings)
     now = (now or dt.datetime.now(dt.UTC)).astimezone(dt.UTC).replace(tzinfo=None)
-    results = [analyse_ticker(con, s, now, cfg, regime) for s in symbols]
+    rules = NewsRules(settings)
+    known = {s.symbol: s for s in securities}
+
+    def relevant(symbol: str) -> Callable[[str, str], bool] | None:
+        sec = known.get(symbol)
+        return (lambda text, src: rules.counts_for_sentiment(text, src, sec)) if sec else None
+
+    results = [analyse_ticker(con, s, now, cfg, regime, relevant(s)) for s in symbols]
     if write:
         for r in results:
             con.execute(
@@ -382,7 +439,10 @@ def describe(ts: TickerSentiment, cfg: dict[str, Any]) -> str:
             today = f"{ts.current_n} headlines in the last {hours}h, not scored yet"
         else:
             today = f"no headlines in the last {hours}h"
-        return f"{today} · baseline {min(ts.history_days, need)}/{need} days"
+        if ts.history_days >= need:  # long enough, but too few headlines about the company
+            wanted = int(cfg["min_baseline_headlines"])
+            return f"{today} · baseline {ts.baseline_headlines}/{wanted} company headlines"
+        return f"{today} · baseline {ts.history_days}/{need} days"
     parts = [f"last {cfg['current_window_hours']}h: {ts.current_n} headlines"]
     if ts.current_mean is not None:
         parts.append(f"mean {ts.current_mean:+.2f} vs usual {ts.baseline_mean:+.2f}")
@@ -390,23 +450,21 @@ def describe(ts: TickerSentiment, cfg: dict[str, Any]) -> str:
         parts.append(f"z {ts.z:+.1f}")
     if ts.volume_ratio is not None:
         parts.append(f"volume {ts.volume_ratio:.1f}x usual")
+    elif ts.daily_avg_count is None:
+        need = float(cfg["min_baseline_covered_hours"]) / 24
+        parts.append(f"volume baseline {ts.covered_hours / 24:.1f}/{need:.0f} days")
     return ", ".join(parts)
 
 
 def flag_text(signal: dict[str, Any]) -> str:
     d = signal["details"]
-    weight = (
-        ""
-        if d.get("regime_multiplier", 1.0) == 1.0
-        else f", {d['regime']} market weight x{d['regime_multiplier']:g}"
-    )
     if signal["signal_type"] == "sentiment_shift":
         return (
             f"news sentiment turned {d['direction']}: {d['current_mean']:+.2f} vs its usual "
             f"{d['baseline_mean']:+.2f} (z {d['z']:+.1f}, "
-            f"{d['current_headlines']} headlines{weight})"
+            f"{d['current_headlines']} headlines)"
         )
     return (
         f"news volume {d['ratio']:.1f}x usual ({d['current_headlines']} headlines in "
-        f"{d['window_hours']}h{weight})"
+        f"{d['window_hours']}h)"
     )

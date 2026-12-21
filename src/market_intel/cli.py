@@ -45,6 +45,7 @@ def _price_symbols(settings: dict) -> list[str]:
     if benchmark:
         symbols.append(benchmark)
     symbols += [s.sector_etf for s in watchlist if s.sector_etf]
+    symbols += [peer for s in watchlist for peer, _ in s.peers]
     from market_intel.research.market import index_symbols
 
     symbols += index_symbols(settings)  # S&P 500 and Nasdaq for the report's market line
@@ -122,10 +123,14 @@ def _collect_filings(con, settings: dict) -> bool:
     return not failed
 
 
-def _collect_news(con) -> bool:
+def _collect_news(con, settings: dict) -> bool:
     from market_intel.collectors import news
 
-    results = news.collect_news(con, [s.symbol for s in config.load_watchlist()])
+    results = news.collect_news(
+        con,
+        [s.symbol for s in config.load_watchlist()],
+        count=int((settings.get("news") or {}).get("fetch_count", news.DEFAULT_COUNT)),
+    )
     failed = [s for s, n in results.items() if n < 0]
     log.info("Stored %d new headline(s)", sum(n for n in results.values() if n > 0))
     if failed:
@@ -188,7 +193,9 @@ def _score_sentiment(con, settings: dict, required: bool = False) -> bool:
     sentiment.refresh_daily(con)
     reg = regime.assess(con, settings).get("regime")
     symbols = [s.symbol for s in config.load_watchlist()]
-    results = sentiment.detect(con, symbols, settings, regime=reg)
+    results = sentiment.detect(
+        con, symbols, settings, regime=reg, securities=config.load_watchlist()
+    )
     for r in results:
         log.info("Sentiment %-6s %s", r.symbol, sentiment.describe(r, cfg))
         for sig in r.signals:
@@ -446,7 +453,7 @@ def cmd_run_daily(args: argparse.Namespace) -> int:
     con = _open_db(args)
     ok_prices = _collect_prices(con, settings)
     ok_filings = _collect_filings(con, settings)
-    ok_news = _collect_news(con)
+    ok_news = _collect_news(con, settings)
     ok_sentiment = _score_sentiment(con, settings)
     _collect_calendar(con, settings)
     problems = [
@@ -469,7 +476,7 @@ def cmd_run_daily(args: argparse.Namespace) -> int:
 
 def cmd_collect_news(args: argparse.Namespace) -> int:
     con = _open_db(args)
-    ok = _collect_news(con)
+    ok = _collect_news(con, config.load_settings())
     con.close()
     return 0 if ok else 1
 

@@ -71,7 +71,7 @@ Weekly: S&P 500 screener + market overview ─► Telegram     (16:33 Tbilisi, w
 - **News:** latest Yahoo Finance headlines per stock (free, about 10 per ticker).
 - **Market regime:** BULL, BEAR or MIXED from a vote of six free indicators (SPY vs its 200-day average with a ±2% band, 50/200 cross, 200-day slope, VIX, HYG vs IEF, S&P 500 breadth). The thesis rule (SPY above/below its 200-day) is shown alongside.
 - **Signals:** price gaps, volume spikes, fresh 8-Ks, 13D filings, insider cluster buys. Thresholds live in `config/settings.yaml`.
-- **Sentiment (FinBERT):** scores each headline on Luka's PC. Signals are a *shift from the stock's own 60-day baseline* (z ≥ 2) and a *news volume spike* (≥ 3× normal), halved in bear markets. Each stock needs 20 days of history before it can raise a signal.
+- **Sentiment (FinBERT):** scores each headline on Luka's PC. Signals are a *shift from the stock's own 60-day baseline* (z ≥ 2) and a *news volume spike* (≥ 3× the normal hourly rate, over hours the feed covered), halved in bear markets. Only headlines about the company count. Each stock needs 20 days of history before it can raise a signal.
 - **Digest:** Today in brief → What matters (what happened, why, bull/bear case, what to check) → Background → numbers, filings, insiders. Times shown in Tbilisi time.
 - **Weekly screener:** S&P 500 companies ranked on growth, quality, balance sheet and price (vs their sector), with reasons and warnings. Financials and Real Estate are excluded. Opens with an overview of SPY, QQQ, DIA, IWM and the 11 sector funds.
 - **Backtest:** replays the screen quarterly since 2015 using only data *filed* by each date. Caveat: survivorship bias (only today's S&P 500 members are known).

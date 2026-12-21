@@ -40,14 +40,17 @@ volume spikes, fresh 8-Ks, 13D filings and insider cluster buys using thresholds
 
 ## What the digest contains
 
-1. **Today in brief**: 2–4 sentences on what matters today, starting with the market regime.
-2. **What matters**: the few stocks where something happened (a big or market-beating move,
-   a new 8-K, insider buying), each with what happened, why it may matter, bull and bear
-   case, what to check next, and links to the filings used.
-3. **Background**: one line for every other watchlist stock, and insider selling.
-4. **Numbers and news sentiment**: a table narrow enough for a phone, the market regime,
-   and one FinBERT line per stock (see "News sentiment" below).
-5. **Filings and insider totals** as reference.
+Each fact appears once.
+
+1. **Scorecard**: close, 1-day and 5-day move and volume per stock, and the market regime.
+2. **Today in brief**: 2–4 sentences on what matters today, starting with the market regime.
+3. **What matters**: the few stocks where something happened, each with what happened, why
+   it may matter, what to check next, filing links and the best headlines. Stocks are
+   ranked by points (`scoring.weights`): a big move, a material 8-K, insider buying, a
+   sentiment or news-volume signal. In a bear market news signals count half (x0.5).
+4. **Background**: one line for every other watchlist stock, and insider selling.
+5. **Other filings**: filings no item above covers. Routine 8-Ks (debt offerings, credit
+   facilities, regular dividends, vote results) are named as such and never flagged.
 6. **New candidates**: the top 5 from the latest weekly S&P 500 screen (with its date),
    each with its best reason and main warning, tagged "new this week" or "on your
    watchlist". The screen isn't re-run daily: the digest reuses the last list saved by
@@ -69,8 +72,13 @@ filing text the app sends and cites its sources. One call per digest, cached so 
 are free; cost is logged and shown in the footer. Roughly $3/month on Opus, $1.50 on
 Sonnet, $0.10 on Haiku (change `llm.model`). If a call fails, the free notes are used.
 
-Headlines come from Yahoo Finance via yfinance (free, no key): the latest few per stock
-are shown under each item and as "Latest headline" in the background lines.
+Headlines come from Yahoo Finance via yfinance (free, no key), up to 100 per stock and run.
+Rules under `news:` in `config/settings.yaml` pick the few that are shown: wires and major
+papers first, stock-commentary sites last, clickbait and blocked sites never, one headline
+per story, and the company must be the subject. `aliases` in `config/watchlist.yaml` lists
+the names headlines use for each company. When a stock moves 5% or more and no filing
+explains it, the digest first looks for a headline that names the move and its cause
+("Likely driver"), then a peer's earnings, and shows how the sector fund and peers moved.
 
 ## Daily analytical report (default, free on the Claude subscription)
 
@@ -106,6 +114,8 @@ packet. The Python validator checks every claim and number. If Claude Code can't
 (not installed, usage limit, timeout), the classic digest goes out instead, with the
 reason at the top, and the run exits with code 1 so Task Scheduler shows the
 failure (e.g. an expired Claude Code login: run `claude auth login`).
+The agents get `research.timeout_minutes` (30). Every step they take is logged to
+`claude_stream.jsonl` in the day's `data/research/` folder, so a slow run can be diagnosed.
 `market-intel report --dry-run` builds it from stored data;
 `report.enabled: false` goes back to the classic digest.
 
@@ -245,13 +255,16 @@ market-intel score-sentiment             # score new headlines, rebuild daily su
 `run-daily` runs this step automatically after the collectors (and skips it, with a log
 line, if FinBERT isn't installed). Following the thesis, the signal is not the raw level:
 
+* Only headlines about the company count, not the listicles in its feed.
 * **Sentiment shift**: mean score of the last 24 h vs the stock's own previous 60 days,
-  as a z-score of the mean; flagged at |z| ≥ 2.
-* **News volume spike**: headlines in the last 24 h at ≥ 3× the stock's usual daily count.
+  as a z-score of the mean; flagged at |z| ≥ 2 when the mean also moved by 0.15 or more.
+* **News volume spike**: headlines per hour at ≥ 3× the stock's usual rate. Only hours the
+  feed covered count (`news_fetches`), so days without a run aren't mistaken for quiet
+  days. It needs 5 days of coverage, collected since this was added, before it can flag.
 * In a bear market (SPY below its 200-day MA) both signals get half weight.
 
 A stock needs 20 days of collection and 30 scored headlines before it can raise a signal;
-until then the digest shows today's raw tone, e.g. "negative -0.60 (3 headlines, last
+until then the full report's raw data shows today's raw tone, e.g. "negative -0.60 (3 headlines, last
 24h) · baseline 4/20 days", and says roughly when signals start. Headlines published before
 collection started are scored but don't count as history. All thresholds are under
 `sentiment:` in `config/settings.yaml`. Per-day counts and means are in the

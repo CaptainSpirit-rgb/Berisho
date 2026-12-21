@@ -18,7 +18,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from market_intel.delivery.digest import Digest, TickerRow, describe_items
+from market_intel.delivery.digest import Digest, MoveContext, TickerRow, describe_items
 
 
 @dataclass
@@ -129,6 +129,8 @@ HIGHLIGHT_WORDS = {
         "interim",
         "chief executive",
         "chief financial",
+        "ceo",
+        "cfo",
     ),
     "1.01": ("agreement", "acquire", "merger"),
     "2.01": ("acquisition", "completed", "disposition"),
@@ -147,6 +149,8 @@ BOILERPLATE = (
     "commission file",
     "emerging growth",
     "forward-looking",
+    "legal opinion",
+    "opinion as to the legality",
     "pursuant to",
     "incorporated by reference",
     "safe harbor",
@@ -162,38 +166,79 @@ BOILERPLATE = (
     "filed as exhibit",
 )
 _ITEM_HEADING = re.compile(r"^(item\s+\d+\.\d+|exhibit\s+\d)", re.IGNORECASE)
-# Split after . ! ? but not after a title or company abbreviation ("Mr. Huang", "Co. said").
-_ABBREV = ("Mr", "Ms", "Mrs", "Dr", "Jr", "Sr", "St", "Co", "Inc", "Corp", "Ltd", "No", "vs")
-_SENTENCE = re.compile("".join(rf"(?<!\b{a}\.)" for a in _ABBREV) + r"(?<=[.!?])\s+(?=[A-Z(\"])")
+# Split after . ! ? but not after a title, month or company abbreviation ("Mr. Huang",
+# "Dec. 9", "Co. said") or an initial ("Howard G. Buffett").
+_ABBREV = (
+    *("Mr", "Ms", "Mrs", "Dr", "Jr", "Sr", "St", "Co", "Inc", "Corp", "Ltd", "No", "vs"),
+    *("Jan", "Feb", "Mar", "Apr", "Aug", "Sep", "Sept", "Oct", "Nov", "Dec"),
+)
+_SENTENCE = re.compile(
+    "".join(rf"(?<!\b{a}\.)" for a in _ABBREV) + r"(?<!\b[A-Z]\.)(?<=[.!?])\s+(?=[A-Z(\"“])"
+)
+# A line ending like this was cut by the filing's own line wrapping, not by a paragraph.
+_CUT_LINE = re.compile(
+    r"(,|\b(a|an|and|as|at|by|for|from|in|of|or|that|the|to|which|with|its|his|her))$", re.I
+)
+_HAS_FACT = re.compile(r"\d|\beffective\b", re.I)
 
 
 def highlights(
     text: str, items: str | None, max_sentences: int = 3, max_len: int = 300
 ) -> list[str]:
-    """The first few sentences of a filing that mention the item's key words (e.g. revenue
-    and outlook for results). Quoted verbatim, so nothing is invented."""
+    """The sentences of a filing that say most about the item (e.g. revenue and outlook for
+    results): the most key words, plus a date or figure. Quoted verbatim and whole."""
     words: tuple[str, ...] = ()
     for code in (c.strip() for c in (items or "").split(",")):
         words += HIGHLIGHT_WORDS.get(code, ())
     if not words or not text:
         return []
-    picked = []
-    for sentence in _sentences(text):
-        if 25 <= len(sentence) <= max_len and any(w in sentence.lower() for w in words):
-            if sentence not in picked:
-                picked.append(sentence)
-        if len(picked) >= max_sentences:
+    scored: list[tuple[int, int, str]] = []
+    for n, sentence in enumerate(_sentences(text)):
+        hits = sum(w in sentence.lower() for w in words)
+        if hits and 25 <= len(sentence) <= max_len:
+            scored.append((hits + bool(_HAS_FACT.search(sentence)), n, sentence))
+    if not scored:
+        return []
+    enough = min(2, max(points for points, _, _ in scored))
+    picked: list[tuple[int, str]] = []
+    for points, n, sentence in sorted(scored, key=lambda x: (-x[0], x[1])):
+        if points < enough or len(picked) >= max_sentences:
             break
-    return picked
+        if not any(_says_the_same(sentence, other) for _, other in picked):
+            picked.append((n, sentence))
+    return [sentence for _, sentence in sorted(picked)]
+
+
+def _says_the_same(a: str, b: str) -> bool:
+    """Press release and 8-K usually state the event twice in slightly different words."""
+    x, y = ({w for w in re.findall(r"[\w$%.]{4,}", t.lower())} for t in (a, b))
+    return len(x & y) >= 0.5 * min(len(x), len(y)) if x and y else a == b
+
+
+def _lines(text: str):
+    """The text's lines, with sentences that the filing wrapped over several lines joined."""
+    held = ""
+    for line in html.unescape(html.unescape(text)).splitlines():  # some are double-escaped
+        line = line.strip()
+        if held and (line[:1].islower() or _CUT_LINE.search(held)):
+            held = f"{held} {line}"
+            continue
+        if held:
+            yield held
+        held = line
+    if held:
+        yield held
 
 
 def _sentences(text: str):
-    """Sentences of a filing, without SEC boilerplate or item headings."""
-    for line in html.unescape(html.unescape(text)).splitlines():  # some are double-escaped
+    """Whole sentences of a filing, without SEC boilerplate, item headings or contacts."""
+    for line in _lines(text):
         for sentence in _SENTENCE.split(line):
             sentence = sentence.strip().lstrip("•·▪-–* ").strip()
             low = sentence.lower()
             if _ITEM_HEADING.match(sentence) or any(b in low for b in BOILERPLATE):
+                continue
+            if "@" in sentence or sentence[:1].islower():  # contact details, fragments
                 continue
             yield sentence
 
@@ -216,13 +261,43 @@ def _move_text(row: TickerRow, market: TickerRow | None, as_of=None) -> str:
         if as_of and row.trade_date and row.trade_date < as_of
         else "on the day"
     )
-    parts = [f"{_pct(row.change_1d_pct)} {day}", f"{_pct(row.change_5d_pct)} over 5 days"]
-    text = ", ".join(parts)
+    text = f"{_pct(row.change_1d_pct)} {day}"
+    if (
+        market
+        and None not in (row.change_1d_pct, market.change_1d_pct)
+        and row.trade_date == market.trade_date
+    ):
+        gap = row.change_1d_pct - market.change_1d_pct
+        text += f" ({abs(gap):.1f} points {'better' if gap >= 0 else 'worse'} than {market.symbol})"
+    text += f", {_pct(row.change_5d_pct)} over 5 days"
     if row.volume_ratio is not None and row.volume_ratio >= 1.5:
         text += f", on {row.volume_ratio:.1f}x normal volume"
-    if market and market.change_5d_pct is not None:
-        text += f" ({market.symbol} {_pct(market.change_5d_pct)} over 5 days)"
     return text
+
+
+def _why_it_moved(move: MoveContext | None) -> tuple[str, str]:
+    """(why, check next) for a big move that no filing explains."""
+    if move is None:
+        return "No company filing explains this move.", ""
+    why = []
+    if move.driver:
+        why.append("No company filing explains this move. The likely driver is the first headline.")
+        check = "Confirm the driver in the full article: a headline is a lead, not proof."
+    elif move.peer_news:
+        why.append(
+            "No filing or company headline explains this move. A peer reported, which may "
+            "have moved the group (first headline)."
+        )
+        check = "Read the peer's results for what they imply for this company."
+    else:
+        why.append("No filing and no headline in the feed explains this move.")
+        check = "Look for analyst actions or sector news."
+    same_day = [move.sector] if move.sector else []
+    same_day += move.peers
+    if same_day:
+        listing = ", ".join(f"{sym} {_pct(chg)}" for sym, chg in same_day)
+        why.append(f"Same day, sector fund and peers: {listing}.")
+    return " ".join(why), check
 
 
 def rule_based(
@@ -231,19 +306,24 @@ def rule_based(
     note: str = "",
     filing_text: Callable[[str], str] | None = None,
 ) -> Analysis:
-    """Notes from fixed rules. ``filing_text(accession_no)`` returns a filing's stored
-    text (press release first); when given, key sentences are quoted from it."""
+    """Notes from fixed rules. A stock's points (``scoring.weights``) decide whether it is
+    in "What matters" and in what order. ``filing_text(accession_no)`` returns a filing's
+    stored text (press release first); when given, key sentences are quoted from it."""
     dig = settings.get("digest", {})
     big_move = float(dig.get("big_move_pct", 5.0))
     rel_move = float(dig.get("relative_move_pct", 8.0))
     max_items = int(dig.get("max_items", 5))
+    min_score = float(dig.get("min_item_score", 0.5))
+    move_weight = float(settings.get("scoring", {}).get("weights", {}).get("price_move", 1.0))
 
-    filings_by = {}
+    eight_ks_by: dict[str, list[dict[str, Any]]] = {}
     for f in d.filings:
-        filings_by.setdefault(f["symbol"], []).append(f)
-    flags_by = {}
+        if f["form_type"].startswith("8-K") and f["event"].kind != "routine":
+            eight_ks_by.setdefault(f["symbol"], []).append(f)
+    flags_by: dict[str, list[str]] = {}
     for sym, text in d.flags:
-        flags_by.setdefault(sym, []).append(text)
+        if not text.startswith("new 8-K"):
+            flags_by.setdefault(sym, []).append(text)
     insiders_by = {i["symbol"]: i for i in d.insiders}
 
     candidates = []
@@ -251,24 +331,21 @@ def rule_based(
         if row.close is None:
             continue
         rel = relative_5d(row, d.market)
-        big = (row.change_1d_pct is not None and abs(row.change_1d_pct) >= big_move) or (
-            rel is not None and abs(rel) >= rel_move
-        )
-        filings = filings_by.get(row.symbol, [])
-        eight_ks = [f for f in filings if f["form_type"].startswith("8-K")]
-        buys = (insiders_by.get(row.symbol) or {}).get("buyers") or 0
-        other_flags = [t for t in flags_by.get(row.symbol, []) if not t.startswith("new 8-K")]
-        reasons = int(big) + len(eight_ks) + int(buys > 0) + len(other_flags)
-        if reasons:
-            candidates.append((reasons, abs(rel or 0), row, big, eight_ks, buys, other_flags))
+        size = max(abs(row.change_1d_pct or 0) / big_move, abs(rel or 0) / rel_move)
+        score = d.points.get(row.symbol, 0.0)
+        if size >= 1:
+            score += move_weight * min(size, 2.0)
+        if score and score >= min_score:
+            candidates.append((score, abs(rel or 0), row, size >= 1))
     candidates.sort(key=lambda c: (c[0], c[1]), reverse=True)
 
     items = []
-    for _, _, row, big, eight_ks, buys, other_flags in candidates[:max_items]:
+    for _, _, row, big in candidates[:max_items]:
+        eight_ks = eight_ks_by.get(row.symbol, [])
+        buys = (insiders_by.get(row.symbol) or {}).get("buyers") or 0
         what, why, check, sources = [], [], [], []
-        what.append(f"{row.symbol} moved {_move_text(row, d.market, d.as_of)}.")
         for f in eight_ks:
-            desc = describe_items(f["items"]) or "no item numbers"
+            desc = f["event"].label or describe_items(f["items"]) or "no item numbers"
             what.append(f"Filed an {f['form_type']} ({desc}).")
             text = filing_text(f["accession_no"]) if filing_text else ""
             quotes = highlights(text, f["items"]) or lead_sentences(text)
@@ -280,65 +357,70 @@ def rule_based(
             ins = insiders_by[row.symbol]
             what.append(
                 f"{buys} insider(s) bought {_money(ins['buy_value'])} on the open market "
-                f"in the last {d.windows.get('insiders', 30)} days."
+                f"in the last {d.windows.get('insiders', 30)} days"
+                + (
+                    f"; {ins['sellers']} sold {_money(ins['sell_value'])}."
+                    if ins["sellers"]
+                    else "."
+                )
             )
-        for t in other_flags:
-            what.append(f"Flag: {t}.")
+        for t in flags_by.get(row.symbol, []):
+            what.append(f"{t[0].upper()}{t[1:]}.")
 
-        items_codes = {c.strip() for f in eight_ks for c in (f["items"] or "").split(",")}
-        if big and "2.02" in items_codes:
+        codes = {c.strip() for f in eight_ks for c in (f["items"] or "").split(",")} - {"", "9.01"}
+        board_only = bool(eight_ks) and all(f["event"].kind == "board" for f in eight_ks)
+        if big and "2.02" in codes:
             why.append(
                 "The move came right after an earnings filing, so the results or guidance are "
                 "the likely cause."
             )
-        elif big and eight_ks:
+        elif big and eight_ks and not board_only:
             why.append("A large move next to a fresh company filing; the filing may explain it.")
-        elif big and d.headlines(row.symbol):
-            why.append("No company filing explains this move; the recent headlines below may.")
         elif big:
+            text, next_step = _why_it_moved(d.moves.get(row.symbol))
+            why.append(text)
+            check.append(next_step)
+        if board_only:
             why.append(
-                "Neither a filing nor a recent headline explains this move. It may come "
-                "from the sector or analyst actions."
+                "A change on the board, not in management; it rarely changes the investment case."
             )
-        if "5.02" in items_codes:
+        elif "5.02" in codes:
             why.append("Leadership changes can signal a shift in strategy or a problem.")
-        if items_codes - {"2.02", "5.02", "9.01", ""}:
-            why.append("A material-event filing; check whether it changes the investment case.")
+        if codes - {"2.02", "5.02"}:
+            why.append("Not one of the routine filing types, so worth reading.")
         if buys:
             why.append(
                 "Insiders buying with their own money is one of the stronger insider signals."
             )
-        if "2.02" in items_codes:
+        if "2.02" in codes:
             check.append(
                 "Read the outlook/guidance and margin lines in the press release (exhibit "
                 "99.1): a drop after strong headline numbers usually means the outlook or "
                 "something beneath the headline disappointed."
             )
-        if "5.02" in items_codes:
+        if "5.02" in codes and not board_only:
             check.append(
                 "Check whether the change is a planned succession or a sudden departure, "
                 "and whether the filing gives a reason."
             )
-        if eight_ks and not items_codes & {"2.02", "5.02"}:
+        if eight_ks and not codes & {"2.02", "5.02"}:
             check.append("Read the full filing to see what the event is and its size.")
         if buys:
             check.append("Look at who bought (role) and how big the buys are versus their pay.")
-        if big and not eight_ks:
-            check.append("Read the headlines to see what drove the move.")
 
-        headline = what[0].rstrip(".")
         items.append(
             Item(
                 symbol=row.symbol,
-                headline=headline,
-                what=" ".join(what[1:]) or what[0],
+                headline=_move_text(row, d.market, d.as_of),
+                what=" ".join(what),
                 why=" ".join(why) or "Unusual activity relative to its own history.",
-                check_next=" ".join(check),
+                check_next=" ".join(c for c in check if c),
                 sources=sources,
             )
         )
 
     featured = {i.symbol for i in items}
+    filed = {f["symbol"] for f in d.filings}
     background = []
     for row in d.rows:
         if row.close is None:
@@ -353,14 +435,14 @@ def rule_based(
             how = ", roughly in line with the market"
         else:
             how = f", {abs(rel):.1f} points {'better' if rel > 0 else 'worse'} than the market"
-        line = (
-            f"{row.symbol}: {_pct(row.change_5d_pct)} over 5 days{how}. Nothing new filed."
-            if not filings_by.get(row.symbol)
-            else f"{row.symbol}: {_pct(row.change_5d_pct)} over 5 days{how}."
-        )
+        line = f"{row.symbol}: {_pct(row.change_5d_pct)} over 5 days{how}."
+        if row.symbol not in filed:
+            line += " Nothing new filed."
+        for t in flags_by.get(row.symbol, []):
+            line += f" {t[0].upper()}{t[1:]}."
         news = d.headlines(row.symbol)
         if news:
-            line += f' Latest headline: "{news[0]["headline"]}" ({news[0]["source"]}).'
+            line += f' Top headline: "{news[0]["headline"]}" ({news[0]["source"]}).'
         background.append(line)
     sellers = [i for i in d.insiders if i["sellers"] and not i["buyers"]]
     if sellers:
@@ -380,6 +462,12 @@ def rule_based(
         chg = d.market.change_5d_pct
         summary.append(
             f"{d.market.symbol} is {'up' if chg >= 0 else 'down'} {abs(chg):.1f}% over 5 days."
+        )
+    if d.news_weight != 1.0 and any("news " in t for _, t in d.flags):
+        summary.append(
+            f"News signals (tone and volume) count x{d.news_weight:g} in today's ranking: your "
+            f"thesis found sentiment most reliable in bull markets, and this is a "
+            f"{d.regime['regime']} one."
         )
     if items:
         summary.append("Worth a look today: " + ", ".join(i.symbol for i in items) + ".")

@@ -127,6 +127,9 @@ def test_describe_items():
     assert digest.describe_items(None) == ""
 
 
+NAMES = {"AAPL": "Apple", "NVDA": "NVIDIA"}
+
+
 def add_headline(con, nid, symbol, published_at, score):
     con.execute(
         """
@@ -134,7 +137,7 @@ def add_headline(con, nid, symbol, published_at, score):
                           sentiment_label, ingested_at)
         VALUES (?, ?, ?, 'Test', ?, ?, 'neutral', ?)
         """,
-        [nid, symbol, published_at, f"headline {nid}", score, published_at],
+        [nid, symbol, published_at, f"{NAMES[symbol]} headline {nid}", score, published_at],
     )
 
 
@@ -150,6 +153,7 @@ def test_no_sentiment_section_without_news(con):
 def test_sentiment_section_and_flag(con):
     from market_intel.delivery import analysis, render
 
+    load_prices(con, "AAPL", [100.0] * 26)
     now = NOW.replace(tzinfo=None)
     for day in range(1, 41):  # 40 days of mildly mixed AAPL news, 2 a day
         for k in range(2):
@@ -161,12 +165,20 @@ def test_sentiment_section_and_flag(con):
 
     d = digest.build_digest(con, WATCH, settings(), now=NOW)
     lines = dict(d.sentiment)
+    assert not any(t.startswith("news volume") for _, t in d.flags)  # coverage unknown
+    con.execute(
+        "INSERT INTO news_fetches VALUES ('AAPL', ?, ?, 100, 100)",
+        [now, now - dt.timedelta(days=41)],
+    )
+    d = digest.build_digest(con, WATCH, settings(), now=NOW)
+    lines = dict(d.sentiment)
     assert "z " in lines["AAPL"]
     assert "positive +0.50 (1 headline, last 24h) · baseline 0/20 days" in lines["NVDA"]
     aapl_flags = [t for s, t in d.flags if s == "AAPL"]
     assert any("turned negative" in t for t in aapl_flags)
     assert any(t.startswith("news volume ") for t in aapl_flags), aapl_flags
     text = render.render_text(d, analysis.rule_based(d, settings()))
-    assert "NEWS SENTIMENT" in text
+    assert "News sentiment turned negative" in " ".join(text.split())
+    assert "NEWS SENTIMENT" in "\n".join(render.raw_data_text(d))  # the full report keeps it
     html = render.render_html(d, analysis.rule_based(d, settings()))
-    assert "<b>News sentiment</b>" in html
+    assert "News sentiment turned negative" in html and "<b>News sentiment</b>" not in html

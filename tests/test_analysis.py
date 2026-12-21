@@ -46,14 +46,17 @@ def test_quiet_day(con):
 def test_render_text_layout(con):
     d, settings = make(con)
     text = render.render_text(d, analysis.rule_based(d, settings, note="no key"))
-    order = ["TODAY IN BRIEF", "WHAT MATTERS", "BACKGROUND", "NUMBERS", "FILINGS", "INSIDER"]
+    order = ["SCORECARD", "TODAY IN BRIEF", "WHAT MATTERS", "BACKGROUND"]
     positions = [text.index(s) for s in order]
     assert positions == sorted(positions)
     assert "Fri 20 Nov 2026, 17:00 Asia/Tbilisi" in text
-    assert "1. NVDA  125.50 · -14.0% today · -23.0% 5d · vol 2.4x" in text
-    assert "18 Nov 01:20 NVDA 8-K 2.02 results of operations" in text  # Tbilisi time
+    assert "1. NVDA: -14.0% on the day" in text
+    # Each fact once: both 8-Ks are linked in their items, so there is no filings list,
+    # and insider selling is only in the background line.
+    assert "OTHER FILINGS" not in text and text.count(NVDA_8K) == 1
+    assert text.count("$35.1M") == 1
     assert "Claude not used: no key." in " ".join(text.split()) and "not financial advice" in text
-    table = text[text.index("NUMBERS") :].splitlines()[1:6]
+    table = text[text.index("SCORECARD") :].splitlines()[1:6]
     assert max(len(line) for line in table) <= 40  # fits a phone
     assert table[-1].startswith("SPY")
 

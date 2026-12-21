@@ -70,6 +70,11 @@ def add_baseline(con, symbol, days=40, per_day=2, scores=(0.1, -0.1)):
                 scores[k % len(scores)],
                 ingested_at=start if d == 0 else t,
             )
+    add_coverage(con, symbol, start, NOW)
+
+
+def add_coverage(con, symbol, start, end):
+    con.execute("INSERT INTO news_fetches VALUES (?, ?, ?, 100, 100)", [symbol, end, start])
 
 
 # ---------------------------------------------------------------- scoring
@@ -189,7 +194,7 @@ def test_negative_shift_is_halved_in_bear_market(con):
     b, s = bull.signals[0], bear.signals[0]
     assert s["details"]["direction"] == "negative"
     assert s["strength"] == pytest.approx(b["strength"] * 0.5)
-    assert "bear market weight x0.5" in sentiment.flag_text(s)
+    assert s["details"]["regime_multiplier"] == 0.5
     assert con.execute("SELECT count(*) FROM signals").fetchone()[0] == 0  # write=False
 
 
@@ -228,3 +233,47 @@ def test_current_regime(con):
         "UPDATE prices_daily SET close = 50 WHERE trade_date = ?", [start + dt.timedelta(days=199)]
     )
     assert regime.current_regime(con, "SPY", 200) == "bear"
+
+
+# ---------------------------------------------------------------- feed coverage
+
+
+def test_days_without_a_run_are_not_quiet_days(con):
+    """The 18 Dec digest said "3.6x usual" because the baseline counted days the app never
+    fetched as days with no news."""
+    start = NOW - dt.timedelta(days=41)
+    for d in range(0, 40, 5):  # a run every 5 days, each reaching back 24 hours
+        end = start + dt.timedelta(days=d + 1)
+        for h in range(24):
+            add_news(con, "NVDA", end - dt.timedelta(hours=h, minutes=30), f"n{d}-{h}", 0.0)
+        add_coverage(con, "NVDA", end - dt.timedelta(hours=24), end)
+    for h in range(24):
+        add_news(con, "NVDA", NOW - dt.timedelta(hours=h, minutes=30), f"now {h}", 0.0)
+    add_coverage(con, "NVDA", NOW - dt.timedelta(hours=24), NOW)
+    (r,) = sentiment.detect(con, ["NVDA"], SETTINGS, now=NOW)
+    assert r.volume_ratio == pytest.approx(1.0, abs=0.05) and r.signals == []
+
+
+def test_volume_needs_enough_coverage(con):
+    add_baseline(con, "NVDA")
+    con.execute("DELETE FROM news_fetches")
+    add_coverage(con, "NVDA", NOW - dt.timedelta(hours=2), NOW)
+    (r,) = sentiment.detect(con, ["NVDA"], SETTINGS, now=NOW)
+    assert r.volume_ratio is None
+    line = sentiment.describe(r, sentiment.sentiment_settings(SETTINGS))
+    assert "volume baseline 0.0/5 days" in line
+
+
+def test_only_company_headlines_count_and_small_shifts_are_ignored(con):
+    from market_intel.config import Security
+
+    add_baseline(con, "NVDA")
+    for h in range(20):
+        t = NOW - dt.timedelta(hours=1, minutes=h)
+        add_news(con, "NVDA", t, f"Oracle misses {h}", -0.9)
+        add_news(con, "NVDA", t, f"NVDA steady {h}", 0.1)
+    nvda = Security("NVDA", "NVIDIA Corporation")
+    (r,) = sentiment.detect(con, ["NVDA"], SETTINGS, now=NOW, securities=[nvda])
+    assert r.current_n == 20 and r.current_mean == pytest.approx(0.1)
+    # 20 headlines make z large, but a 0.1 shift is too small to matter.
+    assert "sentiment_shift" not in [s["signal_type"] for s in r.signals]

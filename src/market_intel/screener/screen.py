@@ -345,7 +345,16 @@ def explain(c: Candidate, medians: dict[tuple[Any, str], float]) -> tuple[list[s
         warnings.append(f"Burning cash: free cash flow {fmt_money(m['fcf_ttm'])} over 12 months")
 
     if g is not None and g > 1.0:
-        warnings.append("Sales more than doubled; check whether an acquisition explains it")
+        warnings.append(
+            "Sales more than doubled; check whether an acquisition, spin-off or restructuring "
+            "explains it"
+        )
+    cap, rev = m.get("market_cap"), m.get("revenue_ttm")
+    if cap and rev and om is not None and om > 0.2 and cap < rev:
+        warnings.append(
+            f"Market cap ({fmt_money(cap)}) is below yearly sales ({fmt_money(rev)}) despite high "
+            "margins; the share count may be wrong"
+        )
     if m.get("data_age_days", 0) > 120:
         warnings.append(
             f"Latest report covers the period to {m['period_end']} ({m['data_age_days']} days ago)"

@@ -28,6 +28,7 @@ from market_intel.config import Security
 from market_intel.delivery.digest import Digest, describe_items
 from market_intel.research.portfolio import Position, portfolio_summary
 from market_intel.research.select import Pick
+from market_intel.signals.news_quality import NewsRules
 
 PACKET_VERSION = 1
 
@@ -502,18 +503,33 @@ def _plan_label(plan: bool | None) -> str:
 
 
 def _news(
-    con, symbol: str, since: dt.datetime, limit: int, filings: list[dict[str, Any]], src: Sources
+    con,
+    sec: Security,
+    since: dt.datetime,
+    limit: int,
+    filings: list[dict[str, Any]],
+    src: Sources,
+    rules: NewsRules,
+    driver: dict[str, Any] | None,
 ) -> list[dict[str, Any]]:
+    """The best headlines about the company, newest first (see ``signals.news_quality``).
+    ``driver`` is the headline that best explains a big move today, if there is one; it may
+    come from another stock's feed."""
     rows = con.execute(
         """
         SELECT news_id, published_at, source, headline, url, sentiment_score FROM news
-        WHERE symbol = ? AND published_at >= ?
+        WHERE (symbol = ? OR headline = ?) AND published_at >= ?
         QUALIFY row_number() OVER (PARTITION BY lower(trim(headline))
                                    ORDER BY published_at DESC) = 1
-        ORDER BY published_at DESC LIMIT ?
         """,
-        [symbol, since, limit],
+        [sec.symbol, driver["headline"] if driver else None, since],
     ).fetchall()
+    keys = ("news_id", "published_at", "source", "headline", "url", "score")
+    stored = [dict(zip(keys, r, strict=True)) for r in rows]
+    picked = rules.rank(stored, sec, limit)
+    if driver and not any(n["headline"] == driver["headline"] for n in picked):
+        picked = [n for n in stored if n["headline"] == driver["headline"]] + picked[: limit - 1]
+    picked.sort(key=lambda n: n["published_at"], reverse=True)
     eight_ks = []
     for f in filings:
         if f["form"].startswith("8-K"):
@@ -522,7 +538,8 @@ def _news(
             except ValueError:
                 continue
     out = []
-    for nid, published, source, headline, url, score in rows:
+    for n in picked:
+        published, source, headline = n["published_at"], n["source"], n["headline"]
         # A headline within 48 h after an 8-K probably reports that filing: same original
         # source, so it doesn't count as independent confirmation.
         repeat = next(
@@ -534,12 +551,12 @@ def _news(
             None,
         )
         sid = src.add(
-            f"news:{nid}",
+            f"news:{n['news_id'][:10]}",  # short ids: agents copy them into every citation
             "headline",
             f"{source}: {headline}",
-            url=url,
+            url=n["url"],
             date=published,
-            group=repeat or f"news:{nid}",
+            group=repeat,
         )
         out.append(
             {
@@ -547,8 +564,9 @@ def _news(
                 "published_utc": str(published),
                 "source": source,
                 "headline": headline,
-                "finbert_score": _r(score),
+                "finbert_score": _r(n["score"]),
                 "may_repeat_filing": repeat,
+                "likely_driver_of_move": bool(driver and headline == driver["headline"]),
             }
         )
     return out
@@ -633,6 +651,9 @@ def build_packet(
         run_dir,
         src,
     )
+    move = d.moves.get(sec.symbol)
+    if move and move.peers:
+        quant["peers_same_day_pct"] = {sym: _r(chg, 1) for sym, chg in move.peers}
     packet: dict[str, Any] = {
         "packet_version": PACKET_VERSION,
         "meta": {
@@ -655,11 +676,13 @@ def build_packet(
         ),
         "news": _news(
             con,
-            sec.symbol,
+            sec,
             now_naive - dt.timedelta(days=int(cfg["news_days"])),
             int(cfg["news_per_symbol"]),
             filings,
             src,
+            NewsRules(settings),
+            move.driver if move else None,
         ),
         "previous_views": _previous_views(con, sec.symbol, as_of),
         "upcoming": _upcoming(con, sec.symbol, now_naive.date(), src),

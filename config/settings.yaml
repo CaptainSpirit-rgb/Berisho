@@ -36,6 +36,38 @@ signals:
     min_buyers: 3
     window_days: 10
 
+# News headlines (Yahoo, free). A large window is fetched and stored; these rules decide
+# which headlines are shown and scored. See src/market_intel/signals/news_quality.py.
+news:
+  fetch_count: 100           # headlines fetched per stock and run (Yahoo may return fewer)
+  min_display_score: 2.5     # source + subject + catalyst points; lower = more headlines
+  sources:                   # anything not listed is "normal"
+    top: [Reuters, Bloomberg, The Wall Street Journal, WSJ, Dow Jones, CNBC, Financial Times,
+          Associated Press, AP, AFP, Barrons.com, The New York Times, PR Newswire,
+          Business Wire, GlobeNewswire, ACCESS Newswire]
+    low: [Simply Wall St., TIKR, Trefis, Zacks, Stocktwits, MarketBeat, Barchart,
+          Insider Monkey, TheStreet, Benzinga, InvestorPlace, Seeking Alpha]
+    blocked: [Motley Fool, The Motley Fool, 24/7 Wall St., Moneywise, GuruFocus.com, GuruFocus,
+              Yahoo Finance Video]
+  clickbait_patterns:
+    - '\b(could|can|will|should) (your|you)\b'
+    - '\bhere.s (what|why|how|who|where)\b'
+    - '^\s*(prediction|better buy)\b'
+    - '\$[\d,]+ (invested|investment)\b|\bif you.d invested\b'
+    - '\b(best|top|\d+) [\w -]{0,25}stocks? to (buy|watch|own)\b'
+    - '\bstock in 20\d\d\b|\bby (the end of )?20\d\d\?'
+    - '\b(what you need to know|time to buy|too late to buy|buy now)\b'
+    - '\bwhat could send\b|\bmillionaire\b|^forget \w+\.'
+  roundup_patterns:          # whole-market columns: not news about one company
+    - '^(morning bid|dow jones futures|stock market today|sector update|social buzz)\b'
+    - '^(us )?(stock|equity) (futures|markets?|indexes)\b|\b(stock markets|bourses)\b'
+    - '^the morning (risk )?report\b|^(dow|nasdaq|s&p 500|wall street) (opens|closes|soars|sinks)\b'
+  other_companies:           # named before the watchlist company = the story is about them
+    [Nvidia, Apple, Microsoft, Coca-Cola, JPMorgan, Micron, Sandisk, Oracle, AMD, Broadcom,
+     Qualcomm, Intel, TSMC, Tesla, Meta, Amazon, Alphabet, Google, OpenAI, Anthropic, Palantir,
+     CoreWeave, Nebius, Berkshire Hathaway, Pepsi, PepsiCo, Costco, McDonald's, Citigroup,
+     Wells Fargo, Bank of America, Goldman Sachs, Morgan Stanley, Monster Beverage]
+
 # News sentiment (thesis pipeline, FinBERT on your PC, free). The signal is the change from
 # each stock's own baseline plus news-volume spikes, not the raw level. Install the model
 # with `pip install -e .[sentiment]`; without it, run-daily just skips this step.
@@ -48,19 +80,27 @@ sentiment:
   min_baseline_days: 20      # days of collection before a stock can raise a signal
   min_baseline_headlines: 30
   min_current_headlines: 3
+  min_shift: 0.15            # ...and the mean must move this much (many headlines = tiny z noise)
+  # News volume = headlines per hour the feed actually covered, not per calendar day.
+  min_baseline_covered_hours: 120
+  min_current_covered_hours: 12
   shift_z: 2.0               # |z| of today's mean vs baseline to flag a sentiment shift
-  volume_multiple: 3.0       # headlines vs usual daily count to flag a volume spike
+  volume_multiple: 3.0       # headlines per hour vs usual to flag a volume spike
   regime_multiplier:         # thesis: sentiment predicted better in bull markets
     bull: 1.0
     mixed: 0.75
     bear: 0.5
 
 scoring:
-  weights:
+  weights:                   # points in the digest's "What matters" ranking
+    price_move: 1.0          # x1 at digest.big_move_pct, up to x2 for bigger moves
     price_gap: 1.0
     volume_spike: 1.0
     insider_cluster_buy: 1.5
-    new_8k: 1.0
+    new_8k: 1.0              # material filings; routine ones get 0
+    board_change: 0.5
+    insider_buy: 0.75        # any open-market buy below the cluster size
+    stake_13d: 1.5
     sentiment_shift: 1.0
     news_volume_spike: 0.5
   regime_multiplier:
@@ -74,6 +114,7 @@ digest:
   new_8k_days: 3             # an 8-K this recent raises a flag
   insider_days: 30           # "Insider activity" section window
   max_items: 5               # "What matters" items at most
+  min_item_score: 0.5        # points needed to be in "What matters" (scoring.weights)
   news_days: 3               # headlines this recent are shown
   news_per_symbol: 3
   candidates_top_n: 5        # picks from the latest weekly screen shown in the daily message
@@ -120,8 +161,9 @@ research:
     financials_stale_days: 135 # a newer quarter should be out; confidence capped at medium
   claude_command: claude       # Claude Code CLI
   model: null                  # null = Claude Code's default for your plan
+  effort: medium               # low | medium | high; high ran past the time limit
   max_turns: 80
-  timeout_minutes: 20
+  timeout_minutes: 30
 
 # The daily analytical report (run-daily / `market-intel report`) and the Sunday deep dive
 # (`market-intel weekly-report`). Claude Code writes them on the PC under the

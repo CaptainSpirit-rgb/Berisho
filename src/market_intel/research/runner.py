@@ -6,6 +6,9 @@ calls the specialist subagents defined in ``.claude/agents/``. Nothing here call
 Claude API, so with Claude Code logged in to Luka's subscription the run is free (it
 counts toward the plan's usage limits).
 
+Claude Code streams every step to ``claude_stream.jsonl`` in the run folder, so a run that
+hits the time limit still shows where the time went.
+
 Safety: ``ANTHROPIC_API_KEY`` is removed from the session's environment, because Claude
 Code bills the API instead of the subscription when that variable is set. Tools are
 limited to reading files, calling subagents and writing inside the run's ``reports/``
@@ -19,6 +22,7 @@ import logging
 import os
 import shutil
 import subprocess
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -26,6 +30,7 @@ from typing import Any
 log = logging.getLogger(__name__)
 
 PAID_ENV_VARS = ("ANTHROPIC_API_KEY",)
+STREAM_FILE = "claude_stream.jsonl"
 # Set by the test suite so no test can start the real Claude Code by accident.
 DISABLE_ENV_VAR = "MARKET_INTEL_NO_AGENTS"
 
@@ -64,12 +69,15 @@ def build_command(
         "--allowedTools",
         ",".join(allowed_tools(rel_run_dir)),
         "--output-format",
-        "json",
+        "stream-json",
+        "--verbose",  # required by stream-json with -p
         "--max-turns",
         str(int(cfg.get("max_turns", 80))),
     ]
     if cfg.get("model"):
         cmd += ["--model", str(cfg["model"])]
+    if cfg.get("effort"):
+        cmd += ["--effort", str(cfg["effort"])]
     return cmd
 
 
@@ -82,7 +90,51 @@ def clean_env(env: dict[str, str] | None = None) -> dict[str, str]:
                 "subscription, not the paid API)",
                 var,
             )
+    # Wait for the specialists inside the turn instead of running them in the background.
+    env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] = "1"
     return env
+
+
+def _kill_tree(proc: subprocess.Popen) -> None:
+    """Stop Claude Code and anything it started. On Windows killing only the launcher would
+    leave the real process running (and using the plan) after we gave up on it."""
+    if os.name == "nt":
+        subprocess.run(
+            ["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True, check=False
+        )
+    proc.kill()
+    proc.wait()
+
+
+def _last_result(stream: Path) -> dict[str, Any]:
+    """The final ``result`` event of the stream, or {} when the run never got there."""
+    for line in reversed(stream.read_text(encoding="utf-8", errors="replace").splitlines()):
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict) and event.get("type", "result") == "result":
+            return event
+    return {}
+
+
+def _progress(run_dir: Path, started: float) -> str:
+    """What a timed-out run had finished, from the report files it wrote."""
+    written = [p for p in (run_dir / "reports").glob("*_analyst_*.json")]
+    done = sum(p.stat().st_mtime >= started for p in written)
+    return f"{done} analyst report(s) were done, the final report was not; see {STREAM_FILE}"
+
+
+def _final_written(run_dir: Path, started: float) -> bool:
+    """Whether this run (not an earlier one today) left a complete final report."""
+    for name in ("final.json", "weekly.json"):
+        path = run_dir / "reports" / name
+        try:
+            if path.stat().st_mtime >= started and json.loads(path.read_text(encoding="utf-8")):
+                return True
+        except (OSError, ValueError):
+            continue
+    return False
 
 
 def run_agents(
@@ -100,32 +152,37 @@ def run_agents(
     cmd = build_command(exe, rel, cfg, prompt)
     timeout = int(float(cfg.get("timeout_minutes", 20)) * 60)
     log.info("Starting the research agents (Claude Code, up to %d min)", timeout // 60)
-    try:
-        proc = subprocess.run(
+    stream, errors = run_dir / STREAM_FILE, run_dir / "claude_stderr.txt"
+    started = time.time() - 2  # file timestamps can be coarser than the clock
+    with stream.open("w", encoding="utf-8") as out_file, errors.open("w") as err_file:
+        proc = subprocess.Popen(
             cmd,
             cwd=repo_root,
             env=clean_env(),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout,
-            check=False,
+            stdin=subprocess.DEVNULL,
+            stdout=out_file,
+            stderr=err_file,
         )
-    except subprocess.TimeoutExpired:
-        return AgentRun(False, f"the agents took longer than {timeout // 60} minutes")
-    (run_dir / "claude_output.json").write_text(proc.stdout or "", encoding="utf-8")
-    if proc.stderr:
-        (run_dir / "claude_stderr.txt").write_text(proc.stderr, encoding="utf-8")
-    meta: dict[str, Any] = {}
-    try:
-        out = json.loads(proc.stdout or "{}")
-        meta = {
-            k: out.get(k)
-            for k in ("num_turns", "duration_ms", "is_error", "subtype", "total_cost_usd")
-        }
-    except ValueError:
-        out = {}
+        try:
+            proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            _kill_tree(proc)
+            if _final_written(run_dir, started):
+                log.warning("Claude Code hit the time limit after writing the final report")
+                return AgentRun(True)
+            minutes = timeout // 60
+            return AgentRun(
+                False,
+                f"the agents took longer than {minutes} minutes: {_progress(run_dir, started)}",
+            )
+    stderr = errors.read_text(encoding="utf-8", errors="replace")
+    if not stderr:
+        errors.unlink()
+    out = _last_result(stream)
+    (run_dir / "claude_output.json").write_text(json.dumps(out) + "\n", encoding="utf-8")
+    meta: dict[str, Any] = {
+        k: out.get(k) for k in ("num_turns", "duration_ms", "is_error", "subtype", "total_cost_usd")
+    }
     if meta.get("total_cost_usd") is not None:
         log.info(
             "Agents finished: %s turns, %.1f min. Claude Code reports an API-equivalent "
@@ -135,7 +192,7 @@ def run_agents(
             meta["total_cost_usd"],
         )
     if proc.returncode != 0 or out.get("is_error"):
-        text = (out.get("result") or proc.stderr or "").strip()[:300]
+        text = (out.get("result") or stderr).strip()[:300]
         if "limit" in text.lower():
             return AgentRun(False, f"Claude usage limit reached: {text}", meta)
         return AgentRun(False, f"Claude Code exited with an error: {text or proc.returncode}", meta)

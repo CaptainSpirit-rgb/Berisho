@@ -1,23 +1,27 @@
 """Daily digest built from the raw tables.
 
-Phase 1 dry run: the digest reads ``prices_daily``, ``filings`` and
-``insider_transactions`` directly and prints plain text. Simple flags (price gap,
-volume spike, fresh 8-K, insider buying) are computed inline with thresholds from
-``config/settings.yaml``; the proper detectors that write to ``signals`` come next and
-will replace them. Times are stored in UTC and shown in Tbilisi time.
+The digest reads ``prices_daily``, ``filings`` and
+``insider_transactions`` directly. Flags (price gap, volume spike, fresh 8-K, insider
+buying, news signals) use thresholds from ``config/settings.yaml`` and add points
+(``scoring.weights``) that rank "What matters". Times are stored in UTC and shown in Tbilisi time.
 """
 
 from __future__ import annotations
 
 import datetime as dt
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 from zoneinfo import ZoneInfo
 
 import duckdb
 
+from market_intel.collectors.filing_text import main_text
+from market_intel.collectors.news import recent_headlines
 from market_intel.config import Security
+from market_intel.signals.filing_class import FilingClass, classify
+from market_intel.signals.news_quality import NewsRules, same_story
 
 # Plain-language names for common 8-K items (Form 8-K general instructions).
 EIGHT_K_ITEMS = {
@@ -66,6 +70,16 @@ class Candidates:
 
 
 @dataclass
+class MoveContext:
+    """What the stored data says about why a stock made a big one-day move."""
+
+    driver: dict[str, Any] | None = None  # headline naming the move and, ideally, its cause
+    peer_news: dict[str, Any] | None = None  # a peer's earnings headline, if no driver
+    sector: tuple[str, float] | None = None  # sector fund and its move that day, %
+    peers: list[tuple[str, float]] = field(default_factory=list)  # peers' moves that day, %
+
+
+@dataclass
 class Digest:
     generated_at: dt.datetime  # aware, UTC
     display_tz: ZoneInfo
@@ -86,6 +100,9 @@ class Digest:
     sentiment: list[tuple[str, str]] = field(default_factory=list)  # (symbol, line); [] = no news
     sentiment_note: str = ""  # e.g. FinBERT not installed, or baselines still building
     candidates: Candidates | None = None  # latest saved weekly screen
+    points: dict[str, float] = field(default_factory=dict)  # flag points per symbol
+    news_weight: float = 1.0  # regime multiplier applied to news signals
+    moves: dict[str, MoveContext] = field(default_factory=dict)  # big one-day moves
     problems: list[str] = field(default_factory=list)  # run problems, shown at the top
     code_commit: str | None = None  # the app version that built this digest
 
@@ -200,11 +217,24 @@ def build_digest(
     regime = _regime(con, settings)
 
     flags: list[tuple[str, str]] = []
+    points: dict[str, float] = {}
+    weights = settings.get("scoring", {}).get("weights", {})
+    big_move = float(dig.get("big_move_pct", 5.0))
+
+    def flag(symbol: str, text: str, weight: str, times: float = 1.0) -> None:
+        """Add a flag and its points for the "What matters" ranking."""
+        flags.append((symbol, text))
+        points[symbol] = points.get(symbol, 0.0) + times * float(weights.get(weight, 1.0))
+
     for r in rows:
         if r.gap_pct is not None and abs(r.gap_pct) >= gap_thr:
-            flags.append((r.symbol, f"opened {r.gap_pct:+.1f}% vs prior close (gap)"))
+            # A gap that is part of a big daily move already counts as that move.
+            counted = r.change_1d_pct is not None and abs(r.change_1d_pct) >= big_move
+            text = f"opened {r.gap_pct:+.1f}% vs prior close (gap)"
+            flag(r.symbol, text, "price_gap", 0.0 if counted else 1.0)
         if r.volume_ratio is not None and r.volume_ratio >= vol_thr:
-            flags.append((r.symbol, f"volume {r.volume_ratio:.1f}x its {vol_lookback}-day average"))
+            text = f"volume {r.volume_ratio:.1f}x its {vol_lookback}-day average"
+            flag(r.symbol, text, "volume_spike")
 
     filings = [
         dict(
@@ -237,12 +267,17 @@ def build_digest(
         ).fetchall()
     ]
     for f in filings:
+        if f["form_type"].startswith("8-K"):
+            f["event"] = classify(f["items"], main_text(con, f["accession_no"]))
+            points[f["symbol"]] = points.get(f["symbol"], 0.0) + filing_points(f["event"], weights)
+            if f["event"].kind == "routine":
+                continue  # listed, but not worth a flag
         when = f["accepted_at"] or dt.datetime.combine(f["filed_date"], dt.time())
         if f["form_type"].startswith("8-K") and when >= now_naive - dt.timedelta(days=new_8k_days):
-            desc = describe_items(f["items"])
+            desc = f["event"].label or describe_items(f["items"])
             flags.append((f["symbol"], f"new {f['form_type']}" + (f" ({desc})" if desc else "")))
         elif "13D" in f["form_type"]:
-            flags.append((f["symbol"], f"new {f['form_type']} (activist-size stake)"))
+            flag(f["symbol"], f"new {f['form_type']} (activist-size stake)", "stake_13d")
 
     insiders = [
         dict(
@@ -275,12 +310,15 @@ def build_digest(
     ]
     for ins in insiders:
         if ins["cluster_buyers"] >= min_buyers:
-            flags.append(
-                (
-                    ins["symbol"],
-                    f"insider cluster buy: {ins['cluster_buyers']} insiders bought "
-                    f"in the last {cluster_days} days",
-                )
+            flag(
+                ins["symbol"],
+                f"insider cluster buy: {ins['cluster_buyers']} insiders bought "
+                f"in the last {cluster_days} days",
+                "insider_cluster_buy",
+            )
+        elif ins["buyers"]:
+            points[ins["symbol"]] = points.get(ins["symbol"], 0.0) + float(
+                weights.get("insider_buy", 0.75)
             )
 
     trade_keys = ("symbol", "insider", "title", "code", "date", "shares", "price", "value")
@@ -301,15 +339,20 @@ def build_digest(
         ).fetchall()
     ]
 
-    from market_intel.collectors.news import recent_headlines
-
-    news = recent_headlines(
-        con,
-        symbols,
-        now_naive - dt.timedelta(days=int(dig.get("news_days", 3))),
-        int(dig.get("news_per_symbol", 3)),
+    rules = NewsRules(settings)
+    stored = recent_headlines(
+        con, symbols, now_naive - dt.timedelta(days=int(dig.get("news_days", 3)))
     )
-    sentiment_results = _sentiment(con, symbols, settings, now, regime, flags)
+    moves = _move_context(con, securities, rows, stored, rules, big_move)
+    news = []
+    for sec in securities:
+        own = [n for n in stored if n["symbol"] == sec.symbol]
+        picked = rules.rank(own, sec, int(dig.get("news_per_symbol", 3)))
+        driver = moves[sec.symbol].driver if sec.symbol in moves else None
+        if driver:  # shown on its own; don't repeat the story below it
+            picked = [n for n in picked if not same_story(n["headline"], driver["headline"], sec)]
+        news += picked
+    sentiment_results = _sentiment(con, securities, settings, now, regime, flag)
     sentiment_lines = [(r.symbol, r.line) for r in sentiment_results]
     sentiment_note = (
         _sentiment_note(con, settings, sentiment_results, now) if sentiment_results else ""
@@ -326,6 +369,9 @@ def build_digest(
         flags=flags,
         filings=filings,
         insiders=insiders,
+        points=points,
+        news_weight=_news_weight(settings, regime),
+        moves=moves,
         windows={
             "filings": filings_days,
             "insiders": insider_days,
@@ -341,13 +387,65 @@ def build_digest(
     )
 
 
+def filing_points(event: FilingClass, weights: dict[str, Any]) -> float:
+    if event.kind == "routine":
+        return 0.0
+    if event.kind == "board":
+        return float(weights.get("board_change", 0.5))
+    return float(weights.get("new_8k", 1.0))
+
+
+def _news_weight(settings: dict[str, Any], regime: dict[str, Any] | None) -> float:
+    from market_intel.signals.sentiment import sentiment_settings
+
+    multipliers = sentiment_settings(settings)["regime_multiplier"]
+    return float(multipliers.get((regime or {}).get("regime"), 1.0))
+
+
+def _move_context(
+    con: duckdb.DuckDBPyConnection,
+    securities: list[Security],
+    rows: list[TickerRow],
+    stored: list[dict[str, Any]],
+    rules: NewsRules,
+    big_move: float,
+) -> dict[str, MoveContext]:
+    """For each stock with a big one-day move: the headline that explains it, how its
+    sector fund and peers moved the same day, and failing a headline, a peer's earnings."""
+    out = {}
+    for sec, row in zip(securities, rows, strict=True):
+        if row.change_1d_pct is None or abs(row.change_1d_pct) < big_move:
+            continue
+        related = [sec.sector_etf] if sec.sector_etf else []
+        related += [peer for peer, _ in sec.peers]
+        same_day = {
+            r.symbol: r.change_1d_pct
+            for r in (_ticker_rows(con, related, 20) if related else [])
+            if r.trade_date == row.trade_date and r.change_1d_pct is not None
+        }
+        # The cause may be reported in another stock's feed, so search all of them, from
+        # the day of the move on.
+        since = dt.datetime.combine(row.trade_date, dt.time())
+        news = [n for n in stored if n["published_at"] >= since]
+        driver = rules.find_driver(news, sec, row.change_1d_pct)
+        out[sec.symbol] = MoveContext(
+            driver=driver,
+            peer_news=None if driver else rules.find_peer_news(news, sec),
+            sector=(sec.sector_etf, same_day[sec.sector_etf])
+            if sec.sector_etf in same_day
+            else None,
+            peers=[(p, same_day[p]) for p, _ in sec.peers if p in same_day],
+        )
+    return out
+
+
 def _sentiment(
     con: duckdb.DuckDBPyConnection,
-    symbols: list[str],
+    securities: list[Security],
     settings: dict[str, Any],
     now: dt.datetime,
     regime: dict[str, Any] | None,
-    flags: list[tuple[str, str]],
+    flag: Callable[..., None],
 ) -> list[Any]:
     """Sentiment per ticker (each with a ``line`` for the digest), and flags for any shift
     or volume spike. Read-only (signals are written by `score-sentiment`); empty while no
@@ -358,10 +456,22 @@ def _sentiment(
     if not cfg["enabled"] or not con.execute("SELECT count(*) FROM news").fetchone()[0]:
         return []
     results = sentiment.detect(
-        con, symbols, settings, now=now, regime=(regime or {}).get("regime"), write=False
+        con,
+        [s.symbol for s in securities],
+        settings,
+        now=now,
+        regime=(regime or {}).get("regime"),
+        write=False,
+        securities=securities,
     )
     for r in results:
-        flags += [(r.symbol, sentiment.flag_text(s)) for s in r.signals]
+        for s in r.signals:
+            flag(
+                r.symbol,
+                sentiment.flag_text(s),
+                s["signal_type"],
+                s["details"]["regime_multiplier"],
+            )
         r.line = sentiment.describe(r, cfg)
     return results
 
@@ -381,7 +491,7 @@ def _sentiment_note(
             f"FinBERT isn't installed, so {unscored} of {total} collected headlines aren't "
             "scored. Install it once with: pip install -e .[sentiment]"
         )
-    warming = [r for r in results if r.status == "warming_up"]
+    warming = [r for r in results if r.status == "warming_up" and r.history_days < need]
     if not warming:
         return ""
     days_left = need - max(min(r.history_days, need) for r in warming)
