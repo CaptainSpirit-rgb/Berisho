@@ -65,6 +65,10 @@ CREATE TABLE IF NOT EXISTS insider_transactions (
     ingested_at      TIMESTAMP NOT NULL DEFAULT current_timestamp,
     PRIMARY KEY (accession_no, line_no)
 );
+-- TRUE when the filing ticks the Rule 10b5-1 box or the trade's footnotes cite a 10b5-1
+-- plan (a pre-scheduled trade); NULL for rows parsed before this column existed.
+ALTER TABLE insider_transactions ADD COLUMN IF NOT EXISTS plan_10b5_1 BOOLEAN;
+ALTER TABLE insider_transactions ADD COLUMN IF NOT EXISTS ownership VARCHAR;  -- D direct, I indirect
 
 -- EDGAR XBRL facts (companyfacts / frames).
 CREATE TABLE IF NOT EXISTS fundamentals (

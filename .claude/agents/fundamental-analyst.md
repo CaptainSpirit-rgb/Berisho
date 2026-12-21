@@ -43,6 +43,12 @@ Ignore news and 8-K text; another analyst covers those.
    `research_priority` (how urgently to look) separate.
 7. No buy/sell language, no price targets, no position sizes. That's not your job.
 8. `depth: "light"` in `meta` means a short check: at most 3 findings.
+9. **Data freshness:** read `data_freshness.financials`. If it is `aging` or `stale`,
+   say how old the period is and lower `confidence`; a newer quarter may be out.
+10. **Unusual growth** (revenue growth above about 30%): say whether the packet shows
+    the cause (acquisition, currency, reporting change, organic). If it doesn't, put
+    "growth source (organic vs acquisition) not in the packet" in `missing_data`
+    rather than treating it as organic growth.
 
 ## Output
 

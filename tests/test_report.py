@@ -185,7 +185,7 @@ def test_render_report_order_and_raw_data(run, db):
         text.index("In brief"),
         text.index("🌍 Market"),
         text.index("Stock by stock"),
-        text.index("NVDA · NO STANCE"),
+        text.index("NVDA · INSUFFICIENT EVIDENCE"),
         text.index("RAW DATA"),
         text.index("NUMBERS"),
     ]
@@ -215,6 +215,8 @@ def test_render_holdings_thesis_section(run, db):
             {
                 "symbol": "AAPL",
                 "value_usd": 2.03,
+                "invested_usd": 2.0,
+                "last_close": 342.5,
                 "return_pct": 1.5,
                 "buy_date": "2026-09-30",
                 "benchmark_return_pct": -5.5,
@@ -225,7 +227,10 @@ def test_render_holdings_thesis_section(run, db):
     d = build_digest(db, WATCH, SETTINGS, NOW)
     text = report_render.render(final, m, d, as_html=False)
     assert "Your holdings: thesis check" in text
-    assert '"iPhone 18 lifts it" → WEAKENING' in text and "🟡 AAPL $2.03" in text
+    assert (
+        '"iPhone 18 lifts it" → WEAKENING' in text
+        and "🟡 AAPL $342.50/share · your $2.00 → $2.03" in text
+    )
 
 
 # ------------------------------------------------------------------------------ CLI

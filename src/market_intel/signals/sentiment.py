@@ -53,7 +53,7 @@ DEFAULTS: dict[str, Any] = {
     "min_current_headlines": 3,
     "shift_z": 2.0,
     "volume_multiple": 3.0,
-    "regime_multiplier": {"bull": 1.0, "bear": 0.5},
+    "regime_multiplier": {"bull": 1.0, "mixed": 0.75, "bear": 0.5},
 }
 
 

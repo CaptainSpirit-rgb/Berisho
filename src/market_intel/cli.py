@@ -48,6 +48,9 @@ def _price_symbols(settings: dict) -> list[str]:
     from market_intel.research.market import index_symbols
 
     symbols += index_symbols(settings)  # S&P 500 and Nasdaq for the report's market line
+    from market_intel.signals.regime import regime_symbols
+
+    symbols += regime_symbols(settings)  # VIX and credit funds for the regime vote
     return list(dict.fromkeys(symbols))
 
 
@@ -183,10 +186,7 @@ def _score_sentiment(con, settings: dict, required: bool = False) -> bool:
             scorer = sentiment.FinBertScorer(cfg["model"], int(cfg["batch_size"]))
             sentiment.score_unscored(con, scorer)
     sentiment.refresh_daily(con)
-    bench = settings.get("benchmark", {})
-    reg = regime.current_regime(
-        con, bench.get("symbol", "SPY"), int(bench.get("regime_ma_days", 200))
-    )
+    reg = regime.assess(con, settings).get("regime")
     symbols = [s.symbol for s in config.load_watchlist()]
     results = sentiment.detect(con, symbols, settings, regime=reg)
     for r in results:

@@ -26,7 +26,17 @@ from typing import Any
 
 CONFIDENCE = ["low", "medium", "high"]
 BRIEF_KEYS = ["changed", "matters", "attention"]  # the report's three opening lines
-THESIS_STATUS = ["intact", "weakening", "broken", "no_thesis"]
+THESIS_STATUS = [
+    "strengthening",
+    "intact",
+    "weakening",
+    "broken",
+    "insufficient_evidence",
+    "no_thesis",
+]
+SIGNIFICANCE = ["critical", "high", "moderate", "low"]
+NO_STANCE = "insufficient_evidence"
+MAX_CHANGE_VIEW_ROWS = 3
 
 _MONTHS = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?"
 _NOISE = [
@@ -130,6 +140,7 @@ class Context:
 
     sources: dict[str, dict[str, Any]]
     numbers: list[float]
+    freshness: dict[str, Any] | None = None
 
 
 @dataclass
@@ -165,7 +176,7 @@ def load_context(run_dir: Path, packet_path: str) -> Context:
                 p = run_dir / doc["text_file"]
                 if p.exists():
                     _collect_values(p.read_text(encoding="utf-8"), nums)
-    return Context(packet.get("sources", {}), nums)
+    return Context(packet.get("sources", {}), nums, packet.get("data_freshness"))
 
 
 def _check_claim(
@@ -232,6 +243,52 @@ def _claims(items: Any, text_key: str, ctx: Context, res: Result, where: str) ->
     return out
 
 
+def _significance(claims: list[dict[str, Any]], res: Result, where: str) -> list[dict]:
+    """Every reason gets a significance tag; most significant first."""
+    for c in claims:
+        sig = str(c.get("significance") or "").lower()
+        if sig not in SIGNIFICANCE:
+            res.add(where, f"significance not one of {SIGNIFICANCE}; set to moderate", value=sig)
+            sig = "moderate"
+        c["significance"] = sig
+    return sorted(claims, key=lambda c: SIGNIFICANCE.index(c["significance"]))
+
+
+def _change_view(rows: Any, ctx: Context, res: Result, where: str) -> list[dict[str, Any]]:
+    """Rows of {evidence, current, changes_if, source_ids}: what would overturn the view."""
+    out = []
+    for i, r in enumerate((rows or [])[:MAX_CHANGE_VIEW_ROWS]):
+        if not isinstance(r, dict) or not r.get("evidence") or not r.get("changes_if"):
+            res.add(f"{where}[{i}]", "change_view row needs evidence and changes_if; removed")
+            continue
+        text = f"{r['evidence']}: {r.get('current') or ''}. {r['changes_if']}"
+        cleaned = _check_claim(
+            {"text": text, "source_ids": r.get("source_ids")}, "text", ctx, res, f"{where}[{i}]"
+        )
+        if cleaned is not None:
+            out.append(
+                {
+                    "evidence": str(r["evidence"]).strip(),
+                    "current": str(r.get("current") or "").strip(),
+                    "changes_if": str(r["changes_if"]).strip(),
+                    "source_ids": cleaned["source_ids"],
+                }
+            )
+    return out
+
+
+def _confidence_cap(ctx: Context) -> tuple[str, str] | None:
+    """(highest allowed confidence, why) when the data is too old for full confidence."""
+    f = ctx.freshness or {}
+    fin = (f.get("financials") or {}).get("status")
+    prices = (f.get("prices") or {}).get("status")
+    if prices in ("behind", "missing"):
+        return "medium", f"prices {prices}"
+    if fin in ("stale", "missing"):
+        return "medium", f"financials {fin}"
+    return None
+
+
 def independent_sources(claims: list[dict[str, Any]], ctx: Context) -> int:
     groups = {
         ctx.sources[i].get("group", i)
@@ -271,7 +328,11 @@ def validate_item(
         if move:
             res.add(f"{where}.move", "move must be {text, source_ids}; removed")
     out["watch_next"] = _claims(item.get("watch_next"), "text", ctx, res, f"{where}.watch_next")
-    out["reasons"] = _claims(item.get("reasons"), "text", ctx, res, f"{where}.reasons")
+    out["reasons"] = _significance(
+        _claims(item.get("reasons"), "text", ctx, res, f"{where}.reasons"), res, f"{where}.reasons"
+    )
+    out["significance"] = out["reasons"][0]["significance"] if out["reasons"] else "low"
+    out["change_view"] = _change_view(item.get("change_view"), ctx, res, f"{where}.change_view")
     out["bull"] = _claims(item.get("bull"), "text", ctx, res, f"{where}.bull")
     out["bear"] = _claims(item.get("bear"), "text", ctx, res, f"{where}.bear")
     trend = item.get("trend")
@@ -303,12 +364,21 @@ def validate_item(
         out["thesis_check"] = None
 
     allowed = rules["held_stances"] if held else rules["watch_stances"]
+    no_stance = rules.get("no_stance")  # absent in runs made before the vocabulary change
     stance = item.get("stance")
+    if no_stance and stance == no_stance:
+        stance = None
     conf = item.get("confidence")
     if conf not in CONFIDENCE:
         res.add(where, f"confidence not one of {CONFIDENCE}", value=conf)
         conf = "low"
+    cap = _confidence_cap(ctx)
+    if cap and CONFIDENCE.index(conf) > CONFIDENCE.index(cap[0]):
+        res.add(where, f"confidence capped at {cap[0]}: {cap[1]}", value=conf)
+        conf = cap[0]
+        out["confidence_capped"] = cap[1]
     out["confidence"] = conf
+    out["data_freshness"] = ctx.freshness
     if stance:
         why = None
         if stance not in allowed:
@@ -323,13 +393,13 @@ def validate_item(
         if why:
             res.stances_withheld += 1
             res.add(where, f"stance withheld: {why}", stance=stance)
-            out["stance"] = None
+            out["stance"] = no_stance
             out["stance_withheld_reason"] = f"Evidence below the bar: {why}."
         else:
             res.stances_given += 1
             out["stance"] = stance
     else:
-        out["stance"] = None
+        out["stance"] = no_stance
         if not out.get("stance_withheld_reason"):
             out["stance_withheld_reason"] = "No stance given."
     out["missing_data"] = [str(x) for x in item.get("missing_data") or []]
@@ -417,7 +487,11 @@ def validate_run(run_dir: Path) -> tuple[dict[str, Any] | None, dict[str, Any]]:
                 if sym not in contexts:
                     res.add(f"final.items[{i}]", "ticker not in this run; removed", ticker=sym)
                     continue
-                ctx = Context(contexts[sym].sources, contexts[sym].numbers + portfolio_nums)
+                ctx = Context(
+                    contexts[sym].sources,
+                    contexts[sym].numbers + portfolio_nums,
+                    contexts[sym].freshness,
+                )
                 cleaned = validate_item(item, ctx, held[sym], rules, res, f"final.{sym}")
                 cleaned["ticker"] = sym
                 cleaned["depth"] = depth[sym]
@@ -431,6 +505,7 @@ def validate_run(run_dir: Path) -> tuple[dict[str, Any] | None, dict[str, Any]]:
                         + cleaned["bear"]
                         + ([cleaned["trend"]] if cleaned.get("trend") else [])
                         + ((cleaned.get("thesis_check") or {}).get("evidence") or [])
+                        + cleaned["change_view"]
                     )
                     for sid in c["source_ids"]
                 }

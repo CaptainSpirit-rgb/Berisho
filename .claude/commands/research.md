@@ -36,22 +36,47 @@ no shell commands, no other files.
 
 ## How to decide
 
-- **Stance only when earned.** Allowed stances: for stocks Luka owns
-  `add | hold | trim | review_to_sell`; for others `consider_buying | watch | avoid`.
-  Give one only if your confidence is at least `rules.stance_min_confidence` **and**
-  your `reasons` cite at least `rules.stance_min_independent_sources` independent
+- **Stance and confidence are separate.** The stance is the conclusion, confidence is
+  how reliable it is ("HOLD | medium confidence"). One vocabulary (`rules.held_stances`,
+  `rules.watch_stances`):
+  - `hold`: the reason Luka owns it is still supported (holdings only)
+  - `review`: material new evidence means the position or idea needs reassessing
+  - `watch`: potentially important developments are emerging, nothing to act on yet
+  - `insufficient_evidence`: the data can't support a reliable view
+- **A stance only when earned:** confidence at least `rules.stance_min_confidence`
+  **and** `reasons` citing at least `rules.stance_min_independent_sources` independent
   sources (a headline that repeats an 8-K is the same source as the 8-K; all figures
-  from one 10-Q are one source). Otherwise set `stance` to null and say in
-  `stance_withheld_reason` what evidence is missing. A Python validator enforces this and
-  removes stances that don't qualify.
+  from one 10-Q are one source). Otherwise use `insufficient_evidence` and say in
+  `stance_withheld_reason` what is missing. A Python validator enforces this.
+- **Data freshness** (`data_freshness` in each packet): if financials are `aging`,
+  `stale` or `missing`, or prices are `behind`, say so and lower your confidence. The
+  validator caps confidence at medium for stale/missing financials or lagging prices.
+- **Significance:** tag every reason `critical` (could change the thesis), `high`
+  (material fundamental or financial development), `moderate` (relevant, not
+  thesis-changing) or `low` (routine move, background). Lead with the most significant;
+  an ordinary daily move is `low`. Don't inflate: most days have no critical item.
 - Don't take the majority view; weigh the evidence. A filing outranks a headline.
-- **Thesis check** for every stock Luka owns: restate their reason (`holding.thesis`) and
-  mark it `intact | weakening | broken`, with cited evidence. If they gave no reason, use
+- **Thesis check is the centre of the report** for every stock Luka owns: restate their
+  reason (`holding.thesis`) and mark it, with cited evidence:
+  `strengthening` (new evidence reinforces it), `intact` (still supported), `weakening`
+  (some assumptions less reliable), `broken` (a core assumption failed) or
+  `insufficient_evidence` (can't tell from the packet). If they gave no reason, use
   `no_thesis` and give a plain keep-or-review view instead. Test the thesis as written,
   e.g. "expected it to grow": is revenue/earnings growth holding up, and is the stock
   beating the S&P 500 since the buy date (`holding.vs_benchmark_pts`)?
-- The market regime (`quant.market_regime`) is context: in a bear market, give less
-  weight to news sentiment.
+- The market regime (`quant.market_regime`) is context: a vote of several indicators
+  (`indicators`, each +1/0/-1), `bull`, `bear` or `mixed`. In a bear market give less
+  weight to news sentiment; `mixed` is a neutral backdrop. Point out contradictions
+  between layers (strong company in a weak market, weak company riding momentum)
+  rather than forcing one bullish or bearish story.
+- **Insider trades:** use `insiders.sellers_detail`: how many insiders, the share of
+  their directly held shares sold (`pct_of_direct_holdings_sold`) and whether trades
+  were under a 10b5-1 plan (scheduled months ahead, weaker signal). Selling 5% of a
+  stake differs from selling 80%. "unknown" plan status: say it is unknown.
+- **Portfolio as a whole** (`portfolio_note`, holdings only): use `portfolio.exposure`
+  in index.json (sector and growth/defensive split, themes, correlations, contribution
+  to return, watchlist names that would add the same risk). Say what the holdings mean
+  together and the shared risks; facts only, never what to buy, sell or resize.
 - **Explain the move.** For every stock, say what moved and the most likely reason,
   tied to a filing, a headline, the sector fund or the market. Use `quant.vs_market`
   (the stock's move minus the S&P 500's, in points) to say whether the move is
@@ -64,10 +89,14 @@ no shell commands, no other files.
 - A **light card for a stock Luka owns** still needs 1-2 `reasons` with `source_ids`
   (e.g. `portfolio:<T>`, `prices:<T>`, the latest XBRL report) so a hold/review stance
   can be earned; otherwise the validator withholds the stance.
+- **What would change the view** (`change_view`): up to 3 rows (full cards; 1 row on a
+  light card for a holding), each `evidence` (e.g. "Revenue growth"), `current`
+  (1-3 words: strengthening, weakening, caution, elevated...), `changes_if` (a
+  concrete, checkable event or level) and `source_ids`. This makes the view falsifiable.
 - **Keep it short: Luka reads this on a phone.** Each `brief` line at most 30 words.
-  Full cards: at most 3 reasons, 2 bull, 2 bear and 2 watch_next points, each at most
-  25 words; `move` at most 40 words. Light cards: headline, move and 1-2 watch_next
-  points only (no bull/bear). Pick the points that matter most; the raw data and the
+  Full cards: at most 3 reasons, 2 bull, 2 bear, 2 watch_next points and 3 change_view
+  rows, each at most 25 words; `move` at most 40 words. Light cards: headline, move,
+  1-2 watch_next points (no bull/bear). Pick the points that matter most; the raw data and the
   packets hold the rest.
 - Quote only numbers that are in the packet. If a figure you want (e.g. "% above the
   52-week low") isn't there, describe it in words instead of computing it.
@@ -95,11 +124,11 @@ Write only this JSON. The numbers in the example are placeholders.
   "brief": {
     "changed": "One sentence: what changed today across Luka's stocks.",
     "matters": "One sentence: the one thing that matters most and why.",
-    "attention": "One sentence: does anything need Luka's attention (a holding's thesis weakening, a stance change, a big unexplained move)? Say 'Nothing needs action today.' if not."
+    "attention": "One sentence: does anything need Luka's attention (a Critical or High item, a holding's thesis weakening or broken, a stance change, a big unexplained move)? Say 'Nothing needs action today.' if not."
   },
   "market_context": {"text": "One line: S&P 500 and Nasdaq 100 moves today and over 5 days, and the regime, from index.json `market`.", "source_ids": ["prices:SPY", "prices:QQQ"]},
   "summary": "2-3 sentences: what matters today across these stocks, starting with the market regime.",
-  "portfolio_note": "1-2 sentences on Luka's holdings as a whole (facts only, no sizing), or null.",
+  "portfolio_note": "1-2 sentences: what the holdings mean together (concentration, shared risks, contradictions), from portfolio.exposure; facts only, no sizing. Or null.",
   "items": [
     {
       "ticker": "KO",
@@ -107,16 +136,16 @@ Write only this JSON. The numbers in the example are placeholders.
       "what_happened": "1-2 sentences.",
       "move": {"text": "What moved and the likely reason; stock-specific or market-wide (quant.vs_market).", "source_ids": ["prices:KO", "prices:SPY"]},
       "watch_next": [{"text": "Earnings on 2027-02-10; the 200-day average at 64.10", "source_ids": ["calendar:KO", "prices:KO"]}],
-      "reasons": [{"text": "Why this matters, one point", "source_ids": ["xbrl:KO:2026-09-26"]}],
+      "reasons": [{"text": "Why this matters, one point", "significance": "high", "source_ids": ["xbrl:KO:2026-09-26"]}],
       "trend": {"text": "Price vs 50/200-day averages, 3-month vs S&P 500 and sector, earnings/margin trend", "source_ids": ["prices:KO", "xbrl:KO:2026-09-26"]},
       "bull": [{"text": "...", "source_ids": ["..."]}],
       "bear": [{"text": "...", "source_ids": ["..."]}],
-      "stance": "hold",
+      "stance": "hold | review | watch | insufficient_evidence",
       "stance_withheld_reason": null,
       "confidence": "low | medium | high",
       "horizon": "3-6 months",
-      "change_view_if": "A concrete event or level that would change the stance.",
-      "thesis_check": {"thesis": "Expected the stock to grow.", "status": "intact",
+      "change_view": [{"evidence": "Revenue growth", "current": "strengthening", "changes_if": "Two quarters of slower growth in the next 10-Qs", "source_ids": ["xbrl:KO:2026-09-26"]}],
+      "thesis_check": {"thesis": "Expected the stock to grow.", "status": "strengthening | intact | weakening | broken | insufficient_evidence | no_thesis",
                        "evidence": [{"text": "...", "source_ids": ["..."]}]},
       "disagreements": [{"topic": "...", "views": "Fundamental: ...; News & Filings: ...", "resolved": false}],
       "missing_data": ["..."],
@@ -128,7 +157,7 @@ Write only this JSON. The numbers in the example are placeholders.
 
 One item per ticker in `index.json`, full-depth tickers first. Set `thesis_check` to
 null for stocks Luka doesn't own. Light-depth items can be short (headline, move,
-watch_next, thesis check for holdings, stance or no stance).
+watch_next, thesis check and one change_view row for holdings, stance).
 
 `market_context` cites the ids in `index.json` → `market.sources`. Every other claim
 cites ids from that ticker's packet (each packet also lists `prices:SPY` and

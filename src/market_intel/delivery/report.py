@@ -5,12 +5,16 @@ Order (one Telegram message, split into parts if long):
 1. In brief: three lines (what changed, what matters, does anything need attention).
 2. Market: S&P 500 and Nasdaq 100 today and over 5 days, plus the regime, so a stock's
    move can be read as stock-specific or market-wide.
-3. Your holdings: each position against the reason you bought it (intact, weakening,
-   broken), with the evidence.
-4. One card per stock: price line, stance with confidence (or why there is none), what
-   moved and the likely reason, why it matters, bull/bear, what to watch next and what
-   would change the view, with numbered sources.
-5. Raw data: the digest's numbers table, sentiment, filings, insiders, candidates.
+3. Your holdings: share price and what your money is worth, each position against the
+   reason you bought it (strengthening, intact, weakening, broken, insufficient
+   evidence), with the evidence.
+4. Portfolio as a whole: contribution, sectors and growth/defensive split, themes,
+   how the holdings move together, which watchlist names would add the same risk.
+5. One card per stock (holdings first, then by significance): stance | confidence,
+   price line, data freshness, what moved and why, reasons tagged Critical / High /
+   Moderate / Low, bull/bear, what to watch next and a "what would change the view"
+   table, with numbered sources.
+6. Raw data: the digest's numbers table, sentiment, filings, insiders, candidates.
 
 Everything Claude wrote has passed the validator (citations, copied numbers, no position
 sizing). The fallback when Claude can't run is the classic digest (``render.py``).
@@ -18,6 +22,7 @@ sizing). The fallback when Claude can't run is the classic digest (``render.py``
 
 from __future__ import annotations
 
+import datetime as dt
 from typing import Any
 
 from market_intel.delivery import render as digest_render
@@ -28,7 +33,15 @@ FOOTER = (
     "Claude explains and flags; you decide. Decision support, not financial advice. "
     "Position sizing is your call."
 )
-THESIS_ICON = {"intact": "🟢", "weakening": "🟡", "broken": "🔴", "no_thesis": "⚪"}
+THESIS_ICON = {
+    "strengthening": "🟢",
+    "intact": "🟢",
+    "weakening": "🟡",
+    "broken": "🔴",
+    "insufficient_evidence": "⚪",
+    "no_thesis": "⚪",
+}
+SIGNIFICANCE_LABEL = {"critical": "Critical", "high": "High", "moderate": "Moderate", "low": "Low"}
 
 
 def market_line(market: dict[str, Any] | None) -> str:
@@ -45,7 +58,7 @@ def market_line(market: dict[str, Any] | None) -> str:
         )
     r = market.get("regime") or {}
     if r.get("regime") and r["regime"] != "unknown":
-        parts.append(f"regime {r['regime'].upper()} ({r['rule']})")
+        parts.append(f"regime {r.get('summary') or r['regime'].upper()}")
     return " · ".join(parts)
 
 
@@ -110,11 +123,16 @@ def _holdings(out: _Out, final: dict[str, Any], portfolio: dict[str, Any] | None
     for p in positions:
         sym = p["symbol"]
         if "value_usd" in p:
+            # Share price and position value side by side, labelled, so $6.91 (what your
+            # $5 is worth) can't be read as the share price ($97.40).
             perf = (
-                f"{_money(p['value_usd'])}, {_pct(p.get('return_pct'))} since {_day(p['buy_date'])}"
+                f"{_money(p.get('last_close'))}/share · your {_money(p.get('invested_usd'))} → "
+                f"{_money(p['value_usd'])} ({_pct(p.get('return_pct'))} since "
+                f"{_day(p['buy_date'])}"
             )
             if p.get("benchmark_return_pct") is not None:
-                perf += f" (S&P 500 {_pct(p['benchmark_return_pct'])})"
+                perf += f"; S&P 500 {_pct(p['benchmark_return_pct'])}"
+            perf += ")"
         else:
             perf = p.get("note", "no price data")
         tc = (items.get(sym) or {}).get("thesis_check") or {}
@@ -126,23 +144,133 @@ def _holdings(out: _Out, final: dict[str, Any], portfolio: dict[str, Any] | None
         out.add(out.esc(f'   Your reason: "{thesis}" → {label}' if thesis else f"   → {label}"))
         for c in (tc.get("evidence") or [])[:2]:
             out.add(out.esc(f"   • {c['text']}"))
+    out.add()
+
+
+def portfolio_lines(portfolio: dict[str, Any] | None) -> list[str]:
+    """Deterministic portfolio view: contribution, sectors and style, themes, how the
+    holdings move together, and which watchlist names would add more of the same risk."""
+    ex = (portfolio or {}).get("exposure")
+    if not ex:
+        return []
+    lines = []
+    contrib = [
+        f"{h['symbol']} {h['contribution_pts']:+.1f} pts"
+        for h in ex["holdings"]
+        if h.get("contribution_pts") is not None
+    ]
+    if portfolio.get("total_value_usd") is not None:
+        lines.append(
+            f"Worth {_money(portfolio['total_value_usd'])} "
+            f"({_pct(portfolio.get('total_return_pct'))})"
+            + (f": {', '.join(contrib)}" if contrib else "")
+        )
+    style = {h["sector"]: h["style"] for h in ex["holdings"]}
+    lines.append(
+        "Sectors: "
+        + " · ".join(f"{k} {v:.0f}% ({style.get(k, '?')})" for k, v in ex["by_sector_pct"].items())
+    )
+    lines.append(
+        "Style: "
+        + " · ".join(f"{k} {v:.0f}%" for k, v in ex["by_style_pct"].items())
+        + f"; largest {ex['largest_position']['symbol']} {ex['largest_position']['share_pct']:.0f}%"
+    )
+    for t in ex.get("themes") or []:
+        lines.append(f"{t['theme']}: {t['share_pct']:.0f}% ({', '.join(t['holdings'])})")
+    corr = [f"{c['pair']} {c['correlation']:.2f}" for c in ex.get("correlations") or []]
+    mkt = [
+        f"{h['symbol']} {h['correlation_with_market']:.2f}"
+        for h in ex["holdings"]
+        if h.get("correlation_with_market") is not None
+    ]
+    if corr or mkt:
+        parts = []
+        if corr:
+            parts.append("together " + ", ".join(corr))
+        if mkt:
+            parts.append("with S&P 500 " + ", ".join(mkt))
+        lines.append(f"Move together ({ex['correlation_window_days']}d): " + "; ".join(parts))
+    same = [w for w in ex.get("watchlist_vs_holdings") or [] if w["same_kind_of_risk"]]
+    new = [w for w in ex.get("watchlist_vs_holdings") or [] if not w["same_kind_of_risk"]]
+    if same:
+        lines.append(
+            "Watchlist, more of the same risk: "
+            + ", ".join(
+                f"{w['symbol']} ({w['correlation']:.2f} with {w['most_correlated_holding']})"
+                for w in same
+            )
+        )
+    if new:
+        lines.append("Watchlist, different risk: " + ", ".join(w["symbol"] for w in new))
+    return lines
+
+
+def _portfolio(out: _Out, final: dict[str, Any], portfolio: dict[str, Any] | None) -> None:
+    lines = portfolio_lines(portfolio)
+    if not lines and not final.get("portfolio_note"):
+        return
+    out.add(out.bold("🧩 Portfolio as a whole"))
+    for line in lines:
+        out.add(out.esc(line))
     if final.get("portfolio_note"):
         out.add(out.esc(final["portfolio_note"]))
     out.add()
 
 
+def _short_day(s: str | None) -> str:
+    try:
+        d = dt.date.fromisoformat(str(s)[:10])
+    except (TypeError, ValueError):
+        return "?"
+    return f"{d.day} {d:%b}"
+
+
+def freshness_line(f: dict[str, Any] | None, capped: str | None = None) -> str | None:
+    """'Data: prices 27 Nov · financials to 2 Oct (56d, fresh) · news 28 Nov'."""
+    if not f:
+        return None
+    p, fin = f.get("prices") or {}, f.get("financials") or {}
+    parts = []
+    if p.get("status") == "missing":
+        parts.append("no prices")
+    else:
+        late = " (behind)" if p.get("status") == "behind" else ""
+        parts.append(f"prices {_short_day(p.get('last_close_date'))}{late}")
+    if fin.get("status") == "missing":
+        parts.append("no SEC financials")
+    else:
+        parts.append(
+            f"financials to {_short_day(fin.get('period_end'))} "
+            f"({fin.get('age_days')}d, {fin.get('status')})"
+        )
+    if f.get("latest_headline"):
+        parts.append(f"news {_short_day(f['latest_headline'])}")
+    line = "Data: " + " · ".join(parts)
+    if capped:
+        line += f" → confidence capped ({capped})"
+    return line
+
+
 def _card(out: _Out, it: dict[str, Any], d: Digest, market: dict[str, Any] | None) -> None:
     numbers: dict[str, int] = {}
     stance = it.get("stance")
+    if stance == "insufficient_evidence":
+        stance = None
     row = next((r for r in d.rows if r.symbol == it["ticker"]), None)
-    head = f"{it['ticker']} · {STANCE_LABELS.get(stance, 'NO STANCE')}"
-    detail = f"confidence {it.get('confidence', '?')}"
+    head = f"{it['ticker']} · {STANCE_LABELS.get(stance or 'insufficient_evidence')}"
+    detail = f"{it.get('confidence', '?')} confidence"
     if it.get("horizon") and stance:
         detail += f", {it['horizon']}"
     if it.get("held"):
         detail += ", you own it"
-    out.add(f"{out.bold(head)} ({out.esc(detail)})")
+    sig = it.get("significance")
+    if sig in ("critical", "high"):
+        detail += f" · {SIGNIFICANCE_LABEL[sig]}"
+    out.add(f"{out.bold(head)} | {out.esc(detail)}")
     out.add(out.esc(_price_line(row, market, d.as_of)))
+    fresh = freshness_line(it.get("data_freshness"), it.get("confidence_capped"))
+    if fresh:
+        out.add(f"<i>{out.esc(fresh)}</i>" if out.html else fresh)
     if it.get("headline"):
         out.add(f"<i>{out.esc(it['headline'])}</i>" if out.html else it["headline"])
     move = it.get("move")
@@ -153,14 +281,16 @@ def _card(out: _Out, it: dict[str, Any], d: Digest, market: dict[str, Any] | Non
     elif it.get("what_happened"):
         out.add(out.esc(it["what_happened"]))
 
-    def bullets(title: str, claims: list[dict[str, Any]]) -> None:
+    def bullets(title: str, claims: list[dict[str, Any]], tag: bool = False) -> None:
         if not claims:
             return
         out.add(out.bold(title))
         for c in claims:
-            out.add(out.esc(f"• {c['text']}") + _cite(c["source_ids"], numbers))
+            label = SIGNIFICANCE_LABEL.get(c.get("significance", "")) if tag else None
+            text = f"[{label}] {c['text']}" if label else c["text"]
+            out.add(out.esc(f"• {text}") + _cite(c["source_ids"], numbers))
 
-    bullets("Why it matters", it.get("reasons") or [])
+    bullets("Why it matters", it.get("reasons") or [], tag=True)
     trend = it.get("trend")
     if trend:
         out.add(
@@ -171,10 +301,19 @@ def _card(out: _Out, it: dict[str, Any], d: Digest, market: dict[str, Any] | Non
     bullets("Watch next", it.get("watch_next") or [])
     if not it.get("watch_next") and it.get("check_next"):
         out.add(out.bold("Watch next:") + " " + out.esc(it["check_next"]))
-    if it.get("change_view_if"):
+    rows = it.get("change_view") or []
+    if rows:
+        out.add(out.bold("What would change the view"))
+        for r in rows:
+            now = f" ({r['current']})" if r.get("current") else ""
+            out.add(
+                out.esc(f"• {r['evidence']}{now} → {r['changes_if']}")
+                + _cite(r["source_ids"], numbers)
+            )
+    elif it.get("change_view_if"):
         out.add(out.bold("Would change the view:") + " " + out.esc(it["change_view_if"]))
     if not stance and it.get("stance_withheld_reason") and it.get("depth") == "full":
-        out.add(out.esc(f"Why no stance: {it['stance_withheld_reason']}"))
+        out.add(out.esc(f"Why insufficient evidence: {it['stance_withheld_reason']}"))
     for dis in it.get("disagreements") or []:
         if not dis.get("resolved"):
             out.add(out.esc(f"⚖ Open question: {dis.get('topic', '')}: {dis.get('views', '')}"))
@@ -209,9 +348,15 @@ def render(
     market = manifest.get("market")
     _market(out, final, market)
     _holdings(out, final, manifest.get("portfolio"))
+    _portfolio(out, final, manifest.get("portfolio"))
+    sig_rank = {"critical": 0, "high": 1, "moderate": 2, "low": 3}
     items = sorted(
         final.get("items") or [],
-        key=lambda i: (i.get("depth") != "full", not i.get("held")),
+        key=lambda i: (
+            not i.get("held"),
+            sig_rank.get(i.get("significance") or "low", 3),
+            i.get("depth") != "full",
+        ),
     )
     out.add(out.bold("📌 Stock by stock"))
     out.add()

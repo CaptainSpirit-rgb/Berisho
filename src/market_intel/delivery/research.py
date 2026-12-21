@@ -21,6 +21,8 @@ STANCE_LABELS = {
     "consider_buying": "CONSIDER BUYING",
     "watch": "WATCH",
     "avoid": "AVOID",
+    "review": "REVIEW",
+    "insufficient_evidence": "INSUFFICIENT EVIDENCE",
 }
 FOOTER = "Decision support, not financial advice. Position sizing is your call."
 
@@ -71,8 +73,9 @@ def _portfolio(out: _Out, portfolio: dict[str, Any] | None, note: str | None) ->
             out.add(out.esc(f"{p['symbol']}: {p.get('note', 'no price data')}"))
             continue
         line = (
-            f"{p['symbol']} {_money(p['value_usd'])} ({_pct(p.get('return_pct'))} since "
-            f"{_day(p['buy_date'])}"
+            f"{p['symbol']} {_money(p.get('last_close'))}/share · your "
+            f"{_money(p.get('invested_usd'))} → {_money(p['value_usd'])} "
+            f"({_pct(p.get('return_pct'))} since {_day(p['buy_date'])}"
         )
         if p.get("benchmark_return_pct") is not None:
             line += f"; S&P 500 {_pct(p['benchmark_return_pct'])}"
@@ -104,8 +107,10 @@ def _cite(ids: list[str], numbers: dict[str, int]) -> str:
 def _item(out: _Out, it: dict[str, Any]) -> None:
     numbers: dict[str, int] = {}
     stance = it.get("stance")
-    head = f"{it['ticker']} · {STANCE_LABELS.get(stance, 'NO STANCE: MONITORING')}"
-    detail = f"confidence {it.get('confidence', '?')}"
+    if stance == "insufficient_evidence":
+        stance = None
+    head = f"{it['ticker']} · {STANCE_LABELS.get(stance or 'insufficient_evidence')}"
+    detail = f"{it.get('confidence', '?')} confidence"
     if it.get("horizon"):
         detail += f", {it['horizon']}"
     if it.get("held"):

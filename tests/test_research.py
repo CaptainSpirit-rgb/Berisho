@@ -305,7 +305,8 @@ def test_validator_keeps_supported_claims_and_removes_the_rest(run):
     assert nvda["stance"] == "watch"
     assert nvda["thesis_check"] is None  # not held
     # KO's reasons rest on one source only: stance withheld, thesis check kept.
-    assert ko["stance"] is None and "1 independent source" in ko["stance_withheld_reason"]
+    assert ko["stance"] == "insufficient_evidence"
+    assert "1 independent source" in ko["stance_withheld_reason"]
     assert ko["thesis_check"]["status"] == "intact"
     assert ko["thesis_check"]["evidence"][0]["text"] == "Beat SPY by 43.7 points"
     assert ko["_sources"]["portfolio:KO"]["type"] == "portfolio"
@@ -321,7 +322,7 @@ def test_validator_rejects_wrong_stance_vocabulary(run):
     final["items"][0]["stance"] = "hold"  # NVDA isn't held
     (run_dir / "reports" / "final.json").write_text(json.dumps(final))
     out, validation = validate.validate_run(run_dir)
-    assert out["items"][0]["stance"] is None
+    assert out["items"][0]["stance"] == "insufficient_evidence"
     assert "not allowed here" in out["items"][0]["stance_withheld_reason"]
 
 
@@ -346,9 +347,9 @@ def test_render_and_store(run, db):
     run_dir, m = run
     final, validation = validate.validate_run(run_dir)
     text = render.render(final, m["portfolio"], as_html=False)
-    assert "NVDA · WATCH" in text and "KO · NO STANCE: MONITORING" in text
+    assert "NVDA · WATCH" in text and "KO · INSUFFICIENT EVIDENCE" in text
     assert 'Your reason: "grow" → INTACT' in text
-    assert "KO $6.91 (+38.2% since" in text
+    assert "KO $138.20/share · your $5.00 → $6.91 (+38.2% since" in text
     assert "Position sizing is your call" in text
     assert "[1]" in text and "https://www.sec.gov" in text
     html_text = render.render(final, m["portfolio"], as_html=True)
@@ -455,7 +456,7 @@ def test_research_run_end_to_end_dry_run(tmp_path, monkeypatch, capsys):
     rc = cli.main(["research-run", "--dry-run", "--no-fetch", "--db", str(path)])
     out = capsys.readouterr().out
     assert rc == 0, out
-    assert "Research desk" in out and "NVDA · NO STANCE: MONITORING" in out
+    assert "Research desk" in out and "NVDA · INSUFFICIENT EVIDENCE" in out
     assert "Down 14.0% in a day [1]" in out
     c = dbmod.connect(path)
     assert c.execute("SELECT status FROM research_runs").fetchone()[0] == "dry_run"
@@ -475,3 +476,133 @@ def test_research_run_end_to_end_dry_run(tmp_path, monkeypatch, capsys):
 )
 def test_sizing_filter_allows_facts(text, forbidden):
     assert bool(validate._FORBIDDEN.search(text)) is forbidden
+
+
+# ------------------------------------------------- review fixes (Nov 2026 evaluation)
+def test_insider_detail_share_of_holdings_and_10b5_1(db, tmp_path):
+    db.execute(
+        "UPDATE insider_transactions SET shares_after = shares * 3, plan_10b5_1 = TRUE "
+        "WHERE insider_name = 'Insider A'"
+    )
+    run_dir = tmp_path / "r"
+    packet.build_run(db, SECURITIES, [], SETTINGS, run_dir, now=NOW, cover_watchlist=True)
+    aapl = json.loads((run_dir / "packets" / "AAPL.json").read_text())
+    ins = aapl["insiders"]
+    a, b = ins["sellers_detail"]
+    assert (a["insider"], a["pct_of_direct_holdings_sold"], a["under_10b5_1_plan"]) == (
+        "Insider A",
+        25.0,
+        "all",
+    )
+    assert b["under_10b5_1_plan"] == "unknown" and "pct_of_direct_holdings_sold" not in b
+    assert ins["sell_value_under_10b5_1_plans_usd"] == 20e6
+    assert ins["largest_recent"][0]["pct_of_direct_holdings_sold"] == 25.0
+
+
+def test_data_freshness_in_every_packet(db, tmp_path):
+    run_dir = tmp_path / "r"
+    packet.build_run(db, SECURITIES, [], SETTINGS, run_dir, now=NOW)
+    nvda = json.loads((run_dir / "packets" / "NVDA.json").read_text())
+    f = nvda["data_freshness"]
+    assert f["prices"] == {"last_close_date": "2026-11-19", "days_behind": 0, "status": "current"}
+    assert f["financials"] == {"status": "missing"} and f["overall"] == "missing"
+    assert f["latest_filing"] == "2026-11-17"
+    fresh = packet.data_freshness(
+        {"quant": nvda["quant"], "fundamentals": {"available": True, "data_age_days": 140}},
+        dt.date(2026, 11, 19),
+        packet.research_settings({})["freshness"],
+    )
+    assert fresh["financials"]["status"] == "stale" and fresh["overall"] == "stale"
+
+
+def test_portfolio_exposure(db, tmp_path, ko_position):
+    days = trading_days(26)
+    aapl = Position("AAPL", 2.0, days[0], "gift", "iPhone")
+    run_dir = tmp_path / "r"
+    m = packet.build_run(db, SECURITIES, [ko_position, aapl], SETTINGS, run_dir, now=NOW)
+    ex = m["portfolio"]["exposure"]
+    by = {h["symbol"]: h for h in ex["holdings"]}
+    assert by["KO"]["sector"] == "Consumer Staples" and by["KO"]["style"] == "defensive"
+    assert by["AAPL"]["sector"] == "Unknown"  # no sector fund in the scenario's AAPL
+    total = m["portfolio"]["total_return_pct"]
+    assert round(sum(h["contribution_pts"] for h in ex["holdings"]), 1) == pytest.approx(
+        total, abs=0.1
+    )
+    assert ex["themes"] == [
+        {"theme": "Big tech & AI", "holdings": ["AAPL"], "share_pct": by["AAPL"]["share_pct"]}
+    ]
+    assert ex["largest_position"]["symbol"] == "KO"
+
+
+def test_correlation():
+    from market_intel.research.exposure import correlation
+
+    days = [dt.date(2026, 1, 1) + dt.timedelta(days=i) for i in range(60)]
+    a = {d: (i % 5 - 2) / 100 for i, d in enumerate(days)}
+    assert correlation(a, a) == 1.0
+    assert correlation(a, {d: -v for d, v in a.items()}) == -1.0
+    assert correlation(a, dict(list(a.items())[:10])) is None  # too few days
+
+
+def test_validator_significance_change_view_and_confidence_cap(run):
+    run_dir, _ = run
+    final = json.loads((run_dir / "reports" / "final.json").read_text())
+    nvda = final["items"][0]
+    nvda["confidence"] = "high"
+    nvda["reasons"][0]["significance"] = "moderate"
+    nvda["reasons"][1]["significance"] = "high"
+    nvda["change_view"] = [
+        {
+            "evidence": "Outlook",
+            "current": "weakening",
+            "changes_if": "Next 8-K guides revenue up",
+            "source_ids": ["filing:0001045810-26-000088"],
+        },
+        {
+            "evidence": "Price",
+            "current": "weak",
+            "changes_if": "Back above 999.9",
+            "source_ids": ["prices:NVDA"],
+        },
+        {"evidence": "No trigger"},
+    ]
+    final["items"][1]["thesis_check"]["status"] = "strengthening"
+    (run_dir / "reports" / "final.json").write_text(json.dumps(final))
+    out, validation = validate.validate_run(run_dir)
+    n, ko = out["items"]
+    assert [c["significance"] for c in n["reasons"]] == ["high", "moderate"]
+    assert n["significance"] == "high"
+    assert [r["evidence"] for r in n["change_view"]] == ["Outlook"]  # 999.9 not in the data
+    # NVDA has no SEC financials in the packet: high confidence is capped at medium.
+    assert n["confidence"] == "medium" and n["confidence_capped"] == "financials missing"
+    assert ko["thesis_check"]["status"] == "strengthening"
+    problems = " | ".join(i["problem"] for i in validation["issues"])
+    assert "change_view row needs evidence and changes_if" in problems
+
+
+def test_report_shows_portfolio_freshness_and_change_view(run, db):
+    from market_intel.delivery import report as report_render
+
+    run_dir, m = run
+    final = json.loads((run_dir / "reports" / "final.json").read_text())
+    final["items"][0]["change_view"] = [
+        {
+            "evidence": "Outlook",
+            "current": "weakening",
+            "changes_if": "Next 8-K guides revenue up",
+            "source_ids": ["filing:0001045810-26-000088"],
+        }
+    ]
+    final["items"][0]["reasons"][0]["significance"] = "critical"
+    (run_dir / "reports" / "final.json").write_text(json.dumps(final))
+    out, _ = validate.validate_run(run_dir)
+    d = build_digest(db, SECURITIES, SETTINGS, NOW)
+    text = report_render.render(out, m, d, as_html=False)
+    assert "🧩 Portfolio as a whole" in text and "Consumer Staples 100% (defensive)" in text
+    assert "KO $138.20/share · your $5.00 → $6.91" in text
+    assert "NVDA · WATCH | medium confidence, 3-6 months · Critical" in text
+    assert "• [Critical] The press release reported revenue" in text
+    assert "Data: prices 19 Nov · no SEC financials" in text
+    assert "• Outlook (weakening) → Next 8-K guides revenue up" in text
+    # Holdings first, then the most significant card.
+    assert text.index("KO · ") < text.index("NVDA · ")

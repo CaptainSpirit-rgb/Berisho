@@ -158,7 +158,7 @@ def build_weekly_run(
     as_of = row[0] if row and row[0] else now.astimezone(dt.UTC).date()
     week_start = as_of - dt.timedelta(days=7)
     src = Sources()
-    regime = _regime(con, bench, int(bench_cfg.get("regime_ma_days", 200)))
+    regime = _regime(con, settings)
     market = market_context(con, settings, as_of, regime, src)
 
     sectors = []
