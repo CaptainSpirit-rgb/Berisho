@@ -57,7 +57,7 @@ def add_news(con, nid, symbol, hours_ago, score):
                           sentiment_score, sentiment_label, ingested_at)
         VALUES (?, ?, ?, 'Reuters', ?, 'https://example.com/a', ?, 'x', ?)
         """,
-        [nid, symbol, t, f"{symbol} headline {nid}", score, t - dt.timedelta(days=3)],
+        [nid, symbol, t, f"NVIDIA headline {nid}", score, t - dt.timedelta(days=3)],
     )
 
 
@@ -89,10 +89,13 @@ def test_combined_message_has_digest_sentiment_and_candidates(con, monkeypatch):
     assert "+ Sales +29% over the last 12 months" in text and "! Growth slowing" in text
     assert "FICO" not in text  # only the top 5
     # Sentiment: raw tone while the baseline builds, and when signals will start.
-    assert "negative -0.60 (3 headlines, last 24h) · baseline" in text
+    raw = "\n".join(render.raw_data_text(d))
+    assert "negative -0.60 (3 headlines, last 24h) · baseline" in raw
     assert "raw FinBERT tone" in d.sentiment_note and "the first around" in d.sentiment_note
-    # Order: watchlist numbers, then sentiment, then the candidates.
-    assert text.index("NUMBERS") < text.index("NEWS SENTIMENT") < text.index("NEW CANDIDATES")
+    # The digest itself only mentions sentiment when it is flagged.
+    assert "NEWS SENTIMENT" not in text and "raw FinBERT tone" not in text
+    assert raw.index("NUMBERS") < raw.index("NEWS SENTIMENT") < raw.index("NEW CANDIDATES")
+    assert text.index("SCORECARD") < text.index("WHAT MATTERS") < text.index("NEW CANDIDATES")
 
     html = render.render_html(d, a)
     assert "<b>New candidates</b>" in html
@@ -147,9 +150,9 @@ def test_sentiment_ready_has_no_warming_note(con, monkeypatch):
             t = now - dt.timedelta(days=day, hours=k)
             con.execute(
                 "INSERT INTO news (news_id, symbol, published_at, source, headline, "
-                "sentiment_score, sentiment_label, ingested_at) VALUES (?, ?, ?, 'T', 'h', ?, "
-                "'x', ?)",
-                [f"{sym}{day}{k}", sym, t, 0.1, t],
-            ) if (sym := "AAPL") else None
+                "sentiment_score, sentiment_label, ingested_at) "
+                "VALUES (?, 'AAPL', ?, 'T', 'Apple h', 0.1, 'x', ?)",
+                [f"AAPL{day}{k}", t, t],
+            )
     d, _ = daily(con, monkeypatch)
     assert d.sentiment_note == ""

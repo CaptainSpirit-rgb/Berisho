@@ -21,6 +21,9 @@ class Security:
     name: str
     cik: int | None = None
     sector_etf: str | None = None
+    aliases: tuple[str, ...] = ()  # names used in headlines; default: from ``name``
+    peers: tuple[tuple[str, str], ...] = ()  # (symbol, name), to explain sector moves
+    analyst_house: bool = False  # a broker: its calls on other stocks aren't news about it
 
 
 def load_env() -> None:
@@ -47,6 +50,9 @@ def load_watchlist(path: Path | None = None) -> list[Security]:
             name=e.get("name", ""),
             cik=int(e["cik"]) if e.get("cik") is not None else None,
             sector_etf=e.get("sector_etf"),
+            aliases=tuple(str(a) for a in e.get("aliases") or ()),
+            peers=tuple((str(s).upper(), str(n)) for s, n in (e.get("peers") or {}).items()),
+            analyst_house=bool(e.get("analyst_house", False)),
         )
         for e in entries
     ]

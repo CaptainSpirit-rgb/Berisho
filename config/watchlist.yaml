@@ -1,24 +1,38 @@
 # Luka's starter watchlist (chosen 2026-11-20). Swap tickers freely.
 # CIK = SEC Central Index Key, used by the EDGAR collectors.
 # Verify CIKs against https://www.sec.gov/files/company_tickers.json before relying on them.
+# aliases: names a headline uses for the company (news that names none of them is ignored).
+# peers: compared on days the stock makes a big move that no filing explains.
+# analyst_house: true for a broker, so its calls on other stocks don't count as its news.
 tickers:
   - symbol: KO
     name: The Coca-Cola Company
     cik: 21344
     sector_etf: XLP
+    aliases: [Coca-Cola, CocaCola, Coke]
+    peers: {PEP: PepsiCo, KDP: Keurig Dr Pepper}
   - symbol: AAPL
     name: Apple Inc.
     cik: 320193
     sector_etf: XLK
+    aliases: [Apple, iPhone, Tim Cook]
+    peers: {MSFT: Microsoft, GOOGL: Alphabet}
   - symbol: NVDA
     name: NVIDIA Corporation
     cik: 1045810
     sector_etf: XLK
+    aliases: [Nvidia, Jensen Huang]
+    peers: {AMD: AMD, AVGO: Broadcom, MU: Micron}
   - symbol: MSFT
     name: Microsoft Corporation
     cik: 789019
     sector_etf: XLK
+    aliases: [Microsoft, Azure, Satya Nadella]
+    peers: {GOOGL: Alphabet, AMZN: Amazon, ORCL: Oracle}
   - symbol: JPM
     name: JPMorgan Chase & Co.
     cik: 19617
     sector_etf: XLF
+    aliases: [JPMorgan, JP Morgan, J.P. Morgan, Jamie Dimon]
+    peers: {BAC: Bank of America, C: Citigroup, WFC: Wells Fargo}
+    analyst_house: true

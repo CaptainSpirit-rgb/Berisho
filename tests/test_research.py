@@ -376,6 +376,32 @@ def test_command_limits_tools_and_strips_the_api_key():
     assert cmd[cmd.index("--max-turns") + 1] == "5"
     env = runner.clean_env({"ANTHROPIC_API_KEY": "sk-test", "PATH": "/bin"})
     assert "ANTHROPIC_API_KEY" not in env and env["PATH"] == "/bin"
+    assert env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] == "1"
+    cmd = runner.build_command("claude", "data/research/2026-11-20", {"effort": "medium"})
+    assert cmd[cmd.index("--effort") + 1] == "medium"
+    assert "stream-json" in cmd and "--verbose" in cmd
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="fake CLI is a shell script")
+@pytest.mark.parametrize("wrote_final", [False, True])
+def test_timed_out_run_says_how_far_it_got(tmp_path, monkeypatch, wrote_final):
+    run_dir = tmp_path / "data" / "research" / "2026-11-20"
+    (run_dir / "reports").mkdir(parents=True)
+    fake = tmp_path / "bin" / "claude"
+    fake.parent.mkdir()
+    final = "echo '{\"items\": [1]}' > reports/final.json\n" if wrote_final else ""
+    fake.write_text(
+        f'#!/bin/sh\ncd {run_dir}\necho \'{{"type": "assistant"}}\'\n'
+        f"echo '{{}}' > reports/news_filings_analyst_KO.json\n{final}exec sleep 30\n"
+    )
+    fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+    monkeypatch.setenv("PATH", f"{fake.parent}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.delenv("MARKET_INTEL_NO_AGENTS")
+    res = runner.run_agents(run_dir, tmp_path, {"timeout_minutes": 1 / 30})
+    assert res.ok is wrote_final  # a report finished just before the limit is still used
+    if not wrote_final:
+        assert "1 analyst report(s) were done" in res.reason
+    assert '"assistant"' in (run_dir / "claude_stream.jsonl").read_text()
 
 
 def test_run_agents_without_claude_installed(tmp_path, monkeypatch):

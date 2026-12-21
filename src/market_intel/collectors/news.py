@@ -24,6 +24,8 @@ import duckdb
 
 log = logging.getLogger(__name__)
 
+DEFAULT_COUNT = 100  # headlines per ticker and run; 20 covered only an hour of NVDA news
+
 # symbol -> raw yfinance news items
 NewsFetcher = Callable[[str], list[dict[str, Any]]]
 
@@ -39,7 +41,7 @@ class Headline:
     url: str | None
 
 
-def yfinance_news(symbol: str, count: int = 20) -> list[dict[str, Any]]:
+def yfinance_news(symbol: str, count: int = DEFAULT_COUNT) -> list[dict[str, Any]]:
     import yfinance as yf
 
     ticker = yf.Ticker(symbol)
@@ -116,9 +118,11 @@ def insert_headlines(con: duckdb.DuckDBPyConnection, headlines: Iterable[Headlin
 def collect_news(
     con: duckdb.DuckDBPyConnection,
     symbols: Iterable[str],
-    fetch: NewsFetcher = yfinance_news,
+    fetch: NewsFetcher | None = None,
+    count: int = DEFAULT_COUNT,
 ) -> dict[str, int]:
     """New headlines stored per symbol; -1 marks a symbol whose fetch failed."""
+    fetch = fetch or (lambda symbol: yfinance_news(symbol, count))
     results: dict[str, int] = {}
     for symbol in symbols:
         try:
@@ -129,12 +133,29 @@ def collect_news(
             continue
         parsed = [h for h in (parse_item(symbol, i) for i in items) if h]
         results[symbol] = insert_headlines(con, parsed)
+        log_fetch(con, symbol, parsed, count)
     return results
 
 
+def log_fetch(
+    con: duckdb.DuckDBPyConnection, symbol: str, headlines: list[Headline], requested: int
+) -> None:
+    """Record the time span this fetch covered. The feed is newest first, so it is complete
+    back to its oldest item; the oldest tenth is ignored in case of stray old articles."""
+    if not headlines:
+        return
+    times = sorted((h.published_at for h in headlines), reverse=True)
+    now = dt.datetime.now(dt.UTC).replace(tzinfo=None)
+    con.execute(
+        "INSERT OR REPLACE INTO news_fetches VALUES (?, ?, ?, ?, ?)",
+        [symbol, now, min(times[int(0.9 * (len(times) - 1))], now), len(headlines), requested],
+    )
+
+
 def recent_headlines(
-    con: duckdb.DuckDBPyConnection, symbols: list[str], since: dt.datetime, per_symbol: int
+    con: duckdb.DuckDBPyConnection, symbols: list[str], since: dt.datetime
 ) -> list[dict[str, Any]]:
+    """Every stored headline since ``since``, unranked; ``signals.news_quality`` picks."""
     rows = con.execute(
         """
         WITH unique_headlines AS (  -- the same story is often listed twice (two URLs)
@@ -145,10 +166,9 @@ def recent_headlines(
             ) = 1
         )
         SELECT * FROM unique_headlines
-        QUALIFY row_number() OVER (PARTITION BY symbol ORDER BY published_at DESC) <= ?
         ORDER BY symbol, published_at DESC
         """,
-        [symbols, since, per_symbol],
+        [symbols, since],
     ).fetchall()
     keys = ("symbol", "published_at", "source", "headline", "url")
     return [dict(zip(keys, r, strict=True)) for r in rows]

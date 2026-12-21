@@ -97,6 +97,17 @@ CREATE TABLE IF NOT EXISTS news (
     ingested_at  TIMESTAMP NOT NULL DEFAULT current_timestamp
 );
 
+-- One row per news fetch: how far back the feed reached. A busy ticker's feed only covers
+-- a few hours, so headline counts mean nothing without knowing the hours covered.
+CREATE TABLE IF NOT EXISTS news_fetches (
+    symbol       VARCHAR NOT NULL,
+    fetched_at   TIMESTAMP NOT NULL,
+    covered_from TIMESTAMP NOT NULL,   -- headlines are complete from here to fetched_at
+    n_items      INTEGER NOT NULL,
+    requested    INTEGER NOT NULL,
+    PRIMARY KEY (symbol, fetched_at)
+);
+
 CREATE TABLE IF NOT EXISTS macro_series (
     series_id   VARCHAR NOT NULL,      -- FRED id, e.g. DGS10
     obs_date    DATE NOT NULL,

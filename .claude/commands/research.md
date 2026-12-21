@@ -31,6 +31,8 @@ no shell commands, no other files.
    conflict, or a holding's thesis can't be judged, call the responsible specialist once
    more with one precise question: what to look at, why, and what evidence you need. It
    rewrites its report. Then stop asking; unresolved conflicts go in `disagreements`.
+   **There is a time limit.** Don't re-check the specialists' work line by line: once
+   you have read the reports and packets, write the final report straight away.
 5. Write the final report (format below) to `<run_dir>/reports/final.json`.
 6. Reply with one line: how many tickers, how many stances, anything that failed.
 
@@ -56,7 +58,8 @@ no shell commands, no other files.
   tied to a filing, a headline, the sector fund or the market. Use `quant.vs_market`
   (the stock's move minus the S&P 500's, in points) to say whether the move is
   stock-specific or market-wide. If nothing in the packet explains it, say so plainly
-  ("no filing or headline explains this move") rather than guessing.
+  ("no filing or headline explains this move") rather than guessing. Start from the
+  headline marked `likely_driver_of_move`, if any, and `quant.peers_same_day_pct`.
 - **What to watch next** must be concrete: the next earnings date
   (`upcoming.next_earnings`), price levels from `quant.stock` (50-day and 200-day
   averages, 52-week high and low), or a filing or event to read. Copy the numbers.

@@ -93,11 +93,13 @@ class _TextExtractor(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
         self._skip = 0
+        self.has_blocks = False
 
     def handle_starttag(self, tag, attrs):
         if tag in self.SKIP:
             self._skip += 1
         elif tag in self.BLOCK:
+            self.has_blocks = True
             self.parts.append("\n")
         elif tag in ("td", "th"):
             self.parts.append(" ")
@@ -110,7 +112,9 @@ class _TextExtractor(HTMLParser):
 
     def handle_data(self, data):
         if not self._skip:
-            self.parts.append(data)
+            # In HTML a line break in the source is just a space; only block tags end a
+            # line. Plain-text filings have no tags, so their line breaks are kept.
+            self.parts.append(re.sub(r"\s+", " ", data) if self.has_blocks else data)
 
 
 def html_to_text(page: str) -> str:
@@ -123,6 +127,19 @@ def html_to_text(page: str) -> str:
     text = html.unescape("".join(parser.parts))
     lines = (" ".join(line.split()) for line in text.splitlines())
     return "\n".join(line for line in lines if line)
+
+
+_FIRST_ITEM = re.compile(r"\bItem\s+\d\.\d\d", re.I)
+_SIGNATURE = re.compile(r"^\s*SIGNATURES?\s*$", re.M)
+
+
+def strip_cover(text: str) -> str:
+    """An 8-K's main document without the cover page (addresses, checkboxes, listed
+    securities) and the signature block: from the first "Item x.xx" to "SIGNATURE"."""
+    start = _FIRST_ITEM.search(text)
+    body = text[start.start() :] if start else text
+    end = _SIGNATURE.search(body)
+    return body[: end.start()] if end else body
 
 
 def pending_filings(
@@ -196,9 +213,19 @@ def documents_for(con: duckdb.DuckDBPyConnection, accession_no: str) -> list[dic
 
 
 def filing_text_lookup(con: duckdb.DuckDBPyConnection):
-    """A function accession_no -> the filing's stored text, press release first."""
+    """A function accession_no -> the filing's stored text, press release first, without
+    the 8-K cover page."""
 
     def lookup(accession_no: str) -> str:
-        return "\n".join(doc["text"] for doc in documents_for(con, accession_no))
+        return "\n".join(
+            strip_cover(doc["text"]) if (doc["doc_type"] or "").startswith("8-K") else doc["text"]
+            for doc in documents_for(con, accession_no)
+        )
 
     return lookup
+
+
+def main_text(con: duckdb.DuckDBPyConnection, accession_no: str) -> str:
+    """The text of the filing's main document only (no press-release exhibits)."""
+    docs = documents_for(con, accession_no)
+    return "\n".join(d["text"] for d in docs if (d["doc_type"] or "").startswith("8-K"))

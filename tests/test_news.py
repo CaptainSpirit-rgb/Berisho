@@ -61,11 +61,12 @@ def test_headlines_reach_the_digest(con):
     news.collect_news(con, ["NVDA", "AAPL"], lambda s: [NEW_SHAPE])
     settings = config.load_settings()
     d = digest.build_digest(con, WATCH, settings, now=NOW)
-    assert [n["symbol"] for n in d.news] == ["AAPL", "NVDA"]
+    assert [n["symbol"] for n in d.news] == []  # not about Apple; for NVDA it is the driver
+    assert d.moves["NVDA"].driver["headline"] == "Nvidia shares slide after guidance"
     a = analysis.rule_based(d, settings)
-    assert any('Latest headline: "Nvidia shares slide' in b for b in a.background if "AAPL" in b)
-    text = render.render_text(d, a)
-    assert "News (20 Nov 01:05, Reuters): Nvidia shares slide after guidance" in text
+    assert not any("Nvidia" in b for b in a.background if b.startswith("AAPL"))
+    text = " ".join(render.render_text(d, a).split())
+    assert "Likely driver (20 Nov 01:05, Reuters): Nvidia shares slide after guidance" in text
     html = render.render_html(d, a)
     assert '<a href="https://news.test/nvda-slide">Nvidia shares slide' in html
 
@@ -78,8 +79,9 @@ def test_old_headlines_are_left_out(con):
 
 
 def test_duplicate_headlines_shown_once(con):
-    dup = {"content": dict(NEW_SHAPE["content"], canonicalUrl={"url": "https://other.test/x"})}
-    news.collect_news(con, ["NVDA"], lambda s: [NEW_SHAPE, dup])
+    first = {"content": dict(NEW_SHAPE["content"], title="Nvidia sued over chip patents")}
+    dup = {"content": dict(first["content"], canonicalUrl={"url": "https://other.test/x"})}
+    news.collect_news(con, ["NVDA"], lambda s: [first, dup])
     assert con.execute("SELECT count(*) FROM news").fetchone()[0] == 2  # both stored
     d = digest.build_digest(con, WATCH, config.load_settings(), now=NOW)
     assert len(d.headlines("NVDA")) == 1

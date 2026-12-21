@@ -88,7 +88,7 @@ def test_cli_run_daily_dry_run_offline(tmp_path, monkeypatch, capsys):
         "providerPublishTime": int(dt.datetime.now(dt.UTC).timestamp()) - 3600,
     }
     monkeypatch.setattr(
-        news, "collect_news", lambda con, symbols: real_news(con, symbols, lambda s: [item])
+        news, "collect_news", lambda con, symbols, **kw: real_news(con, symbols, lambda s: [item])
     )
     monkeypatch.setattr(cli, "_research_root", lambda settings: tmp_path / "research")
     path = tmp_path / "daily.duckdb"
@@ -100,4 +100,4 @@ def test_cli_run_daily_dry_run_offline(tmp_path, monkeypatch, capsys):
     assert "analytical report couldn't be written today" in out
     for symbol in ("KO", "AAPL", "NVDA", "MSFT", "JPM"):
         assert symbol in out
-    assert "Apple unveils thing" in out
+    assert "Apple unveils thing" in " ".join(out.split())
