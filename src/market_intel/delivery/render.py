@@ -10,6 +10,7 @@ and what it cost.
 
 from __future__ import annotations
 
+import datetime as dt
 import html
 import textwrap
 
@@ -100,18 +101,26 @@ REFRESH_HINT = "market-intel run-weekly"
 
 
 def _candidates_heading(c: Candidates) -> str:
+    if c.daily:
+        return f"what changed at strong S&P 500 companies, prices to {_d(c.price_date)}"
     return f"from the weekly S&P 500 screen of {c.run_date.day} {c.run_date:%b}" + (
         f", top {len(c.picks)} of {c.total_saved}" if c.total_saved > len(c.picks) else ""
     )
 
 
-def _candidate_title(p: dict) -> str:
+def _d(day: dt.date) -> str:
+    return f"{day.day} {day:%b}"
+
+
+def _candidate_title(p: dict, n: int | None = None) -> str:
     bits = [fmt_money(p["market_cap"])] if p.get("market_cap") else []
     if p.get("sector"):
         bits.append(p["sector"])
     tags = [
         t for t, on in (("new this week", p["new"]), ("on your watchlist", p["on_watchlist"])) if on
     ]
+    if "event" in p:
+        return f"{n}. {p['ticker']} {p['name']}" + (f" ({', '.join(bits)})" if bits else "")
     return (
         f"{p['rank']}. {p['ticker']} {p['name']}"
         + (f" ({', '.join(bits)})" if bits else "")
@@ -122,13 +131,18 @@ def _candidate_title(p: dict) -> str:
 
 def _candidate_notes(p: dict) -> list[str]:
     """The top reason and the top warning: enough to decide whether to read more."""
-    notes = [f"+ {p['reasons'][0]}"] if p["reasons"] else []
+    notes = [p["event"]] if "event" in p else []
+    notes += [f"+ {p['reasons'][0]}"] if p["reasons"] else []
     if p["warnings"]:
         notes.append(f"! {p['warnings'][0]}")
     return notes
 
 
 def _candidates_footnote(c: Candidates) -> str:
+    if c.daily:
+        text = f"Also changed: {', '.join(c.more)}. " if c.more else ""
+        text += f"Still top on fundamentals: {', '.join(c.leaders)}. " if c.leaders else ""
+        return text + "A reason to look, not a buy signal; your watchlist is left out."
     if c.stale:
         return (
             f"This list is {c.age_days} days old. Run {REFRESH_HINT} to refresh it. "
@@ -138,6 +152,15 @@ def _candidates_footnote(c: Candidates) -> str:
         "Full reasons and warnings are in the weekly screen message. A screen ranks how "
         "companies look on paper; it doesn't predict prices."
     )
+
+
+def _empty_candidates_text(c: Candidates) -> str:
+    if c.daily:
+        return (
+            "No strong company outside your watchlist made an unusual move or climbed after "
+            f"results in the last {c.window_days} trading days."
+        )
+    return "The last screen saved no candidates."
 
 
 def _no_candidates_text(c: Candidates) -> str:
@@ -202,12 +225,12 @@ def candidates_text(d: Digest, width: int) -> list[str]:
     if c.run_date is None:
         out += textwrap.wrap(_no_candidates_text(c), width)
     elif not c.picks:
-        out.append("The last screen saved no candidates.")
-    for p in c.picks:
-        out += textwrap.wrap(_candidate_title(p), width, subsequent_indent="   ")
+        out += textwrap.wrap(_empty_candidates_text(c), width)
+    for n, p in enumerate(c.picks, 1):
+        out += textwrap.wrap(_candidate_title(p, n), width, subsequent_indent="   ")
         for note in _candidate_notes(p):
             out += sub.wrap(note)
-    if c.picks:
+    if c.picks or c.daily:
         out += textwrap.wrap(_candidates_footnote(c), width)
     return out
 
@@ -319,14 +342,14 @@ def candidates_html(d: Digest) -> list[str]:
         else:
             lines = [f"<b>New candidates</b> ({_e(_candidates_heading(c))})"]
             if not c.picks:
-                lines.append("The last screen saved no candidates.")
-            for p in c.picks:
-                title = _e(_candidate_title(p)).replace(
-                    f"{p['rank']}. {_e(p['ticker'])}", f"{p['rank']}. <b>{_e(p['ticker'])}</b>", 1
+                lines.append(_e(_empty_candidates_text(c)))
+            for n, p in enumerate(c.picks, 1):
+                title = _e(_candidate_title(p, n)).replace(
+                    f". {_e(p['ticker'])}", f". <b>{_e(p['ticker'])}</b>", 1
                 )
                 lines.append(title)
                 lines += [f"   {_e(n)}" for n in _candidate_notes(p)]
-            if c.picks:
+            if c.picks or c.daily:
                 lines.append(f"<i>{_e(_candidates_footnote(c))}</i>")
             blocks.append("\n".join(lines))
     return blocks

@@ -648,7 +648,7 @@ def _short_card(
 
 def _also_in_data(out: _ReportOut, d: Digest, short: bool = False) -> None:
     """What the report above doesn't say: sentiment (not in the short version), filings
-    nobody linked to, and the weekly candidates while they are fresh."""
+    nobody linked to, and the new candidates while they are fresh."""
     groups: list[list[str]] = []
     if d.sentiment and not short:
         lines = [out.bold("News sentiment") + out.esc(" (FinBERT, vs each stock's usual)")]
@@ -661,14 +661,13 @@ def _also_in_data(out: _ReportOut, d: Digest, short: bool = False) -> None:
         groups.append(lines)
     c = d.candidates
     if c is not None and (c.run_date is None or c.stale):
-        when = f"is {c.age_days} days old" if c.run_date else "hasn't run yet"
-        groups.append(
-            [
-                out.bold("New candidates:")
-                + f" the weekly screen {when}. Run {digest_render.REFRESH_HINT} to refresh it."
-            ]
-        )
-    elif c is not None and c.picks:
+        if c.daily:
+            text = f" not refreshed for {c.age_days} days, so left out (see the run log)."
+        else:
+            when = f"is {c.age_days} days old" if c.run_date else "hasn't run yet"
+            text = f" the weekly screen {when}. Run {digest_render.REFRESH_HINT} to refresh it."
+        groups.append([out.bold("New candidates:") + text])
+    elif c is not None and (c.picks or c.daily):
         if out.html:
             groups.append(digest_render.candidates_html(d)[0].split("\n"))
         else:

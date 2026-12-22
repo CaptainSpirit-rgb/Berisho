@@ -58,15 +58,24 @@ class TickerRow:
     volume_ratio: float | None = None
 
 
+DAILY_CANDIDATES_MAX_AGE_DAYS = 4  # the daily list is refreshed by every run-daily
+
+
 @dataclass
 class Candidates:
-    """The latest saved weekly screen, shown in the daily message (not re-run daily)."""
+    """The daily "what changed" list (``daily``), or the latest saved weekly screen when
+    there is no newer daily list."""
 
     run_date: dt.date | None  # None = the screener has never been run
     age_days: int = 0
     stale: bool = False  # older than digest.candidates_max_age_days
     picks: list[dict[str, Any]] = field(default_factory=list)  # best first
     total_saved: int = 0
+    daily: bool = False
+    price_date: dt.date | None = None
+    window_days: int = 5
+    more: list[str] = field(default_factory=list)  # changed too, but not shown
+    leaders: list[str] = field(default_factory=list)  # top of the long-term screen
 
 
 @dataclass
@@ -503,15 +512,52 @@ def _sentiment_note(
     )
 
 
+def _daily_candidates(
+    con: duckdb.DuckDBPyConnection, weekly: dt.date | None, watchlist: list[str], now: dt.datetime
+) -> Candidates | None:
+    from market_intel.screener.changes import describe
+
+    try:
+        row = con.execute(
+            "SELECT run_date, price_date, payload FROM screen_daily ORDER BY run_date DESC LIMIT 1"
+        ).fetchone()
+    except duckdb.CatalogException:  # a database from before the daily list
+        return None
+    if row is None or (weekly and weekly > row[0]):
+        return None
+    run_date, price_date, payload = row[0], row[1], json.loads(row[2])
+    age = (now.astimezone(dt.UTC).date() - run_date).days
+    picks = [
+        {
+            **c,
+            "event": describe(c, payload["ranked"]),
+            "new": c["date"] == str(price_date),
+            "on_watchlist": c["ticker"] in watchlist,
+        }
+        for c in payload["changes"]
+    ]
+    return Candidates(
+        run_date=run_date,
+        age_days=age,
+        stale=age > DAILY_CANDIDATES_MAX_AGE_DAYS,
+        picks=picks,
+        total_saved=len(picks) + len(payload["more"]),
+        daily=True,
+        price_date=price_date,
+        window_days=payload["window_days"],
+        more=payload["more"],
+        leaders=payload["leaders"],
+    )
+
+
 def latest_candidates(
     con: duckdb.DuckDBPyConnection,
     watchlist: list[str],
     settings: dict[str, Any],
     now: dt.datetime,
 ) -> Candidates | None:
-    """The newest saved screen from ``screen_results``. The screener runs weekly
-    (`run-weekly`); the daily message reuses its last list instead of re-running it.
-    ``run_date`` is None when no screen has been saved yet."""
+    """The daily "what changed" list, or the newest weekly screen from ``screen_results``
+    if that is more recent. ``run_date`` is None when neither has been saved yet."""
     exists = con.execute(
         "SELECT count(*) FROM information_schema.tables WHERE table_name = 'screen_results'"
     ).fetchone()[0]
@@ -521,6 +567,9 @@ def latest_candidates(
     top_n = int(dig.get("candidates_top_n", 5))
     max_age = int(dig.get("candidates_max_age_days", 10))
     run_date = con.execute("SELECT max(run_date) FROM screen_results").fetchone()[0]
+    daily = _daily_candidates(con, run_date, watchlist, now)
+    if daily:
+        return daily
     if run_date is None:
         return Candidates(run_date=None)
     prev = con.execute(

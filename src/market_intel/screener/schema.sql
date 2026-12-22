@@ -35,6 +35,33 @@ CREATE TABLE IF NOT EXISTS xbrl_facts (
     PRIMARY KEY (cik, metric, concept, period_end, duration_days, accession_no)
 );
 
+-- Stock splits from Yahoo. Yahoo restates old prices for a split but SEC share counts stay as
+-- filed, so counts filed before ex_date are multiplied by the ratio (metrics.split_factors).
+CREATE TABLE IF NOT EXISTS stock_splits (
+    symbol  VARCHAR NOT NULL,
+    ex_date DATE NOT NULL,
+    ratio   DOUBLE NOT NULL,           -- new shares per old share, 8.0 for an 8-for-1
+    PRIMARY KEY (symbol, ex_date)
+);
+
+-- New 10-Qs and 10-Ks of universe companies, from SEC's daily list of all filings, and
+-- the days whose list has been read. Says whose financials to fetch again.
+CREATE TABLE IF NOT EXISTS screen_reports (
+    accession_no VARCHAR PRIMARY KEY,
+    cik          BIGINT NOT NULL,
+    form_type    VARCHAR NOT NULL,
+    filed_date   DATE NOT NULL
+);
+CREATE TABLE IF NOT EXISTS screen_index_days (day DATE PRIMARY KEY);
+
+-- The daily "what changed" list (screener/changes.py), one row per day.
+CREATE TABLE IF NOT EXISTS screen_daily (
+    run_date   DATE PRIMARY KEY,
+    price_date DATE NOT NULL,          -- last full trading day used
+    payload    JSON NOT NULL,          -- changes, leaders and counts, as shown
+    created_at TIMESTAMP NOT NULL DEFAULT current_timestamp
+);
+
 -- Output of each weekly screen: the ranked candidates and why they ranked.
 CREATE TABLE IF NOT EXISTS screen_results (
     run_date   DATE NOT NULL,

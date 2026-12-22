@@ -33,6 +33,8 @@ No web, no shell commands, no subagents, no other files.
    scored calls, say the sample is too small to judge.
 6. **candidates**: up to 3 from `candidates.picks` (or the watchlist) worth reading
    about this week, each with why (`text`, citing the screen) and one `check_next`.
+   `event` says what just happened to the company: lead with it, and never present a
+   spike as a buy signal.
    Skip this when there are no picks.
 7. **next_week**: concrete things to watch: earnings dates (`upcoming_earnings`), price
    levels from `stocks[].price`, open questions from the week.
