@@ -16,7 +16,9 @@ vote of several free indicators, each +1 (bullish), 0 (neutral) or -1 (bearish):
   weekly screener's prices, else skipped)
 
 Net score = sum of votes / indicators available. BULL at +0.33 or more, BEAR at -0.33 or
-less, otherwise MIXED. The thesis rule's answer is kept alongside (``thesis_rule``).
+less, otherwise MIXED. The thesis rule's answer is kept alongside (``thesis_rule``), and
+the call is also MIXED when the two contradict each other (the vote says BULL with SPY
+under its 200-day average, or BEAR with SPY above it); ``vote_regime`` keeps the vote's.
 ``regime.method: thesis`` in settings goes back to the single rule.
 """
 
@@ -260,8 +262,12 @@ def assess(
     net = score / len(ind)
     need = float(cfg["min_net_score"])
     regime = "bull" if net >= need else "bear" if net <= -need else "mixed"
+    vote_regime = regime
+    if regime != "mixed" and regime != thesis:
+        regime = "mixed"  # the signals disagree: don't let the vote hide it
     out.update(
         regime=regime,
+        vote_regime=vote_regime,
         method="multi",
         score=score,
         indicators_used=len(ind),
@@ -288,4 +294,7 @@ def describe(r: dict[str, Any] | None) -> str:
         f"{votes.count(1)} bullish, {votes.count(-1)} bearish, {votes.count(0)} neutral "
         f"of {len(votes)}"
     )
+    vote = r.get("vote_regime", r["regime"])
+    if vote != r["regime"]:
+        counts = f"signals disagree: vote {vote.upper()}, {counts}"
     return f"{r['regime'].upper()} ({counts}; {where}, thesis rule {r['thesis_rule'].upper()})"

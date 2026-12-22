@@ -349,7 +349,7 @@ def _check_claim(
             reason, stated = insider_count_problem(text, ctx.insiders)
             good = _cite_all_insiders(good, stated, ctx)
         # What to watch and what would change the view are about the future, not a source.
-        if not reason and not re.search(r"watch_next|change_view", where):
+        if not reason and not re.search(r"watch_next|next_check|change_view", where):
             fixed, reason = check_source_match(text, good, ctx)
             if not reason and fixed != good:
                 res.add(where, "source corrected", was=good, now=fixed, text=text)
@@ -436,6 +436,11 @@ def _confidence_cap(ctx: Context) -> tuple[str, str] | None:
     f = ctx.freshness or {}
     fin = (f.get("financials") or {}).get("status")
     prices = (f.get("prices") or {}).get("status")
+    if fin == "outdated":
+        newer = f["financials"].get("newer_report")
+        if newer:
+            return "low", f"the {newer['form']} filed {newer['filed']} isn't in the numbers yet"
+        return "low", f"financials are {f['financials'].get('age_days')} days old"
     if prices in ("behind", "missing"):
         return "medium", f"prices {prices}"
     if fin in ("stale", "missing"):
@@ -468,6 +473,22 @@ def validate_specialist(
     return out
 
 
+# The decision desk compares and prioritizes; whether to buy or sell is Luka's call.
+_TRADE = re.compile(
+    r"^\W*(?:consider(?:ing)?\s+|start\s+)?(?:buy|sell|trim|add|reduce|exit)(?:ing|ming)?\b", re.I
+)
+
+
+def _next_check(raw: Any, ctx: Context, res: Result, where: str) -> dict[str, Any] | None:
+    if not isinstance(raw, dict):
+        return None
+    if _TRADE.search(str(raw.get("text") or "")):
+        res.add(where, "removed: a trade instruction, not a check", text=raw.get("text"))
+        return None
+    cleaned = _claims([raw], "text", ctx, res, where)
+    return cleaned[0] if cleaned else None
+
+
 def validate_item(
     item: dict[str, Any], ctx: Context, held: bool, rules: dict[str, Any], res: Result, where: str
 ) -> dict[str, Any]:
@@ -484,6 +505,7 @@ def validate_item(
         if move:
             res.add(f"{where}.move", "move must be {text, source_ids}; removed")
     out["watch_next"] = _claims(item.get("watch_next"), "text", ctx, res, f"{where}.watch_next")
+    out["next_check"] = _next_check(item.get("next_check"), ctx, res, f"{where}.next_check")
     out["reasons"] = _significance(
         _claims(item.get("reasons"), "text", ctx, res, f"{where}.reasons"), res, f"{where}.reasons"
     )
@@ -547,6 +569,8 @@ def validate_item(
         why = None
         if stance not in allowed:
             why = f"'{stance}' is not allowed here (allowed: {', '.join(allowed)})"
+        elif cap and cap[0] == "low":
+            why = cap[1]
         elif CONFIDENCE.index(conf) < CONFIDENCE.index(rules["stance_min_confidence"]):
             why = f"confidence {conf} is below {rules['stance_min_confidence']}"
         else:
@@ -680,6 +704,7 @@ def validate_run(run_dir: Path) -> tuple[dict[str, Any] | None, dict[str, Any]]:
                     for c in (
                         ([cleaned["move"]] if cleaned.get("move") else [])
                         + cleaned["watch_next"]
+                        + ([cleaned["next_check"]] if cleaned.get("next_check") else [])
                         + cleaned["reasons"]
                         + cleaned["bull"]
                         + cleaned["bear"]

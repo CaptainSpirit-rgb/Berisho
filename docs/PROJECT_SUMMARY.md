@@ -50,7 +50,8 @@ All of the following is merged into `main` unless noted.
 | 12 | Research desk Stage 1: research packets, Claude Code agents (subscription), validator, stances | #14 |
 | 13 | Data problems block (stale prices, old app copy, failed collectors) | #15 |
 | 14 | **Daily analytical report** (brief, market line, thesis checks, one card per stock, raw data last) and **Sunday deep dive** with a stance scorecard; next earnings dates | #16-#18 |
-| 15 | Review fixes: HOLD/REVIEW/WATCH/INSUFFICIENT EVIDENCE stances, thesis vocabulary, significance tags, portfolio section, data freshness, "what would change the view" table, insider 10b5-1 and % of holdings, multi-indicator regime | **open** |
+| 15 | Review fixes: HOLD/REVIEW/WATCH/INSUFFICIENT EVIDENCE stances, thesis vocabulary, significance tags, portfolio section, data freshness, "what would change the view" table, insider 10b5-1 and % of holdings, multi-indicator regime | #19 |
+| 16 | Decision desk (stance vs the S&P 500, next check), no stance on outdated financials, MIXED regime when signals disagree, concentration first, overlap by sector and theme | **open** |
 
 ### How the pieces fit
 
@@ -69,7 +70,7 @@ Weekly: S&P 500 screener + market overview ─► Telegram     (16:33 Tbilisi, w
 - **Prices:** daily bars for the watchlist and SPY from yfinance (~400 days so the 200-day average works).
 - **SEC EDGAR:** new filings (8-K, 10-Q/10-K, 13D/13G), Form 4 insider trades, and the text of recent 8-Ks and press releases.
 - **News:** latest Yahoo Finance headlines per stock (free, about 10 per ticker).
-- **Market regime:** BULL, BEAR or MIXED from a vote of six free indicators (SPY vs its 200-day average with a ±2% band, 50/200 cross, 200-day slope, VIX, HYG vs IEF, S&P 500 breadth). The thesis rule (SPY above/below its 200-day) is shown alongside.
+- **Market regime:** BULL, BEAR or MIXED from a vote of six free indicators (SPY vs its 200-day average with a ±2% band, 50/200 cross, 200-day slope, VIX, HYG vs IEF, S&P 500 breadth), and MIXED when the vote contradicts the thesis rule. The thesis rule (SPY above/below its 200-day) is shown alongside.
 - **Signals:** price gaps, volume spikes, fresh 8-Ks, 13D filings, insider cluster buys. Thresholds live in `config/settings.yaml`.
 - **Sentiment (FinBERT):** scores each headline on Luka's PC. Signals are a *shift from the stock's own 60-day baseline* (z ≥ 2) and a *news volume spike* (≥ 3× the normal hourly rate, over hours the feed covered), halved in bear markets. Only headlines about the company count. Each stock needs 20 days of history before it can raise a signal.
 - **Digest:** Today in brief → What matters (what happened, why, bull/bear case, what to check) → Background → numbers, filings, insiders. Times shown in Tbilisi time.

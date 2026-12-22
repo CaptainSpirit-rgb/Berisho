@@ -59,7 +59,11 @@ def research_settings(settings: dict[str, Any]) -> dict[str, Any]:
         "max_chars_per_document": 20000,
         "fetch_fundamentals": True,
         "stance": {"min_confidence": "medium", "min_independent_sources": 2},
-        "freshness": {"financials_aging_days": 100, "financials_stale_days": 135},
+        "freshness": {
+            "financials_aging_days": 100,
+            "financials_stale_days": 135,
+            "financials_outdated_days": 200,
+        },
     }
     user = settings.get("research") or {}
     cfg.update({k: v for k, v in user.items() if k != "stance"})
@@ -726,11 +730,13 @@ def build_packet(
     src = Sources()
 
     quant = _quant(con, sec, d, bench, as_of, src)
+    from market_intel.research.compare import compare_with_index
     from market_intel.research.market import market_context, move_vs_market
 
     mkt = market_context(con, settings, as_of, d.regime, src)
     quant["market_indexes"] = mkt["indexes"]
     quant["vs_market"] = move_vs_market(quant.get("stock"), mkt)
+    quant["past_year_vs_index"] = compare_with_index(con, sec.symbol, bench, as_of)
     close = (quant.get("stock") or {}).get("last_close")
     filings = _filings(
         con,
@@ -797,9 +803,28 @@ def _latest(dates: list[Any]) -> str | None:
     return max(vals) if vals else None
 
 
+def _newer_report(packet: dict[str, Any], period_end: str | None) -> dict[str, Any] | None:
+    """A 10-Q/10-K in the packet's filings about a later period than the stored numbers (or
+    any, when no numbers are stored): the company has reported, but we can't see it."""
+    after = None
+    if period_end:  # fiscal period ends are reported a few days apart
+        after = str(dt.date.fromisoformat(str(period_end)) + dt.timedelta(days=12))
+    for f in packet.get("filings") or []:  # newest first
+        period = f.get("period_of_report")
+        if str(f.get("form")).startswith("10-") and period and (not after or period > after):
+            return {
+                "form": f["form"],
+                "period": period,
+                "filed": str(f.get("accepted_utc"))[:10],
+                "source_id": f.get("source_id"),
+            }
+    return None
+
+
 def data_freshness(packet: dict[str, Any], as_of: dt.date, cfg: dict[str, Any]) -> dict:
     """How old each kind of data is, with one status the report shows on every card.
-    Stale or missing financials cap the card's confidence at medium (validator)."""
+    Stale or missing financials cap the card's confidence at medium; outdated ones (a newer
+    report is out but its numbers aren't loaded, or far too old) at low (validator)."""
     stock = (packet.get("quant") or {}).get("stock") or {}
     last = stock.get("last_close_date")
     prices = {"last_close_date": last}
@@ -820,11 +845,24 @@ def data_freshness(packet: dict[str, Any], as_of: dt.date, cfg: dict[str, Any]) 
             if age > int(cfg["financials_aging_days"])
             else "fresh"
         )
+        if age > int(cfg.get("financials_outdated_days", 200)):
+            status = "outdated"
         fin = {"period_end": f.get("period_end"), "age_days": age, "status": status}
+    newer = _newer_report(packet, fin.get("period_end"))
+    if newer:
+        fin.update(status="outdated", newer_report=newer)
     filings = packet.get("filings") or []
     news = packet.get("news") or []
     trades = (packet.get("insiders") or {}).get("largest_recent") or []
-    rank = {"missing": 3, "stale": 2, "behind": 2, "aging": 1, "fresh": 0, "current": 0}
+    rank = {
+        "missing": 3,
+        "outdated": 3,
+        "stale": 2,
+        "behind": 2,
+        "aging": 1,
+        "fresh": 0,
+        "current": 0,
+    }
     worst = max(prices["status"], fin["status"], key=lambda s: rank[s])
     return {
         "prices": prices,
@@ -832,10 +870,12 @@ def data_freshness(packet: dict[str, Any], as_of: dt.date, cfg: dict[str, Any]) 
         "latest_filing": _latest([x.get("accepted_utc") for x in filings]),
         "latest_headline": _latest([x.get("published_utc") for x in news]),
         "latest_insider_trade": _latest([x.get("date") for x in trades]),
-        "overall": {0: "fresh", 1: "aging", 2: "stale", 3: "missing"}[rank[worst]],
+        "overall": worst if rank[worst] == 3 else {0: "fresh", 1: "aging", 2: "stale"}[rank[worst]],
         "note": f"Financials: fresh up to {cfg['financials_aging_days']} days after the "
         f"period end, stale after {cfg['financials_stale_days']} (a newer quarter should be "
-        "out). Stale or missing financials: confidence at most medium.",
+        "out). Stale or missing: confidence at most medium. Outdated (newer_report is filed "
+        "but its numbers aren't loaded, or older than "
+        f"{cfg.get('financials_outdated_days', 200)} days): low, so no stance.",
     }
 
 
@@ -952,6 +992,7 @@ def build_run(
                 "held": pick.held,
                 "reasons": pick.reasons,
                 "packet": f"packets/{pick.symbol}.json",
+                "past_year_vs_index": packet["quant"]["past_year_vs_index"],
                 # Light cards are written by the CIO alone: no specialist reports expected.
                 "reports": {a: f"reports/{a}_{pick.symbol}.json" for a in AGENTS}
                 if pick.depth == "full"

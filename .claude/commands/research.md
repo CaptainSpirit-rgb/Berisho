@@ -53,6 +53,8 @@ no shell commands, no other files.
 - **Data freshness** (`data_freshness` in each packet): if financials are `aging`,
   `stale` or `missing`, or prices are `behind`, say so and lower your confidence. The
   validator caps confidence at medium for stale/missing financials or lagging prices.
+  `outdated` (a newer 10-Q/10-K is filed but its numbers aren't loaded, or they are very
+  old) caps it at low, so no stance: use `insufficient_evidence` and say which report.
 - **Significance:** tag every reason `critical` (could change the thesis), `high`
   (material fundamental or financial development), `moderate` (relevant, not
   thesis-changing) or `low` (routine move, background). Lead with the most significant;
@@ -67,8 +69,8 @@ no shell commands, no other files.
   e.g. "expected it to grow": is revenue/earnings growth holding up, and is the stock
   beating the S&P 500 since the buy date (`holding.vs_benchmark_pts`)?
 - The market regime (`quant.market_regime`) is context: a vote of several indicators
-  (`indicators`, each +1/0/-1), `bull`, `bear` or `mixed`. In a bear market give less
-  weight to news sentiment; `mixed` is a neutral backdrop. Point out contradictions
+  (`indicators`, each +1/0/-1), `bull`, `bear` or `mixed` (also
+  when the vote and the 200-day rule disagree). In a bear market give less weight to news sentiment; `mixed` is a neutral backdrop. Point out contradictions
   between layers (strong company in a weak market, weak company riding momentum)
   rather than forcing one bullish or bearish story.
 - **Insider trades:** use `insiders.sellers_detail`: how many insiders, the share of
@@ -86,7 +88,14 @@ no shell commands, no other files.
 - **Portfolio as a whole** (`portfolio_note`, holdings only): use `portfolio.exposure`
   in index.json (sector and growth/defensive split, themes, correlations, contribution
   to return, watchlist names that would add the same risk). Say what the holdings mean
-  together and the shared risks; facts only, never what to buy, sell or resize.
+  together and the shared risks; facts only, never what to buy, sell or resize. The report
+  already prints the concentration: don't repeat it. Low correlation doesn't offset having
+  most of the money in one company, and same-sector stocks are not different risks.
+- **Decision desk** (`next_check`, every ticker, light cards too): the one thing to verify
+  that would most change whether this stock deserves its place over simply owning the S&P 500
+  (`quant.past_year_vs_index`). At most 15 words, checkable, with `source_ids`, and not
+  repeated in `watch_next`. A check, never a trade: no buy, add, trim or sell. A past
+  return is context, not a reason to expect more of it.
 - **Explain the move.** For every stock, say what moved and the most likely reason,
   tied to a filing, a headline, the sector fund or the market. Use `quant.vs_market`
   (the stock's move minus the S&P 500's, in points) to say whether the move is
@@ -151,6 +160,7 @@ Write only this JSON. The numbers in the example are placeholders.
       "what_happened": "1-2 sentences.",
       "move": {"text": "What moved and the likely reason; stock-specific or market-wide (quant.vs_market).", "source_ids": ["prices:KO", "prices:SPY"]},
       "watch_next": [{"text": "Earnings on 2027-02-10; the 200-day average at 64.10", "source_ids": ["calendar:KO", "prices:KO"]}],
+      "next_check": {"text": "Whether operating margin recovers in the February results", "source_ids": ["xbrl:KO:2026-09-26"]},
       "reasons": [{"text": "Why this matters, one point", "significance": "high", "source_ids": ["xbrl:KO:2026-09-26"]}],
       "trend": {"text": "Price vs 50/200-day averages, 3-month vs S&P 500 and sector, earnings/margin trend", "source_ids": ["prices:KO", "xbrl:KO:2026-09-26"]},
       "bull": [{"text": "...", "source_ids": ["..."]}],
@@ -172,7 +182,7 @@ Write only this JSON. The numbers in the example are placeholders.
 
 One item per ticker in `index.json`, full-depth tickers first. Set `thesis_check` to
 null for stocks Luka doesn't own. Light-depth items can be short (headline, move,
-watch_next, thesis check and one change_view row for holdings, stance).
+next_check, watch_next, thesis check and one change_view row for holdings, stance).
 
 `market_context` cites the ids in `index.json` → `market.sources`. Every other claim
 cites ids from that ticker's packet (each packet also lists `prices:SPY` and

@@ -86,28 +86,34 @@ explains it, the digest first looks for a headline that names the move and its c
 Claude's read first, the numbers behind it last.
 
 1. **In brief**: three lines: what changed, what matters, does anything need your attention.
-2. **Market**: S&P 500 and Nasdaq 100 today and over 5 days, plus the regime, so you can
+2. **Portfolio as a whole**: concentration first ("KO is 76% of your money"), then each
+   holding's contribution to the return, sector and growth/defensive split, themes (big
+   tech and AI), how the holdings move together, and which watchlist names would add more
+   of the same risk (same sector, same theme or correlated prices). Facts only.
+3. **Decision desk**: a small table with every stock's stance next to its past-year return,
+   lead over the S&P 500 and largest fall (price only), then one thing to check per stock,
+   most urgent first. It compares and prioritizes; it never says buy or trim.
+4. **Market**: S&P 500 and Nasdaq 100 today and over 5 days, plus the regime, so you can
    tell a stock-specific move from a market-wide one. The regime is a vote of trend
    (SPY vs its 200-day average, neutral within ±2%), the 50/200-day cross, the 200-day
-   slope, VIX, high-yield vs Treasuries and S&P 500 breadth: BULL, BEAR or MIXED. The
+   slope, VIX, high-yield vs Treasuries and S&P 500 breadth: BULL, BEAR or MIXED (also
+   when the vote and the thesis rule contradict each other). The
    thesis rule's answer is shown next to it (`regime.method: thesis` brings it back).
-3. **Your holdings: thesis check**: share price and what your money is worth
+5. **Your holdings: thesis check**: share price and what your money is worth
    ("$97.40/share · your $5.00 → $6.91"), and each position against your reason for
    owning it: 🟢 strengthening / intact, 🟡 weakening, 🔴 broken, ⚪ insufficient evidence.
-4. **Portfolio as a whole**: each holding's contribution to the return, sector and
-   growth/defensive split, themes (big tech and AI), how the holdings move together,
-   and which watchlist names would add more of the same risk. Facts only.
-5. **Stock by stock**: holdings first, then by significance. Header: stance | confidence
+6. **Stock by stock**: holdings first, then by significance. Header: stance | confidence
    (HOLD, REVIEW, WATCH or INSUFFICIENT EVIDENCE; confidence is separate). Then the
    price line, a data line (prices date, financials period and age: fresh, aging or
-   stale; stale financials cap confidence at medium), what moved and why, reasons
+   stale; stale financials cap confidence at medium. Outdated ones, older than 200 days or
+   with a newer 10-Q/10-K filed but not loaded, mean low confidence and no stance), what moved and why, reasons
    tagged when Critical or High, bull/bear, what to watch next and a
    "what would change the view" table (evidence, current read, what would change it).
    Insider selling shows the share of each insider's holdings sold and whether it was a
    pre-scheduled 10b5-1 plan, and says when they only sold shares from options they had
    just exercised (their stake didn't shrink). Sources are short links after each claim
    ("KO 10-Q"); the console version is Markdown with the addresses listed at the end.
-6. **Also in the data**: only what the cards don't say: news sentiment, filings no card
+7. **Also in the data**: only what the cards don't say: news sentiment, filings no card
    links to and the weekly candidates while they are fresh. Folded up in Telegram.
    (`report.raw_data: full` shows the digest's whole reference block, `off` leaves it out.)
 

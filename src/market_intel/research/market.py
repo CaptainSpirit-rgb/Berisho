@@ -112,6 +112,7 @@ def regime_block(r: dict[str, Any], source_id: str) -> dict[str, Any]:
     }
     if r.get("method") == "multi":
         out["thesis_rule"] = r["thesis_rule"]
+        out["vote_regime"] = r["vote_regime"]
         out["score"] = r["score"]
         out["indicators"] = [
             {"name": i["name"], "vote": i["vote"], "value": i["value"], "detail": i["detail"]}
@@ -119,7 +120,8 @@ def regime_block(r: dict[str, Any], source_id: str) -> dict[str, Any]:
         ]
         out["note"] = (
             "Each indicator votes +1 bullish, 0 neutral, -1 bearish. MIXED = no clear "
-            "majority: treat the market as a neutral backdrop."
+            "majority, or the vote (vote_regime) contradicts the thesis rule: "
+            "treat the market as a neutral backdrop."
         )
     return out
 
