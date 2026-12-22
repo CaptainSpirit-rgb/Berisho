@@ -186,18 +186,29 @@ def test_render_report_order_and_raw_data(run, db):
         text.index("🌍 Market"),
         text.index("Stock by stock"),
         text.index("NVDA · INSUFFICIENT EVIDENCE"),
-        text.index("RAW DATA"),
-        text.index("NUMBERS"),
+        text.index("Also in the data"),
+        text.index("**Links**"),
     ]
     assert order == sorted(order)
-    assert "What changed: NVDA fell 14.0%" in text
-    assert "125.50 -14.0% today, -23.0% 5d (market -0.7%)" in text
-    assert "Move: Down 14.0%" in text and "Watch next" in text
+    assert "**What changed:** NVDA fell 14.0%" in text
+    assert "125.50 -14.0% today, -23.0% 5d (market -0.7%) · volume 2.4x usual" in text
+    assert "**Move:** Down 14.0%" in text and "\n\n**Watch next:**" in text
+    assert "after the 8-K ([NVDA 8-K, 17 Nov])" in text
+    assert f"[NVDA 8-K, 17 Nov]: {scenario.NVDA_8K}" in text
+    # The body has no bare addresses, no numbers table and no filing it already linked to.
+    body = text[: text.index("**Links**")]
+    assert "http" not in body and "NUMBERS" not in body
+    other = body[body.index("Also in the data") :]
+    assert "JPM 8-K" in other and "NVDA 8-K" not in other
     assert "you decide" in text
     html = report_render.render(final, m, d, as_html=True)
-    assert "<b>📎 Raw data</b>" in html and "<i>Fell after results</i>" in html
+    assert "<b>📎 Also in the data</b>" in html and "<i>Fell after results</i>" in html
+    assert "<blockquote expandable><b>Other filings</b>" in html and "[1]" not in html
+    assert f'<a href="{scenario.NVDA_8K}">NVDA 8-K, 17 Nov</a>' in html
+    full = report_render.render(final, m, d, as_html=False, raw_data="full")
+    assert "RAW DATA" in full and "NUMBERS" in full and "Also in the data" not in full
     no_raw = report_render.render(final, m, d, as_html=False, raw_data="off")
-    assert "RAW DATA" not in no_raw
+    assert "RAW DATA" not in no_raw and "Also in the data" not in no_raw
 
 
 def test_render_holdings_thesis_section(run, db):
@@ -229,7 +240,7 @@ def test_render_holdings_thesis_section(run, db):
     assert "Your holdings: thesis check" in text
     assert (
         '"iPhone 18 lifts it" → WEAKENING' in text
-        and "🟡 AAPL $342.50/share · your $2.00 → $2.03" in text
+        and "🟡 **AAPL** $342.50/share · your $2.00 → $2.03" in text
     )
 
 
@@ -269,7 +280,7 @@ def test_report_command_dry_run(tmp_path, monkeypatch, capsys):
     rc = cli.main(["report", "--dry-run", "--no-fetch", "--db", str(path)])
     out = capsys.readouterr().out
     assert rc == 0, out
-    assert "Daily report" in out and "What matters:" in out and "RAW DATA" in out
+    assert "Daily report" in out and "What matters:" in out and "Also in the data" in out
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="fake CLI is a shell script")

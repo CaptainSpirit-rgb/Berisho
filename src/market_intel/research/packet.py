@@ -384,7 +384,9 @@ def _filings(
     return out
 
 
-def _insiders(con, symbol: str, since: dt.date, src: Sources) -> dict[str, Any]:
+def _insiders(
+    con, symbol: str, since: dt.date, src: Sources, cik: int | None = None
+) -> dict[str, Any]:
     rows = con.execute(
         """
         SELECT accession_no, line_no, insider_name, insider_title, transaction_date,
@@ -395,6 +397,23 @@ def _insiders(con, symbol: str, since: dt.date, src: Sources) -> dict[str, Any]:
         """,
         [symbol, since],
     ).fetchall()
+    # Shares each filing got from exercising options (code M). Selling those straight away is
+    # a routine way to cash in pay: the insider's own stake doesn't shrink.
+    exercised = dict(
+        con.execute(
+            """
+            SELECT accession_no, sum(shares) FROM insider_transactions
+            WHERE symbol = ? AND transaction_date >= ? AND transaction_code = 'M'
+              AND coalesce(acquired_disposed, 'A') = 'A' AND coalesce(ownership, 'D') <> 'I'
+            GROUP BY accession_no
+            """,
+            [symbol, since],
+        ).fetchall()
+    )
+    direct_sold: dict[str, float] = {}  # per filing
+    for acc, _, _, _, _, code, shares, _, _, _, own in rows:
+        if code == "S" and own != "I":
+            direct_sold[acc] = direct_sold.get(acc, 0.0) + (shares or 0)
     trades = []
     buy_value = sell_value = planned_value = 0.0
     buyers, sellers = set(), set()
@@ -420,6 +439,7 @@ def _insiders(con, symbol: str, since: dt.date, src: Sources) -> dict[str, Any]:
                     "under_10b5_1_plan": [],
                     "_direct_after": None,
                     "_direct_sold": 0.0,
+                    "_filings": set(),
                 },
             )
             p["sales"] += 1
@@ -428,13 +448,18 @@ def _insiders(con, symbol: str, since: dt.date, src: Sources) -> dict[str, Any]:
             p["under_10b5_1_plan"].append(plan)
             if own != "I":
                 p["_direct_sold"] += shares or 0
+                p["_filings"].add(acc)
                 if p["_direct_after"] is None and after is not None:
                     p["_direct_after"] = (
                         after  # rows are newest first: holdings after the last sale
                     )
         pct = (
             100 * shares / (shares + after)
-            if code == "S" and shares and after is not None and own != "I"
+            if code == "S"
+            and shares
+            and after is not None
+            and own != "I"
+            and not exercised.get(acc)  # misleading when the shares were just exercised
             else None
         )
         if len(trades) < 15:
@@ -458,12 +483,20 @@ def _insiders(con, symbol: str, since: dt.date, src: Sources) -> dict[str, Any]:
                 "value_usd": _r(value, 0),
                 "under_10b5_1_plan": _plan_label(plan),
             }
+            if code == "S" and own != "I" and exercised.get(acc):
+                trade["options_exercised_in_same_filing"] = _r(exercised[acc], 0)
             if pct is not None:
                 trade["pct_of_direct_holdings_sold"] = _r(pct, 1)
             trades.append(trade)
     sellers_out = []
     for p in sorted(people.values(), key=lambda x: -x["value_usd"]):
         after, sold = p.pop("_direct_after"), p.pop("_direct_sold")
+        # Sales covered by options exercised in the same filing, filing by filing.
+        covered = sum(min(direct_sold[a], exercised.get(a) or 0.0) for a in p.pop("_filings"))
+        net = max(0.0, sold - covered)
+        p["sold_shares_from_option_exercises"] = (
+            "none" if not covered else "all" if net < 1 and sold >= p["shares_sold"] - 1 else "some"
+        )
         flags = p.pop("under_10b5_1_plan")
         p["shares_sold"] = _r(p["shares_sold"], 0)
         p["value_usd"] = _r(p["value_usd"], 0)
@@ -477,29 +510,85 @@ def _insiders(con, symbol: str, since: dt.date, src: Sources) -> dict[str, Any]:
             else "some"
         )
         if after is not None and sold:
-            p["pct_of_direct_holdings_sold"] = _r(100 * sold / (sold + after), 1)
+            p["pct_of_direct_holdings_sold"] = _r(100 * net / (net + after), 1)
             p["direct_shares_left"] = _r(after, 0)
         sellers_out.append(p)
+    # One citable source for statements about all the sellers ("4 of 5 insiders..."), which
+    # no single Form 4 supports.
+    summary_id = None
+    if rows:
+        summary_id = src.add(
+            f"insiders:{symbol}",
+            "insider_summary",
+            f"{symbol} insider trades since {since} (all Form 4 filings)",
+            url="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany"
+            f"&CIK={cik:010d}&type=4&owner=include&count=40"
+            if cik
+            else None,
+            date=rows[0][4],
+            group=f"insiders:{symbol}",
+        )
+    plans = [p["under_10b5_1_plan"] for p in sellers_out]
     return {
+        "source_id": summary_id,
         "window_days_from": str(since),
         "open_market_buyers": len(buyers),
         "buy_value_usd": _r(buy_value, 0),
         "sellers": len(sellers),
+        "sellers_by_10b5_1_plan": {k: plans.count(k) for k in ("all", "some", "none", "unknown")},
+        "sellers_only_selling_exercised_options": sum(
+            p["sold_shares_from_option_exercises"] == "all" for p in sellers_out
+        ),
+        "sale_filings": len({r[0] for r in rows if r[5] == "S"}),
         "sell_value_usd": _r(sell_value, 0),
         "sell_value_under_10b5_1_plans_usd": _r(planned_value, 0),
         "sellers_detail": sellers_out,
         "largest_recent": trades,
         "note": "Sales are weak evidence on their own (taxes, planned programs); "
         "open-market buys are stronger. A sale under a 10b5-1 plan was scheduled months "
-        "ahead. pct_of_direct_holdings_sold = shares sold in the window / (sold + directly "
-        "held shares left after the last sale); indirect holdings (trusts, family) and "
-        "options are not counted. 'unknown' plan status = parsed before the app read "
+        "ahead. sold_shares_from_option_exercises = 'all' means every share sold came from "
+        "options exercised in the same filing: cashing in pay, the stake didn't shrink, a "
+        "weak signal. pct_of_direct_holdings_sold = the net reduction of directly held "
+        "shares (after such exercises) / the holding before it; indirect holdings (trusts, "
+        "family) are not counted. 'unknown' plan status = parsed before the app read "
         "the 10b5-1 flag. History beyond this window isn't collected.",
     }
 
 
 def _plan_label(plan: bool | None) -> str:
     return "yes" if plan else "no" if plan is False else "unknown"
+
+
+_RESULTS_WORDS = re.compile(
+    r"\b(?:earnings|results|revenue|profit|sales|beats?|miss(?:es)?|quarter\w*|Q[1-4]|"
+    r"outlook|guidance|forecast\w*|estimates)\b",
+    re.IGNORECASE,
+)
+_FILLER = set(
+    "the and for with from that this its after over into amid says said will new more than "
+    "report reports stock stocks shares company other what why how are has have".split()
+)
+
+
+def _same_topic(
+    headline: str, sid: str, filings: list[dict[str, Any]], run_dir: Path, sec: Security
+) -> bool:
+    """Whether a headline is about what the 8-K says, not just published soon after it: at
+    least 40% of its words (company names and filler aside) are in the filing."""
+    filing = next(f for f in filings if f["source_id"] == sid)
+    if "results of operations" in str(filing.get("items")).lower():
+        if _RESULTS_WORDS.search(headline):
+            return True
+    docs = [d for d in filing.get("documents") or [] if isinstance(d, dict)]
+    if not docs:
+        return True  # text not collected: assume it repeats the filing, as before
+    said = set()
+    for d in docs:
+        text = (run_dir / d["text_file"]).read_text(encoding="utf-8").lower()
+        said |= set(re.findall(r"[a-z0-9]+", text))
+    own = {w for n in (sec.symbol, sec.name, *sec.aliases) for w in re.findall(r"\w+", n.lower())}
+    words = set(re.findall(r"[a-z0-9]{3,}", headline.lower())) - _FILLER - own
+    return bool(words) and len(words & said) >= 0.4 * len(words)
 
 
 def _news(
@@ -511,6 +600,7 @@ def _news(
     src: Sources,
     rules: NewsRules,
     driver: dict[str, Any] | None,
+    run_dir: Path,
 ) -> list[dict[str, Any]]:
     """The best headlines about the company, newest first (see ``signals.news_quality``).
     ``driver`` is the headline that best explains a big move today, if there is one; it may
@@ -540,13 +630,14 @@ def _news(
     out = []
     for n in picked:
         published, source, headline = n["published_at"], n["source"], n["headline"]
-        # A headline within 48 h after an 8-K probably reports that filing: same original
-        # source, so it doesn't count as independent confirmation.
+        # A headline within 48 h after an 8-K that is about the same thing probably reports
+        # that filing: same original source, so it doesn't count as independent confirmation.
         repeat = next(
             (
                 sid
                 for when, sid in eight_ks
                 if dt.timedelta(0) <= published - when <= dt.timedelta(hours=48)
+                and _same_topic(headline, sid, filings, run_dir, sec)
             ),
             None,
         )
@@ -672,7 +763,7 @@ def build_packet(
         "fundamentals": _fundamentals(con, sec, as_of, close, src),
         "filings": filings,
         "insiders": _insiders(
-            con, sec.symbol, as_of - dt.timedelta(days=int(cfg["insider_days"])), src
+            con, sec.symbol, as_of - dt.timedelta(days=int(cfg["insider_days"])), src, sec.cik
         ),
         "news": _news(
             con,
@@ -683,6 +774,7 @@ def build_packet(
             src,
             NewsRules(settings),
             move.driver if move else None,
+            run_dir,
         ),
         "previous_views": _previous_views(con, sec.symbol, as_of),
         "upcoming": _upcoming(con, sec.symbol, now_naive.date(), src),

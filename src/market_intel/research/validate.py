@@ -7,6 +7,10 @@ it doesn't share the agents' blind spots.
   (packet values, headlines or filing text), allowing for rounding and units. A claim
   with a number that isn't there is removed; in prose fields the number is marked
   unverified.
+* Insider counts ("four of five sellers") must match the packet's per-person totals.
+* A claim must cite the source it comes from: when a name in it (e.g. "DOJ") appears only
+  in another headline or filing, the citation is corrected, or the claim is removed if it
+  says the news came from a filing that doesn't mention it.
 * No position sizing or price targets: sizing is Luka's call (blueprint §0).
 * Stance rule: allowed stance for held/not held, confidence at least the minimum, and the
   reasons resting on at least N independent sources (sources sharing an original, e.g.
@@ -141,6 +145,9 @@ class Context:
     sources: dict[str, dict[str, Any]]
     numbers: list[float]
     freshness: dict[str, Any] | None = None
+    insiders: dict[str, Any] | None = None
+    texts: dict[str, str] = field(default_factory=dict)  # what each source says, if known
+    names: frozenset[str] = frozenset()  # the company's own names, lower case
 
 
 @dataclass
@@ -170,13 +177,148 @@ def load_context(run_dir: Path, packet_path: str) -> Context:
     packet = json.loads((run_dir / packet_path).read_text(encoding="utf-8"))
     nums: list[float] = []
     _collect_values({k: v for k, v in packet.items() if k != "sources"}, nums)
+    sources = packet.get("sources", {})
+    texts = {sid: str(s.get("label", "")) for sid, s in sources.items()}
     for f in packet.get("filings", []):
+        parts = []
         for doc in f.get("documents") or []:
             if isinstance(doc, dict) and doc.get("text_file"):
                 p = run_dir / doc["text_file"]
                 if p.exists():
-                    _collect_values(p.read_text(encoding="utf-8"), nums)
-    return Context(packet.get("sources", {}), nums, packet.get("data_freshness"))
+                    parts.append(p.read_text(encoding="utf-8"))
+                    _collect_values(parts[-1], nums)
+        if parts:
+            texts[f["source_id"]] = "\n".join([texts.get(f["source_id"], ""), *parts])
+        else:
+            texts.pop(f.get("source_id"), None)  # not collected: can't tell what it says
+    meta = packet.get("meta") or {}
+    names = {w.lower() for w in re.findall(r"\w+", f"{meta.get('ticker')} {meta.get('name')}")}
+    return Context(
+        sources,
+        nums,
+        packet.get("data_freshness"),
+        packet.get("insiders"),
+        texts,
+        frozenset(names),
+    )
+
+
+# ------------------------------------------------------------------- insider counts
+_WORD_NUMBERS = {
+    w: i
+    for i, w in enumerate(
+        "one two three four five six seven eight nine ten eleven twelve".split(), start=1
+    )
+}
+_COUNT = rf"(\d{{1,2}}|{'|'.join(_WORD_NUMBERS)})"
+_PEOPLE = r"(?:insiders|sellers|buyers|executives|officers|directors|[ES]?VPs)"
+_N_OF_M = re.compile(
+    rf"\b{_COUNT} (?:out )?of (?:the |its )?{_COUNT} (?:[\w-]+ ){{0,2}}{_PEOPLE}\b", re.I
+)
+_N_PEOPLE = re.compile(rf"\b{_COUNT} (?:[\w-]+ ){{0,2}}{_PEOPLE}\b", re.I)
+_SALE = re.compile(r"\b(?:sold|sell|sells|selling|sales?|sellers)\b", re.I)
+_PURCHASE = re.compile(r"\b(?:bought|buy|buys|buying|purchases?|buyers)\b", re.I)
+_OFF_PLAN = re.compile(
+    r"\b(?:outside|not under|not part of|without|non)\b[^.;]{0,30}?\b(?:10b5-1|plans?)\b", re.I
+)
+
+
+def _count(s: str) -> int:
+    return int(s) if s.isdigit() else _WORD_NUMBERS[s.lower()]
+
+
+def insider_count_problem(text: str, insiders: dict[str, Any] | None) -> tuple[str | None, int]:
+    """(what is wrong with the number of insiders in the text, the number it states)."""
+    if not insiders or not (_SALE.search(text) or _PURCHASE.search(text)):
+        return None, 0
+    detail = insiders.get("sellers_detail") or []
+    sellers, buyers = insiders.get("sellers") or 0, insiders.get("open_market_buyers") or 0
+    total = max(sellers, buyers) if _PURCHASE.search(text) else sellers
+    off_plan = sum(p.get("under_10b5_1_plan") in ("none", "some") for p in detail)
+    limit = off_plan if _OFF_PLAN.search(text) else total
+    stated = 0
+    for m in _N_OF_M.finditer(text):
+        n, of = _count(m.group(1)), _count(m.group(2))
+        stated = max(stated, n)
+        if of not in (sellers, buyers) or n > limit or (limit == off_plan != total and n != limit):
+            return f"insider count '{m.group(0)}' doesn't match the data", stated
+    for m in _N_PEOPLE.finditer(_N_OF_M.sub(" ", text)):
+        n = _count(m.group(1))
+        stated = max(stated, n)
+        if n > limit:
+            return f"insider count '{m.group(0)}' doesn't match the data", stated
+    return None, stated
+
+
+def _cite_all_insiders(ids: list[str], stated: int, ctx: Context) -> list[str]:
+    """Add the all-insiders source when the claim counts more people than it cites."""
+    sid = (ctx.insiders or {}).get("source_id")
+    if not sid or sid in ids or stated < 2:
+        return ids
+    who = {t["source_id"]: t["insider"] for t in ctx.insiders.get("largest_recent") or []}
+    return ids if len({who[i] for i in ids if i in who}) >= stated else [*ids, sid]
+
+
+# --------------------------------------------------------------- claims vs their sources
+_FILING_WORDS = re.compile(r"\b(?:8-K|10-Q|10-K|filing|filed|press release)\b", re.I)
+_TERM = re.compile(r"\b(?:[A-Z]{3,}|[A-Z][a-z][A-Za-z]{2,})\b")
+_COMMON_TERMS = set(
+    "sec eps ceo cfo coo cto evp svp ttm etf spy qqq usd gaap ebitda xbrl yahoo form item "
+    "january february march april may june july august september october november december "
+    "jan feb mar apr jun jul aug sep sept oct nov dec monday tuesday wednesday thursday "
+    "friday nasdaq stock revenue earnings company board".split()
+)
+
+
+def _terms(text: str, own: frozenset[str]) -> list[str]:
+    """Names in a claim that say where it came from (DOJ, Lutnick, Berkshire)."""
+    out = []
+    for m in _TERM.finditer(text):
+        word = m.group(0)
+        starts_sentence = re.search(r"(?:^|[.;:!?]\s+)$", text[: m.start()])
+        if word.lower() in _COMMON_TERMS | own or (starts_sentence and not word.isupper()):
+            continue
+        out.append(word)
+    return list(dict.fromkeys(out))
+
+
+def _says(source_text: str, term: str) -> bool:
+    return re.search(rf"\b{re.escape(term)}\b", source_text, re.I) is not None
+
+
+def check_source_match(text: str, ids: list[str], ctx: Context) -> tuple[list[str], str | None]:
+    """(corrected source ids, why the claim must go). Only names that some other headline
+    or filing in the packet does contain count as evidence of a wrong citation."""
+    if any(i not in ctx.texts for i in ids):
+        return ids, None  # a cited filing's text wasn't collected
+    terms = _terms(text, ctx.names)
+    documents = [s for s, v in ctx.sources.items() if v.get("type") in ("headline", "filing")]
+    stray: dict[str, list[str]] = {}
+    for t in terms:
+        if any(_says(ctx.texts[i], t) for i in ids):
+            continue
+        found = [s for s in documents if s in ctx.texts and _says(ctx.texts[s], t)]
+        if found:
+            stray[t] = found
+    if not stray:
+        return ids, None
+    best = max(
+        dict.fromkeys(s for found in stray.values() for s in found),
+        key=lambda s: sum(s in found for found in stray.values()),
+    )
+    filings = [i for i in ids if ctx.sources[i].get("type") == "filing"]
+    if filings and _FILING_WORDS.search(text):
+        label = ctx.sources[best].get("label", best)
+        return ids, f"the cited filing doesn't mention {', '.join(stray)} (found in: {label})"
+    numbers = [n.text for n in extract_numbers(text)]
+    kept = [
+        i
+        for i in ids
+        if i not in documents
+        or any(_says(ctx.texts[i], t) for t in terms)
+        or any(n in ctx.texts[i] for n in numbers)
+    ]
+    return [*kept, best], None
 
 
 def _check_claim(
@@ -203,6 +345,15 @@ def _check_claim(
         missing = [n.text for n in extract_numbers(text) if not number_found(n, ctx.numbers)]
         if missing:
             reason = f"number(s) not in the data: {', '.join(missing)}"
+        else:
+            reason, stated = insider_count_problem(text, ctx.insiders)
+            good = _cite_all_insiders(good, stated, ctx)
+        # What to watch and what would change the view are about the future, not a source.
+        if not reason and not re.search(r"watch_next|change_view", where):
+            fixed, reason = check_source_match(text, good, ctx)
+            if not reason and fixed != good:
+                res.add(where, "source corrected", was=good, now=fixed, text=text)
+                good = fixed
     if reason:
         res.claims_removed += 1
         res.add(where, f"claim removed: {reason}", text=text)
@@ -222,6 +373,9 @@ def _check_prose(text: Any, ctx: Context, res: Result, where: str) -> str | None
         res.add(where, "removed: position sizing / price target language", text=text)
         return "[removed by validator: position sizing or price target]"
     missing = [n.text for n in extract_numbers(text) if not number_found(n, ctx.numbers)]
+    count_problem, _ = insider_count_problem(text, ctx.insiders)
+    if count_problem:
+        missing.append(count_problem)
     if missing:
         res.prose_flagged += 1
         res.add(where, "unverified number(s) in prose", numbers=missing, text=text)
@@ -296,6 +450,8 @@ def independent_sources(claims: list[dict[str, Any]], ctx: Context) -> int:
         for i in c.get("source_ids", [])
         if i in ctx.sources
     }
+    if any(g.startswith("form4:") for g in groups):  # the summary is the same Form 4s
+        groups = {g for g in groups if not g.startswith("insiders:")}
     return len(groups)
 
 
@@ -379,6 +535,14 @@ def validate_item(
         out["confidence_capped"] = cap[1]
     out["confidence"] = conf
     out["data_freshness"] = ctx.freshness
+    out["insiders"] = {
+        k: v
+        for k, v in (ctx.insiders or {}).items()
+        if k not in ("sellers_detail", "largest_recent", "note")
+    }
+    summary = ctx.sources.get(out["insiders"].get("source_id") or "")
+    if summary:
+        out["insiders"]["url"] = summary.get("url")
     if stance:
         why = None
         if stance not in allowed:
@@ -405,6 +569,14 @@ def validate_item(
     out["missing_data"] = [str(x) for x in item.get("missing_data") or []]
     out["disagreements"] = [d for d in item.get("disagreements") or [] if isinstance(d, dict)]
     return out
+
+
+def _about(text: Any, everything: Context, contexts: dict[str, Context]) -> Context:
+    """The shared context plus the insider totals of the one stock a line is about."""
+    named = [s for s in contexts if re.search(rf"\b{re.escape(s)}\b", str(text or ""))]
+    if len(named) != 1:
+        return everything
+    return Context({}, everything.numbers, insiders=contexts[named[0]].insiders)
 
 
 def validate_run(run_dir: Path) -> tuple[dict[str, Any] | None, dict[str, Any]]:
@@ -469,7 +641,12 @@ def validate_run(run_dir: Path) -> tuple[dict[str, Any] | None, dict[str, Any]]:
             brief = raw.get("brief")
             if isinstance(brief, dict):
                 final["brief"] = {
-                    k: _check_prose(brief.get(k), everything, res, f"final.brief.{k}")
+                    k: _check_prose(
+                        brief.get(k),
+                        _about(brief.get(k), everything, contexts),
+                        res,
+                        f"final.brief.{k}",
+                    )
                     for k in BRIEF_KEYS
                 }
                 if not final["summary"]:
@@ -491,6 +668,9 @@ def validate_run(run_dir: Path) -> tuple[dict[str, Any] | None, dict[str, Any]]:
                     contexts[sym].sources,
                     contexts[sym].numbers + portfolio_nums,
                     contexts[sym].freshness,
+                    contexts[sym].insiders,
+                    contexts[sym].texts,
+                    contexts[sym].names,
                 )
                 cleaned = validate_item(item, ctx, held[sym], rules, res, f"final.{sym}")
                 cleaned["ticker"] = sym

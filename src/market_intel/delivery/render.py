@@ -57,9 +57,8 @@ def _filing_lines(d: Digest) -> list[tuple[str, str | None]]:
     return out
 
 
-def _other_filings(d: Digest, a: Analysis) -> list[tuple[str, str | None]]:
-    """Filings that no "What matters" item links to, with routine ones named as such."""
-    cited = {url for item in a.items for url in item.sources}
+def other_filings(d: Digest, cited: set[str]) -> list[tuple[str, str | None]]:
+    """Filings the message doesn't link to elsewhere, with routine ones named as such."""
     out = []
     for f in d.filings:
         if f["url"] and f["url"] in cited:
@@ -191,10 +190,10 @@ def raw_data_text(d: Digest, width: int = 72) -> list[str]:
         out += ["", f"INSIDER OPEN-MARKET TRADES (last {d.windows.get('insiders')} days)"]
         out += insiders
 
-    return out + _candidates_text(d, width)
+    return out + candidates_text(d, width)
 
 
-def _candidates_text(d: Digest, width: int) -> list[str]:
+def candidates_text(d: Digest, width: int) -> list[str]:
     c = d.candidates
     if c is None:
         return []
@@ -255,12 +254,12 @@ def render_text(d: Digest, a: Analysis, width: int = 72) -> str:
         out += textwrap.wrap(
             _sentiment_problem(d), width, initial_indent="· ", subsequent_indent="  "
         )
-    others = _other_filings(d, a)
+    others = other_filings(d, {url for item in a.items for url in item.sources})
     if others:
         out += ["", f"OTHER FILINGS (last {d.windows.get('filings')} days)"]
         for text, url in others:
             out += [text] + ([f"  {url}"] if url else [])
-    out += _candidates_text(d, width)
+    out += candidates_text(d, width)
     out += ["", *wrap.wrap(_footer(a)), DISCLAIMER]
     return "\n".join(out)
 
@@ -308,10 +307,10 @@ def raw_data_html(d: Digest) -> list[str]:
             f"<b>Insider trades</b> (last {d.windows.get('insiders')} days)\n"
             + _e("\n".join(insiders))
         )
-    return blocks + _candidates_html(d)
+    return blocks + candidates_html(d)
 
 
-def _candidates_html(d: Digest) -> list[str]:
+def candidates_html(d: Digest) -> list[str]:
     blocks: list[str] = []
     c = d.candidates
     if c is not None:
@@ -370,13 +369,13 @@ def render_html(d: Digest, a: Analysis) -> str:
     background = a.background + [n for n in [_sentiment_problem(d)] if n]
     if background:
         blocks.append("<b>Background</b>\n" + "\n".join(f"• {_e(b)}" for b in background))
-    others = _other_filings(d, a)
+    others = other_filings(d, {url for item in a.items for url in item.sources})
     if others:
         blocks.append(
             f"<b>Other filings</b> (last {d.windows.get('filings')} days)\n"
             + "\n".join(_link(text, url) if url else _e(text) for text, url in others)
         )
-    blocks += _candidates_html(d)
+    blocks += candidates_html(d)
     # Keep the footer with the last section, so a split never sends it on its own.
     blocks[-1] += f"\n\n<i>{_e(_footer(a))}\n{_e(DISCLAIMER)}</i>".replace("\n\n", "\n", 1)
     return "\n\n".join(blocks)

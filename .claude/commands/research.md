@@ -75,6 +75,14 @@ no shell commands, no other files.
   their directly held shares sold (`pct_of_direct_holdings_sold`) and whether trades
   were under a 10b5-1 plan (scheduled months ahead, weaker signal). Selling 5% of a
   stake differs from selling 80%. "unknown" plan status: say it is unknown.
+  When `sold_shares_from_option_exercises` is "all", the insider sold only shares from
+  options exercised in the same filing: their stake didn't shrink. Call it routine, not
+  "sold a material stake", and don't make it a bear case, a risk or a `high` reason.
+  For a count ("4 of 5 insiders"), copy it from `sellers`, `sellers_by_10b5_1_plan` or
+  `sellers_only_selling_exercised_options` and cite `insiders.source_id`.
+- **One source, one story.** Cite the source that says it. Never tie a headline to a filing
+  because their dates are close: `may_repeat_filing` is a hint about topic, so check the
+  filing text before you say so. Two unrelated news items are two separate points.
 - **Portfolio as a whole** (`portfolio_note`, holdings only): use `portfolio.exposure`
   in index.json (sector and growth/defensive split, themes, correlations, contribution
   to return, watchlist names that would add the same risk). Say what the holdings mean
@@ -96,6 +104,10 @@ no shell commands, no other files.
   light card for a holding), each `evidence` (e.g. "Revenue growth"), `current`
   (1-3 words: strengthening, weakening, caution, elevated...), `changes_if` (a
   concrete, checkable event or level) and `source_ids`. This makes the view falsifiable.
+- **Say each thing once.** The three `brief` lines cover different facts. Name stocks by
+  ticker there. If the item in `matters` is also what needs attention, `attention` is only
+  its ticker and a few words ("KO: see above"). `market_context` adds what the
+  numbers in `market` don't say (a contradiction, a cause); null if there is nothing to add.
 - **Keep it short: Luka reads this on a phone.** Each `brief` line at most 30 words.
   Full cards: at most 3 reasons, 2 bull, 2 bear, 2 watch_next points and 3 change_view
   rows, each at most 25 words; `move` at most 40 words. Light cards: headline, move,
@@ -129,7 +141,7 @@ Write only this JSON. The numbers in the example are placeholders.
     "matters": "One sentence: the one thing that matters most and why.",
     "attention": "One sentence: does anything need Luka's attention (a Critical or High item, a holding's thesis weakening or broken, a stance change, a big unexplained move)? Say 'Nothing needs action today.' if not."
   },
-  "market_context": {"text": "One line: S&P 500 and Nasdaq 100 moves today and over 5 days, and the regime, from index.json `market`.", "source_ids": ["prices:SPY", "prices:QQQ"]},
+  "market_context": {"text": "One line on what the index moves and regime mean together; the report prints the numbers itself. Or null for the whole field.", "source_ids": ["prices:SPY", "prices:QQQ"]},
   "summary": "2-3 sentences: what matters today across these stocks, starting with the market regime.",
   "portfolio_note": "1-2 sentences: what the holdings mean together (concentration, shared risks, contradictions), from portfolio.exposure; facts only, no sizing. Or null.",
   "items": [

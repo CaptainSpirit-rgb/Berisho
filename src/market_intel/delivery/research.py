@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import datetime as dt
 import html
+import textwrap
 from typing import Any
 
 STANCE_LABELS = {
@@ -42,6 +43,11 @@ def _money(v: Any) -> str:
 
 def _pct(v: Any) -> str:
     return f"{v:+.1f}%" if isinstance(v, int | float) else "-"
+
+
+def clip(label: str, width: int = 110) -> str:
+    """Shorten a long title between words, with "…", never in the middle of a word."""
+    return textwrap.shorten(str(label), width, placeholder="…")
 
 
 class _Out:
@@ -163,7 +169,7 @@ def _item(out: _Out, it: dict[str, Any]) -> None:
         refs = []
         for sid, n in numbers.items():
             s = srcs.get(sid) or {}
-            refs.append(f"[{n}] " + out.link(s.get("label", sid)[:80], s.get("url")))
+            refs.append(f"[{n}] " + out.link(clip(s.get("label", sid)), s.get("url")))
         prefix = "<i>Sources:</i> " if out.html else "Sources: "
         out.add(prefix + " · ".join(refs))
     out.add()

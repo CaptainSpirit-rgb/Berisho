@@ -173,7 +173,8 @@ research:
 # can't run, the classic digest goes out instead, with the reason at the top.
 report:
   enabled: true                # false = run-daily sends the classic digest
-  raw_data: bottom             # bottom = numbers/filings/insiders at the end; off = leave out
+  raw_data: bottom             # bottom = at the end, only what the cards don't say;
+                               # full = the digest's whole reference block; off = leave out
   fallback_to_digest: true
   market_indexes:              # the market line, to tell stock-specific moves from market-wide
     - {symbol: SPY, name: "S&P 500"}
