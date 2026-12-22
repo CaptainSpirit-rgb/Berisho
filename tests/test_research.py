@@ -405,6 +405,42 @@ def test_timed_out_run_says_how_far_it_got(tmp_path, monkeypatch, wrote_final):
     assert '"assistant"' in (run_dir / "claude_stream.jsonl").read_text()
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="fake CLI is a shell script")
+@pytest.mark.parametrize("case", ["back", "offline", "final_written", "other_error"])
+def test_lost_connection_waits_and_starts_again(tmp_path, monkeypatch, case):
+    run_dir = tmp_path / "data" / "research" / "2026-11-20"
+    (run_dir / "reports").mkdir(parents=True)
+    fake = tmp_path / "bin" / "claude"
+    fake.parent.mkdir()
+    error = "API Error: Unable to connect to API (ConnectionRefused)"
+    if case == "other_error":
+        error = "Invalid API key"
+    final = "echo '{\"items\": [1]}' > reports/final.json\n" if case == "final_written" else ""
+    fake.write_text(
+        f"#!/bin/sh\ncd {run_dir}\necho x >> calls\n{final}"
+        "if [ $(wc -l < calls) -gt 1 ]; then echo '{\"is_error\": false}'; exit 0; fi\n"
+        f'echo \'{{"is_error": true, "result": "{error}"}}\'\nexit 1\n'
+    )
+    fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+    monkeypatch.setenv("PATH", f"{fake.parent}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.delenv("MARKET_INTEL_NO_AGENTS")
+    probes = iter([False, False, True])
+    monkeypatch.setattr(runner, "_online", lambda: case != "offline" and next(probes))
+    sleeps = []  # only the waits between probes; subprocess also sleeps for a few ms
+    monkeypatch.setattr(runner.time, "sleep", lambda s: s >= 1 and sleeps.append(s))
+    res = runner.run_agents(run_dir, tmp_path, {"timeout_minutes": 1})
+    calls = len((run_dir / "calls").read_text().split())
+    if case == "back":
+        assert res.ok and calls == 2 and len(sleeps) == 2
+        assert "ConnectionRefused" in (run_dir / "claude_stream.failed1.jsonl").read_text()
+    elif case == "offline":
+        assert not res.ok and calls == 1 and "still offline after waiting 15 minutes" in res.reason
+    elif case == "final_written":
+        assert res.ok and calls == 1
+    else:
+        assert not res.ok and calls == 1 and not sleeps
+
+
 def test_run_agents_without_claude_installed(tmp_path, monkeypatch):
     monkeypatch.delenv("MARKET_INTEL_NO_AGENTS")
     res = runner.run_agents(tmp_path, tmp_path, {"claude_command": "no-such-claude-xyz"})

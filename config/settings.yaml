@@ -164,6 +164,8 @@ research:
   effort: medium               # low | medium | high; high ran past the time limit
   max_turns: 80
   timeout_minutes: 30
+  connection_retries: 1        # start again after the internet connection dropped
+  connection_wait_minutes: 15  # how long to wait for it to come back (sleep doesn't count)
 
 # The daily analytical report (run-daily / `market-intel report`) and the Sunday deep dive
 # (`market-intel weekly-report`). Claude Code writes them on the PC under the

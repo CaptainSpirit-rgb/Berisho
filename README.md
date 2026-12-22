@@ -116,6 +116,8 @@ reason at the top, and the run exits with code 1 so Task Scheduler shows the
 failure (e.g. an expired Claude Code login: run `claude auth login`).
 The agents get `research.timeout_minutes` (30). Every step they take is logged to
 `claude_stream.jsonl` in the day's `data/research/` folder, so a slow run can be diagnosed.
+If the internet connection drops, the app waits up to `research.connection_wait_minutes` (15)
+for it to come back and starts the agents once more before falling back to the digest.
 `market-intel report --dry-run` builds it from stored data;
 `report.enabled: false` goes back to the classic digest.
 
@@ -160,6 +162,14 @@ schtasks /Create /TN "Berisho daily" /SC WEEKLY /D MON,TUE,WED,THU,FRI /ST 16:00
 ```
 
 The PC must be on (awake) at 16:00. Check a run with `schtasks /Run /TN "Berisho daily"`.
+
+By default Windows skips the task on battery, doesn't wake the PC for it and doesn't catch up
+after a missed start. To change that (a closed lid can still put the PC to sleep):
+
+```powershell
+Set-ScheduledTask -TaskName "Berisho daily" -Settings (New-ScheduledTaskSettingsSet `
+  -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -WakeToRun -StartWhenAvailable)
+```
 
 ### If the digest looks incomplete
 
