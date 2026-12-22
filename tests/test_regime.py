@@ -37,6 +37,18 @@ def test_slightly_below_the_average_is_not_bear(con):
     assert "thesis rule BEAR" in regime.describe(r)
 
 
+def test_bull_vote_below_the_average_is_mixed(con):
+    # The 22 Dec case: 3 bullish, 0 bearish, 2 neutral, but SPY 0.4% under its average.
+    ramp = [700 + i * 0.25 for i in range(239)]
+    ma = sum(ramp[-199:]) / 199
+    _load(con, "SPY", ramp + [ma * 0.996])
+    _load(con, "^VIX", [16.0] * 5)
+    r = regime.assess(con, SETTINGS)
+    assert r["vote_regime"] == "bull" and r["thesis_rule"] == "bear"
+    assert r["regime"] == "mixed"
+    assert regime.describe(r).startswith("MIXED (signals disagree: vote BULL, 3 bullish")
+
+
 def test_clear_downtrend_is_bear(con):
     closes = [800 - i * 0.5 for i in range(240)]  # falling for a year, ~ -15%
     _load(con, "SPY", closes)

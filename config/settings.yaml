@@ -10,7 +10,8 @@ benchmark:
 
 # Market regime: a vote of free indicators instead of the single 200-day line, which
 # flipped to BEAR with SPY only 0.4% under it. Each votes +1/0/-1; net score (sum /
-# indicators) >= min_net_score = BULL, <= -min_net_score = BEAR, else MIXED.
+# indicators) >= min_net_score = BULL, <= -min_net_score = BEAR, else MIXED. Also MIXED when
+# the vote and the 200-day rule contradict each other.
 # method: thesis = the old single rule. See src/market_intel/signals/regime.py.
 regime:
   method: multi
@@ -159,6 +160,7 @@ research:
   freshness:                   # financials age = days since the period end
     financials_aging_days: 100
     financials_stale_days: 135 # a newer quarter should be out; confidence capped at medium
+    financials_outdated_days: 200  # or a newer 10-Q/10-K is filed but not loaded: low, no stance
   claude_command: claude       # Claude Code CLI
   model: null                  # null = Claude Code's default for your plan
   effort: medium               # low | medium | high; high ran past the time limit
@@ -187,7 +189,7 @@ report:
 # Portfolio as a whole (daily report): sectors, growth vs defensive, themes, correlation.
 portfolio_view:
   correlation_days: 120        # trading days of daily returns
-  high_correlation: 0.6        # a watchlist stock this correlated with a holding = same risk
+  high_correlation: 0.6        # this correlated with a holding (or same sector/theme) = same risk
   # themes: {"Big tech & AI": [AAPL, MSFT, NVDA, ...]}   # defaults in research/exposure.py
 
 prices:

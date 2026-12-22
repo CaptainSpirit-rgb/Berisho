@@ -45,6 +45,7 @@ Ignore news and 8-K text; another analyst covers those.
 8. `depth: "light"` in `meta` means a short check: at most 3 findings.
 9. **Data freshness:** read `data_freshness.financials`. If it is `aging` or `stale`,
    say how old the period is and lower `confidence`; a newer quarter may be out.
+   If it is `outdated`, a newer report exists that you can't see: `confidence` is low, and name the report in `missing_data`.
 10. **Unusual growth** (revenue growth above about 30%): say whether the packet shows
     the cause (acquisition, currency, reporting change, organic). If it doesn't, put
     "growth source (organic vs acquisition) not in the packet" in `missing_data`

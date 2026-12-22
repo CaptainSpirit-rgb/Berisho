@@ -3,18 +3,21 @@
 Order (one Telegram message, split into parts if long):
 
 1. In brief: three lines (what changed, what matters, does anything need attention).
-2. Market: S&P 500 and Nasdaq 100 today and over 5 days, plus the regime, so a stock's
+2. Portfolio as a whole: concentration first, then contribution, sectors and
+   growth/defensive split, themes, how the holdings move together, which watchlist names
+   would add the same risk.
+3. Decision desk: every stock's stance next to its past year vs the S&P 500, and what to
+   check, most urgent first. It compares and prioritizes; it never says buy or trim.
+4. Market: S&P 500 and Nasdaq 100 today and over 5 days, plus the regime, so a stock's
    move can be read as stock-specific or market-wide.
-3. Your holdings: share price and what your money is worth, each position against the
+5. Your holdings: share price and what your money is worth, each position against the
    reason you bought it (strengthening, intact, weakening, broken, insufficient
    evidence), with the evidence.
-4. Portfolio as a whole: contribution, sectors and growth/defensive split, themes,
-   how the holdings move together, which watchlist names would add the same risk.
-5. One card per stock (holdings first, then by significance): stance | confidence,
+6. One card per stock (holdings first, then by significance): stance | confidence,
    price line, data freshness, what moved and why, reasons tagged Critical / High /
    Moderate / Low, bull/bear, what to watch next and a "what would change the view"
    table, with numbered sources.
-6. Also in the data: only what the cards don't say (news sentiment, filings no card
+7. Also in the data: only what the cards don't say (news sentiment, filings no card
    links to, fresh screener candidates), folded up in Telegram. ``raw_data: full`` puts
    the digest's whole reference block there instead.
 
@@ -243,7 +246,13 @@ def portfolio_lines(portfolio: dict[str, Any] | None) -> list[str]:
     ex = (portfolio or {}).get("exposure")
     if not ex:
         return []
-    lines = []
+    top, n = ex["largest_position"], len(ex["holdings"])
+    sector, share = next(iter(ex["by_sector_pct"].items()))
+    line = f"Concentration: {top['symbol']} is {top['share_pct']:.0f}% of your money"
+    line += f" ({n} holdings)" if n > 1 else " (your only holding)"
+    if n > 1 and sector != "Unknown":
+        line += f"; biggest sector {sector} {share:.0f}%"
+    lines = [line]
     contrib = [
         f"{h['symbol']} {h['contribution_pts']:+.1f} pts"
         for h in ex["holdings"]
@@ -260,11 +269,7 @@ def portfolio_lines(portfolio: dict[str, Any] | None) -> list[str]:
         "Sectors: "
         + " · ".join(f"{k} {v:.0f}% ({style.get(k, '?')})" for k, v in ex["by_sector_pct"].items())
     )
-    lines.append(
-        "Style: "
-        + " · ".join(f"{k} {v:.0f}%" for k, v in ex["by_style_pct"].items())
-        + f"; largest {ex['largest_position']['symbol']} {ex['largest_position']['share_pct']:.0f}%"
-    )
+    lines.append("Style: " + " · ".join(f"{k} {v:.0f}%" for k, v in ex["by_style_pct"].items()))
     for t in ex.get("themes") or []:
         lines.append(f"{t['theme']}: {t['share_pct']:.0f}% ({', '.join(t['holdings'])})")
     corr = [f"{c['pair']} {c['correlation']:.2f}" for c in ex.get("correlations") or []]
@@ -286,12 +291,13 @@ def portfolio_lines(portfolio: dict[str, Any] | None) -> list[str]:
         lines.append(
             "Watchlist, more of the same risk: "
             + ", ".join(
-                f"{w['symbol']} ({w['correlation']:.2f} with {w['most_correlated_holding']})"
+                f"{w['symbol']} (like {o['holding']}: {', '.join(o['why'])})"
                 for w in same
+                for o in w["overlaps"][:1]
             )
         )
     if new:
-        lines.append("Watchlist, different risk: " + ", ".join(w["symbol"] for w in new))
+        lines.append("Watchlist, little overlap: " + ", ".join(w["symbol"] for w in new))
     return lines
 
 
@@ -305,6 +311,89 @@ def _portfolio(out: _ReportOut, final: dict[str, Any], portfolio: dict[str, Any]
         out.add(f"{out.bold(label + ':')} {out.esc(rest)}" if colon else out.esc(line))
     if final.get("portfolio_note"):
         out.add(out.esc(final["portfolio_note"]))
+    out.add()
+
+
+VIEW = {"hold": "HOLD", "review": "REVIEW", "watch": "WATCH"}
+
+
+def desk_order(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Most urgent first: a view or thesis in doubt, then significance, then holdings."""
+    sig = {"critical": 0, "high": 1, "moderate": 2, "low": 3}
+
+    def doubt(i: dict[str, Any]) -> bool:
+        thesis = (i.get("thesis_check") or {}).get("status")
+        return i.get("stance") == "review" or thesis in ("weakening", "broken")
+
+    return sorted(
+        items,
+        key=lambda i: (
+            not doubt(i),
+            sig.get(i.get("significance") or "low", 3),
+            not i.get("held"),
+            i.get("depth") != "full",
+        ),
+    )
+
+
+def _desk(out: _ReportOut, final: dict[str, Any], manifest: dict[str, Any]) -> None:
+    """Every stock next to the alternative of owning the index, then what to check."""
+    items = desk_order(final.get("items") or [])
+    if not items:
+        return
+    past = {t["symbol"]: t.get("past_year_vs_index") for t in manifest.get("tickers") or []}
+    known = [p for p in past.values() if p]
+    longest = max(known, key=lambda p: p["trading_days"]) if known else None
+    span = f"{longest['months']}m" if longest else "12m"
+
+    def row(name, view, ret="-", rel="-", fall="-") -> str:
+        return f"{name:<8}{view:<8}{ret:>6}{rel:>7}{fall:>6}".rstrip()
+
+    table, shorter = [row("", "View", span, "vs S&P", "Fall")], []
+    for it in items:
+        sym, p = it["ticker"], past.get(it["ticker"])
+        view = VIEW.get(it.get("stance") or "", "no view")
+        if not p:
+            table.append(row(sym, view))
+            continue
+        if p["months"] < longest["months"]:
+            shorter.append(f"{sym} {p['months']}m")
+        table.append(
+            row(
+                sym,
+                view,
+                f"{p['return_pct']:+.0f}%",
+                f"{p['vs_index_pts']:+.0f}",
+                f"{p['largest_fall_pct']:.0f}%",
+            )
+        )
+    if longest:
+        ret, fall = longest["index_return_pct"], longest["index_largest_fall_pct"]
+        table.append(row("S&P 500", "-", f"{ret:+.0f}%", "-", f"{fall:.0f}%"))
+    body = "\n".join(table)
+    out.add(out.bold("🧭 Decision desk"))
+    out.add(f"<pre>{out.esc(body)}</pre>" if out.html else f"```\n{body}\n```")
+    note = "vs S&P = points ahead of or behind the index. Fall = largest drop from a high. "
+    note += f"Shorter history: {', '.join(shorter)}. " if shorter else ""
+    out.add(out.italic(note + "Price only; past returns don't say which does better next."))
+    checks = []
+    for it in items:
+        newer = ((it.get("data_freshness") or {}).get("financials") or {}).get("newer_report")
+        check = it.get("next_check") or next(iter(it.get("watch_next") or []), None)
+        if newer:
+            text = f"the {newer['form']} filed {_short_day(newer['filed'])} isn't in the numbers"
+            line = out.esc(text + " yet; no view until it is")
+        elif check:
+            cite = out.cite(check["source_ids"], it.get("_sources") or {})
+            line = out.esc(check["text"]) + cite
+        else:
+            continue
+        checks.append(f"{len(checks) + 1}. {out.bold(it['ticker'] + ':')} {line}")
+    if checks:
+        out.add()
+        out.add(out.bold("Check next, most urgent first"))
+        for line in checks:
+            out.add(line)
     out.add()
 
 
@@ -329,6 +418,8 @@ def freshness_line(f: dict[str, Any] | None, capped: str | None = None) -> str |
         parts.append(f"prices {_short_day(p.get('last_close_date'))}{late}")
     if fin.get("status") == "missing":
         parts.append("no SEC financials")
+    elif not fin.get("period_end"):  # a report was filed, but no numbers are loaded
+        parts.append("no SEC financials (outdated)")
     else:
         parts.append(
             f"financials to {_short_day(fin.get('period_end'))} "
@@ -545,9 +636,10 @@ def render(
     out.add()
     _brief(out, final)
     market = manifest.get("market")
+    _portfolio(out, final, manifest.get("portfolio"))
+    _desk(out, final, manifest)
     _market(out, final, market)
     _holdings(out, final, manifest.get("portfolio"))
-    _portfolio(out, final, manifest.get("portfolio"))
     sig_rank = {"critical": 0, "high": 1, "moderate": 2, "low": 3}
     items = sorted(
         final.get("items") or [],

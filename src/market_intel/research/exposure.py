@@ -5,8 +5,8 @@ numbers instead of making them up.
 * themes (e.g. big tech and AI) that cut across sectors
 * how closely the holdings move together (daily-return correlation) and with the market
 * each holding's contribution to the total return, in percentage points
-* for watchlist stocks Luka doesn't own: how closely each moves with the current
-  holdings, i.e. whether owning it would add a new kind of risk or more of the same
+* for watchlist stocks Luka doesn't own: whether owning it would add a new kind of risk or
+  more of the same (same sector, same theme, or prices that move together)
 
 Facts only. What to do about concentration is Luka's call.
 """
@@ -119,6 +119,25 @@ def _ranked(shares: dict[str, float]) -> dict[str, float]:
     return {k: round(v, 1) for k, v in sorted(shares.items(), key=lambda kv: -kv[1])}
 
 
+def _overlaps(sym, sector, holdings, corr, cfg) -> list[dict[str, Any]]:
+    """Per holding, why ``sym`` would add more of the same risk. Low correlation over a few
+    months isn't enough to call two stocks in one sector or theme different."""
+    out = []
+    for h in holdings:
+        why = []
+        if sector != "Unknown" and sector == h["sector"]:
+            why.append(f"same sector: {sector}")
+        for name, members in cfg["themes"].items():
+            if {sym, h["symbol"]} <= {m.upper() for m in members}:
+                why.append(f"same theme: {name}")
+        c = corr.get(h["symbol"])
+        if c is not None and c >= cfg["high_correlation"]:
+            why.append(f"moves together: {c:.2f}")
+        if why:
+            out.append({"holding": h["symbol"], "why": why})
+    return out
+
+
 def portfolio_exposure(
     con: duckdb.DuckDBPyConnection,
     portfolio: dict[str, Any] | None,
@@ -186,18 +205,20 @@ def portfolio_exposure(
         r = _returns(con, sym, as_of, n)
         cs = {h: correlation(r, rets[h]) for h in syms}
         cs = {h: c for h, c in cs.items() if c is not None}
-        if not cs:
-            continue
         sector = _sector(con, sym, sector_etfs.get(sym))
-        top = max(cs, key=lambda h: cs[h])
+        overlaps = _overlaps(sym, sector, holdings, cs, cfg)
+        if not cs and not overlaps:
+            continue  # nothing to judge it by
+        top = max(cs, key=lambda h: cs[h]) if cs else None
         others.append(
             {
                 "symbol": sym,
                 "sector": sector,
                 "style": _style(sector, cfg["style"]),
                 "most_correlated_holding": top,
-                "correlation": cs[top],
-                "same_kind_of_risk": cs[top] >= cfg["high_correlation"],
+                "correlation": cs[top] if top else None,
+                "same_kind_of_risk": bool(overlaps),
+                "overlaps": overlaps,
             }
         )
     largest = max(holdings, key=lambda h: h["share_pct"])
@@ -212,5 +233,7 @@ def portfolio_exposure(
         "correlation_window_days": n,
         "note": "Shares are of current value. contribution_pts add up to the total return "
         "(price only). Correlation of daily returns: 1 = move together, 0 = unrelated. "
-        f"same_kind_of_risk = correlation {cfg['high_correlation']:g} or more with a holding.",
+        "same_kind_of_risk = same sector or theme as a holding, or correlation "
+        f"{cfg['high_correlation']:g} or more (see overlaps). Low correlation doesn't offset "
+        "having most of the money in one company.",
     }
