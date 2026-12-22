@@ -37,6 +37,7 @@ class PriceBar:
     close: float | None
     adj_close: float | None
     volume: int | None
+    split: float | None = None  # new shares per old share, on the day a split takes effect
 
 
 # (symbol, start inclusive, end exclusive) -> bars

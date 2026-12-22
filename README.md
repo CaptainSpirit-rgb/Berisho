@@ -51,11 +51,8 @@ Each fact appears once.
 4. **Background**: one line for every other watchlist stock, and insider selling.
 5. **Other filings**: filings no item above covers. Routine 8-Ks (debt offerings, credit
    facilities, regular dividends, vote results) are named as such and never flagged.
-6. **New candidates**: the top 5 from the latest weekly S&P 500 screen (with its date),
-   each with its best reason and main warning, tagged "new this week" or "on your
-   watchlist". The screen isn't re-run daily: the digest reuses the last list saved by
-   `run-weekly`, and says to refresh it once it is more than 10 days old
-   (`digest.candidates_top_n`, `digest.candidates_max_age_days`).
+6. **New candidates**: what changed at strong S&P 500 companies, refreshed by every
+   `run-daily`: see [New candidates every weekday](#new-candidates-every-weekday).
 
 Everything goes out as one Telegram message. If it is ever longer than Telegram's 4096
 characters, it is split between sections and the parts are numbered (1/2), (2/2).
@@ -114,7 +111,7 @@ Claude's read first, the numbers behind it last.
    just exercised (their stake didn't shrink). Sources are short links after each claim
    ("KO 10-Q"); the console version is Markdown with the addresses listed at the end.
 7. **Also in the data**: only what the cards don't say: news sentiment, filings no card
-   links to and the weekly candidates while they are fresh. Folded up in Telegram.
+   links to and the new candidates while they are fresh. Folded up in Telegram.
    (`report.raw_data: full` shows the digest's whole reference block, `off` leaves it out.)
 
 **In Telegram** you get a short version of this, about two messages: in brief, the portfolio
@@ -326,6 +323,26 @@ market-intel run-weekly                  # all of it, sent to Telegram
 Thresholds, weights and the funds in the overview live under `screener:` in
 `config/settings.yaml`. `screener.universe: all_listed` switches back to screening every
 NYSE/Nasdaq stock (uses SEC's 1 GB bulk file; add `min_market_cap`/`max_market_cap`).
+
+### New candidates every weekday
+
+The screen's top names barely change from week to week, because yearly sales, margins, debt
+and valuation move slowly. So the daily report lists **what changed** instead: up to 5
+companies in the best third of the screen, outside your watchlist and holdings, that in the
+last 5 trading days
+
+- made an unusual move, up or down: at least 3 times the stock's usual daily move relative to
+  the S&P 500, on at least twice its usual volume, or
+- climbed 25 or more places in the ranking after a new 10-Q or 10-K.
+
+The long-term leaders are named in one line. `run-daily` refreshes this itself: prices for all
+members from Yahoo, and financials only for companies that filed a report (from SEC's daily
+list of filings). It needs `run-weekly` to have run once. Settings: `screener.changes`.
+
+A spike is a reason to look, not a buy signal: on 13 months of prices (to November 2026), strong
+companies that spiked did not reliably beat the average member over the next 20 or 60 days.
+
+Share counts filed before a stock split are restated for it, so market values are right.
 
 ### Backtest before trusting it
 

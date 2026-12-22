@@ -266,7 +266,8 @@ def build_weekly_run(
         csid = src.add(
             f"screen:{cands.run_date}",
             "screen",
-            f"Weekly S&P 500 screen of {cands.run_date}",
+            ("What changed in the" if cands.daily else "Weekly")
+            + f" S&P 500 screen of {cands.run_date}",
             date=cands.run_date,
         )
         candidates = {
@@ -275,11 +276,12 @@ def build_weekly_run(
             "source_id": csid,
             "picks": [
                 {
-                    k: p[k]
+                    k: p.get(k)
                     for k in (
                         "rank",
                         "ticker",
                         "name",
+                        "event",
                         "score",
                         "sector",
                         "reasons",

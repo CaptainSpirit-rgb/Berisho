@@ -118,7 +118,7 @@ digest:
   min_item_score: 0.5        # points needed to be in "What matters" (scoring.weights)
   news_days: 3               # headlines this recent are shown
   news_per_symbol: 3
-  candidates_top_n: 5        # picks from the latest weekly screen shown in the daily message
+  candidates_top_n: 5        # weekly picks shown when there is no daily list (screener.changes)
   candidates_max_age_days: 10  # older than this, the message says to run run-weekly
   big_move_pct: 5.0          # rule-based notes: a 1-day move this big is worth a look
   relative_move_pct: 8.0     # ...or a 5-day move this far from the market (points)
@@ -231,6 +231,16 @@ screener:
     quality: 1.0
     balance: 0.75
     value: 1.0
+  changes:                       # daily "what changed" list of candidates (run-daily)
+    enabled: true
+    max_items: 5
+    window_days: 5               # trading days an event stays on the list
+    top_share: 0.333             # only companies in the best third of the screen
+    min_sigma: 3.0               # move vs the S&P 500, in the stock's own usual daily moves
+    min_move_pct: 3.0            # ...and at least this far from the index (points)
+    min_volume_ratio: 2.0        # vs its 20-day average volume
+    min_climb: 25                # places gained in the screen after a new 10-Q/10-K
+    leaders: 5                   # long-term leaders named in one line
   backtest:
     start: "2015-01-01"
     rebalance_months: [2, 5, 8, 11]   # a few weeks after quarter ends, once 10-Qs are in

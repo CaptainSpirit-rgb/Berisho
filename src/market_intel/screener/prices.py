@@ -31,7 +31,7 @@ def yfinance_bulk(tickers: Sequence[str], start: dt.date, end: dt.date) -> list[
         end=end.isoformat(),
         interval="1d",
         auto_adjust=False,
-        actions=False,
+        actions=True,  # stock splits, to restate share counts
         group_by="ticker",
         threads=True,
         progress=False,
@@ -62,6 +62,7 @@ def yfinance_bulk(tickers: Sequence[str], start: dt.date, end: dt.date) -> list[
                     close=close,
                     adj_close=_num(row.get("Adj Close")),
                     volume=int(volume) if volume is not None else None,
+                    split=_num(row.get("Stock Splits")) or None,
                 )
             )
     return bars
@@ -100,6 +101,9 @@ def upsert_bars_bulk(con: duckdb.DuckDBPyConnection, bars: list[PriceBar], sourc
             """,
             [source],
         )
+        splits = [(b.symbol, b.trade_date, b.split) for b in bars if b.split]
+        if splits:
+            cur.executemany("INSERT OR REPLACE INTO stock_splits VALUES (?, ?, ?)", splits)
     finally:
         cur.close()
     return len(rows)

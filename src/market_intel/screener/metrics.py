@@ -12,6 +12,7 @@ XBRL quirks handled here:
 * Companies switch tags over time; per metric the tag used for the latest period is
   preferred everywhere and other tags only fill gaps (avoids fake growth from mixing a
   broad "Revenues" with a narrower tag).
+* Share counts filed before a stock split are restated for it, because Yahoo's prices are.
 * Fiscal years of 52/53 weeks mean period ends drift by a few days; dates are matched
   with a tolerance.
 """
@@ -21,6 +22,7 @@ from __future__ import annotations
 import datetime as dt
 from collections import defaultdict
 from dataclasses import dataclass, field
+from fractions import Fraction
 from typing import Any
 
 import duckdb
@@ -146,7 +148,7 @@ def load_facts(con: duckdb.DuckDBPyConnection, as_of: dt.date, ciks: list[int] |
         cik_filter = f"AND cik IN ({','.join(str(int(c)) for c in ciks)})"
     return con.execute(
         f"""
-        SELECT cik, metric, concept, period_start, period_end, duration_days, value
+        SELECT cik, metric, concept, period_start, period_end, duration_days, value, filed_date
         FROM (
             SELECT *, row_number() OVER (
                 PARTITION BY cik, metric, concept, period_end, duration_days
@@ -158,6 +160,26 @@ def load_facts(con: duckdb.DuckDBPyConnection, as_of: dt.date, ciks: list[int] |
         """,
         params,
     ).fetchall()
+
+
+def is_share_split(ratio: float) -> bool:
+    """A real split (8-for-1, 3-for-2, 1-for-10), not one of the odd ratios Yahoo records
+    for spin-offs (1.253), which don't change the number of shares."""
+    big = max(ratio, 1 / ratio) if ratio > 0 else 0
+    return big >= 1.2 and abs(big - Fraction(big).limit_denominator(5)) < 1e-3
+
+
+def split_factors(con: duckdb.DuckDBPyConnection) -> dict[int, list[tuple[dt.date, float]]]:
+    """CIK -> [(ex-date, ratio)]. Not limited to splits before ``as_of``: Yahoo restates
+    the whole price history, so a past date needs later splits too."""
+    out: dict[int, list[tuple[dt.date, float]]] = defaultdict(list)
+    for cik, day, ratio in con.execute(
+        "SELECT u.cik, s.ex_date, s.ratio FROM stock_splits s "
+        "JOIN screen_universe u ON u.ticker = s.symbol"
+    ).fetchall():
+        if is_share_split(ratio):
+            out[cik].append((day, ratio))
+    return out
 
 
 def _choose_concepts(rows_by_period: dict[tuple, dict[str, float]]) -> dict[tuple, float]:
@@ -188,7 +210,12 @@ def company_metrics(
     raw: dict[int, dict[str, dict[tuple, dict[tuple[str, int], float]]]] = defaultdict(
         lambda: defaultdict(lambda: defaultdict(dict))
     )
-    for cik, metric, concept, start, end, duration, value in load_facts(con, as_of, ciks):
+    splits = split_factors(con)
+    for cik, metric, concept, start, end, duration, value, filed in load_facts(con, as_of, ciks):
+        if metric in ("shares", "shares_diluted"):
+            for ex_date, ratio in splits.get(cik, []):
+                if ex_date > filed:
+                    value *= ratio
         if duration == 0:
             period = (None, end)
         else:

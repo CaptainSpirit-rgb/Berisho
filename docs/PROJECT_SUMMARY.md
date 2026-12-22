@@ -52,6 +52,7 @@ All of the following is merged into `main` unless noted.
 | 14 | **Daily analytical report** (brief, market line, thesis checks, one card per stock, raw data last) and **Sunday deep dive** with a stance scorecard; next earnings dates | #16-#18 |
 | 15 | Review fixes: HOLD/REVIEW/WATCH/INSUFFICIENT EVIDENCE stances, thesis vocabulary, significance tags, portfolio section, data freshness, "what would change the view" table, insider 10b5-1 and % of holdings, multi-indicator regime | #19 |
 | 16 | Decision desk (stance vs the S&P 500, next check), no stance on outdated financials, MIXED regime when signals disagree, concentration first, overlap by sector and theme | **open** |
+| 17 | New candidates every weekday: spikes, drops and climbs after results at strong S&P 500 companies; market values corrected for stock splits | **open** |
 
 ### How the pieces fit
 
@@ -123,7 +124,7 @@ market-intel run-daily                 # collect, send to Telegram, push the dat
 **Weekly**
 
 ```bash
-market-intel run-weekly                # market overview + S&P 500 candidates to Telegram
+market-intel run-weekly                # once to set up; then optional: market overview + ranked S&P 500
 ```
 
 **Automatic daily run at 16:00 (PowerShell)**

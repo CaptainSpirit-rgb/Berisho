@@ -483,6 +483,7 @@ def cmd_run_daily(args: argparse.Namespace) -> int:
     ok_prices = _collect_prices(con, settings)
     ok_filings = _collect_filings(con, settings)
     ok_news = _collect_news(con, settings)
+    ok_candidates = _refresh_candidates(con, settings)
     ok_sentiment = _score_sentiment(con, settings)
     _collect_calendar(con, settings)
     problems = [
@@ -491,6 +492,10 @@ def cmd_run_daily(args: argparse.Namespace) -> int:
             (ok_prices, "Some prices could not be fetched from Yahoo (see the run log)."),
             (ok_filings, "Some SEC filings could not be fetched (see the run log)."),
             (ok_news, "Some news headlines could not be fetched."),
+            (
+                ok_candidates,
+                "S&P 500 candidates could not be fully refreshed (see log).",
+            ),
         )
         if not ok
     ]
@@ -500,7 +505,8 @@ def cmd_run_daily(args: argparse.Namespace) -> int:
     else:
         ok_sent = _deliver_digest(con, args, export=True, problems=problems)
         con.close()
-    return 0 if ok_prices and ok_filings and ok_news and ok_sentiment and ok_sent else 1
+    ok_data = ok_prices and ok_filings and ok_news and ok_sentiment and ok_candidates
+    return 0 if ok_data and ok_sent else 1
 
 
 def cmd_collect_news(args: argparse.Namespace) -> int:
@@ -603,6 +609,70 @@ def _collect_screen_prices(con, settings: dict, start) -> bool:
     return rows > 0
 
 
+def _save_changes(con, settings: dict) -> bool:
+    """Work out and save today's "what changed" candidates. False when prices are too old."""
+    import datetime as dt
+
+    from market_intel.screener import changes
+
+    sp500 = (settings.get("screener") or {}).get("universe", "sp500") == "sp500"
+    if not sp500 or not changes.change_settings(settings)["enabled"]:
+        return True
+    now = dt.datetime.now(dt.UTC)
+    known = {s.symbol for s in config.load_watchlist()} | {p.symbol for p in _positions(settings)}
+    payload = changes.build(con, settings, now, known)
+    if payload is None:
+        return False
+    changes.save(con, now.date(), payload)
+    log.info(
+        "Candidates: %s (prices to %s)",
+        ", ".join(c["ticker"] for c in payload["changes"]) or "nothing new",
+        payload["price_date"],
+    )
+    return True
+
+
+def _refresh_candidates(con, settings: dict) -> bool:
+    """The daily part of the screener: S&P 500 prices, financials of companies that just
+    reported, then the "what changed" list. Never stops the daily report."""
+    import datetime as dt
+
+    from market_intel import screener
+    from market_intel.collectors import edgar
+    from market_intel.screener import changes, universe
+
+    scfg = settings.get("screener") or {}
+    if not changes.change_settings(settings)["enabled"] or scfg.get("universe", "sp500") != "sp500":
+        return True
+    screener.init_schema(con)
+    today = dt.datetime.now(dt.UTC).date()
+    members, updated = con.execute(
+        "SELECT count(*), max(updated_at) FROM screen_universe"
+    ).fetchone()
+    if not members:
+        log.info("No S&P 500 data yet: run `market-intel run-weekly` once for candidates")
+        return True
+    try:
+        if (today - updated.date()).days >= 7:
+            try:
+                universe.refresh_sp500(con)
+            except Exception as exc:  # noqa: BLE001 - the stored list is nearly always right
+                log.warning("S&P 500 list refresh failed (%s); using the stored one", exc)
+        # The whole history each day: Yahoo restates it after a split, and a half-updated
+        # series would look like a crash.
+        start = today - dt.timedelta(days=PRICE_LOOKBACK_DAYS)
+        ok = _collect_screen_prices(con, settings, start)
+        try:
+            ok = changes.refresh_reports(con, _sec_client(settings), today) and ok
+        except edgar.MissingUserAgentError as exc:
+            log.error("%s", exc)
+            ok = False
+        return _save_changes(con, settings) and ok
+    except Exception:
+        log.exception("Refreshing the S&P 500 candidates failed")
+        return False
+
+
 def _screen_and_deliver(con, args: argparse.Namespace, settings: dict) -> bool:
     import datetime as dt
 
@@ -625,6 +695,8 @@ def _screen_and_deliver(con, args: argparse.Namespace, settings: dict) -> bool:
         + screen.render_section(result, top_n, previous, watch)
     )
     log.info("Screen: %d passed; excluded %s", len(result.candidates), result.excluded)
+    if not getattr(args, "date", None):  # not when replaying an earlier day
+        _save_changes(con, settings)
     if args.dry_run:
         print(text)
         return True
