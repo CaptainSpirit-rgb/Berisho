@@ -295,6 +295,9 @@ def _deliver_report(
         result = run_agents(run_dir, config.REPO_ROOT, research_settings(settings))
         reason = result.reason
         if result.ok:
+            if result.unfinished:
+                log.warning("Claude's report is incomplete: %s", result.unfinished)
+                d.problems = [*d.problems, result.unfinished]
             final, validation = validate_run(run_dir)
             if not validation["summary"]["publishable"]:
                 reason, final = "none of Claude's claims passed the checks", None
@@ -1033,13 +1036,32 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+# Long runs that Task Scheduler starts: they get a log file and keep the PC awake.
+LOGGED_COMMANDS = {"run-daily", "report", "run-weekly", "weekly-report", "research-run"}
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
-    return args.func(args)
+    if args.command not in LOGGED_COMMANDS:
+        return args.func(args)
+    from pathlib import Path
+
+    from market_intel import runtime
+
+    db = getattr(args, "db", None)
+    folder = Path(db).parent / "logs" if db else config.REPO_ROOT / "data" / "logs"
+    with runtime.log_to_file(folder, args.command), runtime.keep_awake():
+        try:
+            code = args.func(args)
+        except Exception:
+            log.exception("%s stopped with an error", args.command)
+            raise
+        log.info("%s finished with exit code %d", args.command, code)
+        return code
 
 
 if __name__ == "__main__":

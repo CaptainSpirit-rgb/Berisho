@@ -919,6 +919,19 @@ def refresh_fundamentals(con, securities: list[Security], client) -> list[str]:
     return fetched
 
 
+def _set_aside_earlier_run(run_dir: Path) -> None:
+    """Move an earlier run's output of the same day to ``previous/``: its reports are about
+    older packets, and the agents can't overwrite files they haven't read."""
+    old = [*(run_dir / "reports").glob("*.json"), *run_dir.glob("claude_*")]
+    old += [p for p in [run_dir / "validation.json"] if p.exists()]
+    if not old:
+        return
+    previous = run_dir / "previous"
+    previous.mkdir(exist_ok=True)
+    for path in old:
+        path.replace(previous / path.name)
+
+
 def build_run(
     con: duckdb.DuckDBPyConnection,
     securities: list[Security],
@@ -976,6 +989,7 @@ def build_run(
 
     for sub in ("packets", "reports", "docs"):
         (run_dir / sub).mkdir(parents=True, exist_ok=True)
+    _set_aside_earlier_run(run_dir)
     tickers = []
     for pick in picks:
         packet = build_packet(

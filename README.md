@@ -123,7 +123,11 @@ packet. The Python validator checks every claim and number. If Claude Code can't
 (not installed, usage limit, timeout), the classic digest goes out instead, with the
 reason at the top, and the run exits with code 1 so Task Scheduler shows the
 failure (e.g. an expired Claude Code login: run `claude auth login`).
-The agents get `research.timeout_minutes` (30). Every step they take is logged to
+The agents save each stock's card as soon as it is done, so if time runs out
+(`research.timeout_minutes`, 45) or the connection drops, the finished cards are still sent
+and the report says what is missing. Every scheduled run also writes a log to `data/logs/`
+(including whether Telegram accepted the message) and asks Windows not to go to sleep from
+inactivity while it works; closing the lid still puts the PC to sleep. Every step they take is logged to
 `claude_stream.jsonl` in the day's `data/research/` folder, so a slow run can be diagnosed.
 If the internet connection drops, the app waits up to `research.connection_wait_minutes` (15)
 for it to come back and starts the agents once more before falling back to the digest.
