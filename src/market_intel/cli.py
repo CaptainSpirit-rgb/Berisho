@@ -109,8 +109,14 @@ def _collect_filings(con, settings: dict) -> bool:
     import datetime as dt
 
     from market_intel.collectors import filing_text
+    from market_intel.research.packet import research_settings
 
-    days = int(settings.get("digest", {}).get("filings_days", 7))
+    # As far back as the research packets show filings: the PC doesn't run every day, and a
+    # filing older than the digest's window would otherwise never get its text.
+    days = max(
+        int(settings.get("digest", {}).get("filings_days", 7)),
+        int(research_settings(settings)["filings_days"]),
+    )
     done, text_failed = filing_text.collect_filing_text(
         con,
         client,
@@ -252,6 +258,19 @@ def _send_html(html_text: str, plain: str, what: str) -> bool:
     return True
 
 
+def _send_page(page: str, name: str) -> None:
+    """The full report as a file after the short message. Best effort: the report is out."""
+    from market_intel.delivery import telegram
+
+    try:
+        client = telegram.TelegramClient(telegram.TelegramConfig.from_env())
+        client.send_document(name, page.encode("utf-8"), "The full report")
+    except telegram.TelegramError as exc:
+        log.warning("The full report file wasn't sent: %s", exc)
+        return
+    log.info("Full report sent to Telegram as %s", name)
+
+
 def _deliver_report(
     args: argparse.Namespace, export: bool = False, problems: list[str] | None = None
 ) -> bool:
@@ -324,13 +343,20 @@ def _deliver_report(
             return _send_html(render.render_html(d, a), text, "Digest") and ok
 
         raw = str(rcfg.get("raw_data", "bottom"))
-        text = report_render.render(final, manifest, d, as_html=False, raw_data=raw)
+        short = str(rcfg.get("telegram", "short")) == "short"
+        text = report_render.render(final, manifest, d, as_html=False, raw_data=raw, short=short)
+        page = report_render.render_page(final, manifest, d, raw_data=raw)
+        (run_dir / report_render.PAGE_FILE).write_text(page, encoding="utf-8")
         if args.dry_run:
             print(text)
             save_run(con, manifest, final, validation, "dry_run", benchmark=bench)
             return exported
-        html_text = report_render.render(final, manifest, d, as_html=True, raw_data=raw)
+        html_text = report_render.render(
+            final, manifest, d, as_html=True, raw_data=raw, short=short
+        )
         sent = _send_html(html_text, text, "Daily report")
+        if sent and short:
+            _send_page(page, f"berisho-report-{manifest['run_date']}.html")
         save_run(con, manifest, final, validation, "sent" if sent else "failed", benchmark=bench)
         return sent and exported
     finally:

@@ -59,6 +59,7 @@ def research_settings(settings: dict[str, Any]) -> dict[str, Any]:
         "max_chars_per_document": 20000,
         "fetch_fundamentals": True,
         "stance": {"min_confidence": "medium", "min_independent_sources": 2},
+        "thesis": {"strengthening_max_decline_pts": 0.5},
         "freshness": {
             "financials_aging_days": 100,
             "financials_stale_days": 135,
@@ -66,8 +67,9 @@ def research_settings(settings: dict[str, Any]) -> dict[str, Any]:
         },
     }
     user = settings.get("research") or {}
-    cfg.update({k: v for k, v in user.items() if k != "stance"})
+    cfg.update({k: v for k, v in user.items() if k not in ("stance", "thesis")})
     cfg["stance"] = {**cfg["stance"], **(user.get("stance") or {})}
+    cfg["thesis"] = {**cfg["thesis"], **(user.get("thesis") or {})}
     cfg["freshness"] = {**cfg["freshness"], **(user.get("freshness") or {})}
     return cfg
 
@@ -295,8 +297,10 @@ def _fundamentals(
         "debt_usd_bn": _bn(m["debt"]) if m["debt_known"] else None,
         "net_debt_usd_bn": _bn(m["net_debt"]) if m["debt_known"] else None,
         "net_debt_to_ebitda": _r(m["net_debt_to_ebitda"]),
-        "notes": "Margin/growth changes are vs the same period a year earlier. TTM = "
-        "trailing twelve months.",
+        "notes": "Every growth figure is year over year: this quarter vs the same quarter a "
+        "year earlier. growth_acceleration_pts = the latest quarter's year-over-year growth "
+        "minus the previous quarter's. None of them is growth from one quarter to the next. "
+        "Margin changes are vs a year earlier. TTM = trailing twelve months.",
     }
     shares = m.get("shares")
     if close and shares:
@@ -381,6 +385,7 @@ def _filings(
                     }
                 )
             entry["documents"] = docs or "text not fetched"
+            entry["text_available"] = bool(docs)
         elif form.startswith("10-"):
             entry["period_of_report"] = str(period) if period else None
             entry["note"] = "Full text not collected; its figures are in `fundamentals`."
@@ -534,6 +539,9 @@ def _insiders(
         )
     plans = [p["under_10b5_1_plan"] for p in sellers_out]
     return {
+        "status": "trades found"
+        if rows
+        else "checked: no insider bought or sold on the open market in this window",
         "source_id": summary_id,
         "window_days_from": str(since),
         "open_market_buyers": len(buyers),
@@ -1036,6 +1044,7 @@ def build_run(
             "significance": SIGNIFICANCE,
             "stance_min_confidence": cfg["stance"]["min_confidence"],
             "stance_min_independent_sources": int(cfg["stance"]["min_independent_sources"]),
+            "strengthening_max_decline_pts": float(cfg["thesis"]["strengthening_max_decline_pts"]),
             "no_position_sizing": True,
             "no_price_targets": True,
         },

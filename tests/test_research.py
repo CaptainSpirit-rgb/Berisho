@@ -637,7 +637,8 @@ def test_validator_significance_change_view_and_confidence_cap(run):
     assert [r["evidence"] for r in n["change_view"]] == ["Outlook"]  # 999.9 not in the data
     # NVDA has no SEC financials in the packet: high confidence is capped at medium.
     assert n["confidence"] == "medium" and n["confidence_capped"] == "financials missing"
-    assert ko["thesis_check"]["status"] == "strengthening"
+    # Its evidence is only that the price rose, which isn't new support for the reason.
+    assert ko["thesis_check"]["status"] == "intact"
     problems = " | ".join(i["problem"] for i in validation["issues"])
     assert "change_view row needs evidence and changes_if" in problems
 

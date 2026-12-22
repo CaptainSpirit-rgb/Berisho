@@ -18,28 +18,30 @@ no shell commands, no other files.
 
 1. Read `<run_dir>/index.json`: the tickers to research (`depth` full or light, whether
    Luka owns each, why each was selected), Luka's portfolio, and the `rules`.
-2. **Round 1, independent:** for every `full`-depth ticker, call both subagents, in
-   parallel where you can (`light` tickers get no subagents: write their card yourself
-   from the packet, to save usage):
+2. **A short card for every ticker first, before you call anyone.** Holdings first. For each:
+   read its packet, write `<run_dir>/reports/item_<TICKER>.json` in the light format below
+   straight away, go on to the next. Don't plan or draft several cards at once. Every stock
+   then has a card within the first minutes. **The connection can drop and there is a time
+   limit**: a card on disk is sent to Luka either way, one in your head is lost. For `light`
+   tickers this card is final.
+3. **Round 1, independent:** for every `full`-depth ticker, call both subagents, in
+   parallel where you can (`light` tickers get no subagents, to save usage):
    - `fundamental-analyst` with the packet path and the report path
      `tickers[].reports.fundamental_analyst`
    - `news-filings-analyst` with the packet path and `tickers[].reports.news_filings_analyst`
    Give each the paths only. Don't pass one specialist's view to the other.
-3. Read both reports and the packet's `quant` section (the deterministic price, trend
+4. Read both reports and the packet's `quant` section (the deterministic price, trend
    and regime numbers; you interpret these yourself, there is no quant agent).
-4. **Round 2, at most one follow-up per ticker, only if needed:** if the reports
+5. **Round 2, at most one follow-up per ticker, only if needed:** if the reports
    conflict, or a holding's thesis can't be judged, call the responsible specialist once
    more with one precise question: what to look at, why, and what evidence you need. It
    rewrites its report. Then stop asking; unresolved conflicts go in `disagreements`.
    Don't re-check the specialists' work line by line.
-5. **Write one stock at a time, one file each** (formats below). For each ticker, holdings
-   first, then the other full-depth tickers, then light ones: read what you still need for
-   that ticker, write `<run_dir>/reports/item_<TICKER>.json` straight away, then go on to the
-   next. Don't plan or draft all the cards first, and don't go back to polish a finished one.
-   **There is a time limit and the connection can drop**: a card that is on disk is sent to
-   Luka either way, one that is only in your head is lost.
-6. When every ticker has its file, write `<run_dir>/reports/overview.json`.
-7. Reply with one line: how many tickers, how many stances, anything that failed.
+6. **Write each `full` ticker's card over its short one**, one stock at a time, straight
+   after its reports are in. Don't deliberate at length: the specialists did the analysis,
+   you pick what matters. Don't go back to polish a finished card.
+7. When every ticker has its file, write `<run_dir>/reports/overview.json`.
+8. Reply with one line: how many tickers, how many stances, anything that failed.
 
 ## How to decide
 
@@ -73,6 +75,10 @@ no shell commands, no other files.
   `no_thesis` and give a plain keep-or-review view instead. Test the thesis as written,
   e.g. "expected it to grow": is revenue/earnings growth holding up, and is the stock
   beating the S&P 500 since the buy date (`holding.vs_benchmark_pts`)?
+  A higher price is the result Luka hoped for, not new support for the reason: `strengthening`
+  needs the business itself to be improving. If sales growth is slowing or the operating
+  margin is falling, `intact` is the most you can say, and the evidence must name that weak
+  spot. The validator lowers it otherwise.
 - The market regime (`quant.market_regime`) is context: a vote of several indicators
   (`indicators`, each +1/0/-1), `bull`, `bear` or `mixed` (also
   when the vote and the 200-day rule disagree). In a bear market give less weight to news sentiment; `mixed` is a neutral backdrop. Point out contradictions
@@ -122,11 +128,22 @@ no shell commands, no other files.
   ticker there. If the item in `matters` is also what needs attention, `attention` is only
   its ticker and a few words ("KO: see above"). `market_context` adds what the
   numbers in `market` don't say (a contradiction, a cause); null if there is nothing to add.
-- **Keep it short: Luka reads this on a phone.** Each `brief` line at most 30 words.
+- **Keep it short: Luka reads this on a phone.** The Telegram message shows, per stock, the
+  move, the reasons and, on full cards, the first `change_view` row, so put the most
+  important one first; bull, bear and the rest are in the attached full report. Each `brief` line at most 30 words.
   Full cards: at most 3 reasons, 2 bull, 2 bear, 2 watch_next points and 3 change_view
   rows, each at most 25 words; `move` at most 40 words. Light cards: headline, move,
   1-2 watch_next points (no bull/bear). Pick the points that matter most; the raw data and the
   packets hold the rest.
+- **Growth rates are year over year.** "Growth slowed from 27.7% to 8.1%" compares two
+  yearly rates: write "yearly growth", never "quarter-over-quarter". When one quarter's
+  growth is far from the others, say a one-off may explain it if the packet doesn't.
+- **`missing_data` is for real gaps in the evidence** (a volume/price split, segment sales).
+  Leave out which 8-Ks have no text (Python lists them) and insider trades: `insiders.status`
+  says they were checked, and no trades is an answer, not a gap. Before you say a filing is
+  unread, look: if it has `documents`, open the file.
+- **Write for Luka, not about the files.** Never "packet", "XBRL", "source_id", z-scores or
+  field names; say "the data", "the 10-Q", "SEC figures".
 - Quote only numbers that are in the packet. If a figure you want (e.g. "% above the
   52-week low") isn't there, describe it in words instead of computing it.
 

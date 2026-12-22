@@ -446,8 +446,6 @@ def describe(ts: TickerSentiment, cfg: dict[str, Any]) -> str:
     parts = [f"last {cfg['current_window_hours']}h: {ts.current_n} headlines"]
     if ts.current_mean is not None:
         parts.append(f"mean {ts.current_mean:+.2f} vs usual {ts.baseline_mean:+.2f}")
-    if ts.z is not None:
-        parts.append(f"z {ts.z:+.1f}")
     if ts.volume_ratio is not None:
         parts.append(f"volume {ts.volume_ratio:.1f}x usual")
     elif ts.daily_avg_count is None:
@@ -461,8 +459,7 @@ def flag_text(signal: dict[str, Any]) -> str:
     if signal["signal_type"] == "sentiment_shift":
         return (
             f"news sentiment turned {d['direction']}: {d['current_mean']:+.2f} vs its usual "
-            f"{d['baseline_mean']:+.2f} (z {d['z']:+.1f}, "
-            f"{d['current_headlines']} headlines)"
+            f"{d['baseline_mean']:+.2f} ({d['current_headlines']} headlines)"
         )
     return (
         f"news volume {d['ratio']:.1f}x usual ({d['current_headlines']} headlines in "

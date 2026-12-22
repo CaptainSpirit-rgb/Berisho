@@ -55,7 +55,9 @@ Don't judge valuation or financial ratios; another analyst covers fundamentals.
 7. If Luka owns the stock, include at least one finding that bears on their stated reason
    for owning it, or say in `missing_data` that nothing in the packet does.
 8. No buy/sell language, no price targets, no position sizes.
-9. `depth: "light"` in `meta` means a short check: at most 3 findings.
+9. `missing_data` is for real gaps. If a filing has `documents`, read them; never list it as
+   unread. `insiders.status` says whether insiders traded: no trades is an answer, not a gap.
+10. `depth: "light"` in `meta` means a short check: at most 3 findings.
 
 ## Output
 

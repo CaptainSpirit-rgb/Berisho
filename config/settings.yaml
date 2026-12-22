@@ -148,7 +148,7 @@ research:
   portfolio_file: config/portfolio.yaml   # gitignored; see config/portfolio.example.yaml
   out_dir: data/research       # one folder per day: packets, filing text, reports
   new_report_days: 7           # a 10-Q/10-K this recent puts a stock on the list
-  filings_days: 120            # filings shown in a packet
+  filings_days: 120            # filings shown in a packet; 8-K text is fetched this far back
   insider_days: 90
   news_days: 14
   news_per_symbol: 15
@@ -157,6 +157,8 @@ research:
   stance:                      # hold / review / watch only when evidence earns it,
     min_confidence: medium     # otherwise "insufficient evidence"
     min_independent_sources: 2
+  thesis:                      # "strengthening" needs a business that isn't getting worse:
+    strengthening_max_decline_pts: 0.5  # sales growth or operating margin down more = intact
   freshness:                   # financials age = days since the period end
     financials_aging_days: 100
     financials_stale_days: 135 # a newer quarter should be out; confidence capped at medium
@@ -175,6 +177,8 @@ research:
 # can't run, the classic digest goes out instead, with the reason at the top.
 report:
   enabled: true                # false = run-daily sends the classic digest
+  telegram: short              # short = about 2 messages plus the full report as a file;
+                               # full = the whole report as messages (about 5)
   raw_data: bottom             # bottom = at the end, only what the cards don't say;
                                # full = the digest's whole reference block; off = leave out
   fallback_to_digest: true

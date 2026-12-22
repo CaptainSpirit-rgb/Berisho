@@ -21,7 +21,8 @@ DEFAULT_INDEXES = [
 def report_settings(settings: dict[str, Any]) -> dict[str, Any]:
     cfg: dict[str, Any] = {
         "enabled": True,
-        "raw_data": "bottom",  # bottom | off
+        "telegram": "short",  # short | full
+        "raw_data": "bottom",  # bottom | full | off
         "market_indexes": DEFAULT_INDEXES,
         "fallback_to_digest": True,
         "weekly": {"scorecard_days": 120, "upcoming_days": 21, "candidates": 5},

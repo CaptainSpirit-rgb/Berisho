@@ -21,6 +21,10 @@ Order (one Telegram message, split into parts if long):
    links to, fresh screener candidates), folded up in Telegram. ``raw_data: full`` puts
    the digest's whole reference block there instead.
 
+In Telegram the ``short`` version goes out (about two messages: the desk, then per stock the
+move and why it matters, and for the stock in depth what would change the view), followed by
+the full report as a file.
+
 Each fact appears once. Sources are short named links after the claim ("KO 10-Q"). The
 console version is Markdown: bold labels, and the addresses in one list at the end.
 
@@ -44,6 +48,8 @@ FOOTER = (
     "Position sizing is your call."
 )
 YAHOO_NOTE = "Prices and earnings dates are from Yahoo."
+PAGE_FILE = "report.html"
+SHORT_REASONS = {"full": 3, "light": 2}
 DIVIDER = "➖➖➖➖➖➖➖➖"
 THESIS_ICON = {
     "strengthening": "🟢",
@@ -206,6 +212,34 @@ def _sources_line(out: _Out, numbers: dict[str, int], srcs: dict[str, Any]) -> N
     out.add(("<i>Sources:</i> " if out.html else "Sources: ") + " · ".join(refs))
 
 
+def _position(out: _ReportOut, p: dict[str, Any], tc: dict[str, Any], name: bool = False) -> None:
+    """What a position is worth, and how Luka's reason for owning it holds up."""
+    if "value_usd" in p:
+        # Share price and position value side by side, labelled, so $6.91 (what your
+        # $5 is worth) can't be read as the share price ($97.40).
+        perf = f"{_money(p.get('last_close'))}/share · " if name else ""
+        perf += (
+            f"your {_money(p.get('invested_usd'))} → "
+            f"{_money(p['value_usd'])} ({_pct(p.get('return_pct'))} since "
+            f"{_day(p['buy_date'])}"
+        )
+        if p.get("benchmark_return_pct") is not None:
+            perf += f"; S&P 500 {_pct(p['benchmark_return_pct'])}"
+        perf += ")"
+    else:
+        perf = p.get("note", "no price data")
+    status = tc.get("status")
+    icon = THESIS_ICON.get(status or "", "❔")
+    label = (status or "not checked today").replace("_", " ").upper()
+    if name:
+        out.add(f"{icon} {out.bold(p['symbol'])} {out.esc(perf)}")
+    else:
+        out.add(out.esc(perf[0].upper() + perf[1:]))
+    thesis = tc.get("thesis") or p.get("thesis")
+    line = f'Your reason: "{thesis}" → {label}' if thesis else f"→ {label}"
+    out.add(out.esc(line if name else f"{icon} {line}"))
+
+
 def _holdings(out: _ReportOut, final: dict[str, Any], portfolio: dict[str, Any] | None) -> None:
     positions = (portfolio or {}).get("positions") or []
     if not positions:
@@ -214,26 +248,8 @@ def _holdings(out: _ReportOut, final: dict[str, Any], portfolio: dict[str, Any] 
     out.add(out.bold("💼 Your holdings: thesis check"))
     for p in positions:
         sym = p["symbol"]
-        if "value_usd" in p:
-            # Share price and position value side by side, labelled, so $6.91 (what your
-            # $5 is worth) can't be read as the share price ($97.40).
-            perf = (
-                f"{_money(p.get('last_close'))}/share · your {_money(p.get('invested_usd'))} → "
-                f"{_money(p['value_usd'])} ({_pct(p.get('return_pct'))} since "
-                f"{_day(p['buy_date'])}"
-            )
-            if p.get("benchmark_return_pct") is not None:
-                perf += f"; S&P 500 {_pct(p['benchmark_return_pct'])}"
-            perf += ")"
-        else:
-            perf = p.get("note", "no price data")
         tc = (items.get(sym) or {}).get("thesis_check") or {}
-        status = tc.get("status")
-        icon = THESIS_ICON.get(status or "", "❔")
-        label = (status or "not checked today").replace("_", " ").upper()
-        out.add(f"{icon} {out.bold(sym)} {out.esc(perf)}")
-        thesis = tc.get("thesis") or p.get("thesis")
-        out.add(out.esc(f'Your reason: "{thesis}" → {label}' if thesis else f"→ {label}"))
+        _position(out, p, tc, name=True)
         for c in (tc.get("evidence") or [])[:2]:
             out.add(out.bullet + out.esc(c["text"]))
         out.add()
@@ -301,16 +317,21 @@ def portfolio_lines(portfolio: dict[str, Any] | None) -> list[str]:
     return lines
 
 
-def _portfolio(out: _ReportOut, final: dict[str, Any], portfolio: dict[str, Any] | None) -> None:
+def _portfolio(
+    out: _ReportOut, final: dict[str, Any], portfolio: dict[str, Any] | None, short: bool = False
+) -> None:
     lines = portfolio_lines(portfolio)
-    if not lines and not final.get("portfolio_note"):
+    note = final.get("portfolio_note")
+    if short:  # the sectors, themes and correlations barely change from day to day
+        lines, note = lines[:2], None
+    if not lines and not note:
         return
     out.add(out.bold("🧩 Portfolio as a whole"))
     for line in lines:
         label, colon, rest = line.partition(": ")
         out.add(f"{out.bold(label + ':')} {out.esc(rest)}" if colon else out.esc(line))
-    if final.get("portfolio_note"):
-        out.add(out.esc(final["portfolio_note"]))
+    if note:
+        out.add(out.esc(note))
     out.add()
 
 
@@ -569,11 +590,67 @@ def _card(out: _ReportOut, it: dict[str, Any], d: Digest, market: dict[str, Any]
     out.add()
 
 
-def _also_in_data(out: _ReportOut, d: Digest) -> None:
-    """What the report above doesn't say: sentiment, filings nobody linked to, and the
-    weekly candidates while they are fresh."""
+def _short_card(
+    out: _ReportOut,
+    it: dict[str, Any],
+    d: Digest,
+    market: dict[str, Any] | None,
+    portfolio: dict[str, Any] | None,
+) -> None:
+    """One stock on a phone screen: where it stands, why it moved and the main reasons.
+    What to check is in the decision desk; bull and bear cases etc. are in the file."""
+    srcs = it.get("_sources") or {}
+    stance = it.get("stance") or "insufficient_evidence"
+    row = next((r for r in d.rows if r.symbol == it["ticker"]), None)
+    detail = f"{it.get('confidence', '?')} confidence"
+    if it.get("significance") in ("critical", "high"):
+        detail += f" · {SIGNIFICANCE_LABEL[it['significance']]}"
+    out.add(DIVIDER if out.html else "---")
+    if not out.html:
+        out.add()
+    out.add(f"{out.bold(it['ticker'] + ' · ' + STANCE_LABELS.get(stance, stance))} | {detail}")
+    out.add(out.esc(_price_line(row, market, d.as_of)))
+    f = it.get("data_freshness") or {}
+    if f.get("overall", "fresh") != "fresh" or it.get("confidence_capped"):
+        out.add(out.italic(freshness_line(f, it.get("confidence_capped")) or ""))
+    p = next(
+        (p for p in (portfolio or {}).get("positions") or [] if p["symbol"] == it["ticker"]), {}
+    )
+    if p:
+        _position(out, p, it.get("thesis_check") or {})
+    if stance == "insufficient_evidence" and it.get("stance_withheld_reason"):
+        out.add(out.bold("Why no view:") + " " + out.esc(it["stance_withheld_reason"]))
+    out.add()
+    move = it.get("move")
+    if move:
+        cite = out.cite(move["source_ids"], srcs)
+        out.add(out.bold("Move:") + " " + out.esc(move["text"]) + cite)
+    elif it.get("what_happened") or it.get("headline"):
+        out.add(out.esc(it.get("what_happened") or it["headline"]))
+    claims = (it.get("reasons") or [])[: SHORT_REASONS.get(it.get("depth") or "light", 2)]
+    if claims:
+        out.add(out.bold("Why it matters:"))
+    for c in claims:
+        out.add(out.bullet + out.esc(c["text"]) + out.cite(c["source_ids"], srcs))
+    ins = it.get("insiders") or {}
+    # Routine selling (option pay-outs, scheduled plans) is only in the full report.
+    plans = ins.get("sellers_by_10b5_1_plan") or {}
+    routine = max(ins.get("sellers_only_selling_exercised_options") or 0, plans.get("all") or 0)
+    told = any(i.startswith(("insiders:", "form4:")) for c in claims for i in c["source_ids"])
+    if not told and (ins.get("open_market_buyers") or (ins.get("sellers") or 0) > routine):
+        out.add(out.bold("Insiders:") + " " + out.esc(insider_line(ins) or ""))
+    # On a light card this repeats the desk's "check next".
+    for r in (it.get("change_view") or [])[:1] if it.get("depth") == "full" else []:
+        text = f"{r['evidence']} → {r['changes_if']}"
+        out.add(out.bold("Would change the view:") + " " + out.esc(text))
+    out.add()
+
+
+def _also_in_data(out: _ReportOut, d: Digest, short: bool = False) -> None:
+    """What the report above doesn't say: sentiment (not in the short version), filings
+    nobody linked to, and the weekly candidates while they are fresh."""
     groups: list[list[str]] = []
-    if d.sentiment:
+    if d.sentiment and not short:
         lines = [out.bold("News sentiment") + out.esc(" (FinBERT, vs each stock's usual)")]
         lines += [out.bullet + out.bold(sym) + " " + out.esc(text) for sym, text in d.sentiment]
         groups.append(lines)
@@ -619,6 +696,7 @@ def render(
     d: Digest,
     as_html: bool,
     raw_data: str = "bottom",
+    short: bool = False,
 ) -> str:
     out = _ReportOut(as_html)
     tz = d.display_tz
@@ -636,10 +714,11 @@ def render(
     out.add()
     _brief(out, final)
     market = manifest.get("market")
-    _portfolio(out, final, manifest.get("portfolio"))
+    _portfolio(out, final, manifest.get("portfolio"), short)
     _desk(out, final, manifest)
     _market(out, final, market)
-    _holdings(out, final, manifest.get("portfolio"))
+    if not short:  # the short cards carry the thesis check themselves
+        _holdings(out, final, manifest.get("portfolio"))
     sig_rank = {"critical": 0, "high": 1, "moderate": 2, "low": 3}
     items = sorted(
         final.get("items") or [],
@@ -652,7 +731,10 @@ def render(
     out.add(out.bold("📌 Stock by stock"))
     out.add()
     for it in items:
-        _card(out, it, d, market)
+        if short:
+            _short_card(out, it, d, market, manifest.get("portfolio"))
+        else:
+            _card(out, it, d, market)
     v = final.get("validation") or {}
     check = (
         f"Checked: {v.get('claims_total', 0)} claims, {v.get('claims_removed', 0)} removed as "
@@ -661,17 +743,41 @@ def render(
         else ""
     )
     if raw_data == "bottom":
-        _also_in_data(out, d)
+        _also_in_data(out, d, short)
     text = out.text()
-    if raw_data == "full":
+    if raw_data == "full" and not short:
         if as_html:
             raw = "\n\n".join(["<b>📎 Raw data</b>", *digest_render.raw_data_html(d)])
         else:
             raw = "\n".join(["RAW DATA", *digest_render.raw_data_text(d)])
         text += "\n\n" + raw
-    tail = " ".join(x for x in (check, YAHOO_NOTE, FOOTER) if x)
+    more = "Everything else, with bull and bear cases: the full report, attached." if short else ""
+    tail = " ".join(x for x in (more, check, YAHOO_NOTE, FOOTER) if x)
     # Footer on the last block's line group, so a split never sends it on its own.
     text += f"\n<i>{out.esc(tail)}</i>" if as_html else f"\n\n{tail}"
     if out.refs and not as_html:
         text += "\n\n**Links**\n\n" + "\n".join(f"[{k}]: {v}" for k, v in out.refs.items())
     return text.strip() + "\n"
+
+
+PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<style>
+:root {{ color-scheme: light dark; }}
+body {{ font: 16px/1.5 system-ui, sans-serif; max-width: 44rem; margin: 0 auto; padding: 1rem;
+  white-space: pre-wrap; overflow-wrap: anywhere; }}
+pre {{ overflow-x: auto; font-size: 13px; }}
+blockquote {{ margin: 0; }}
+</style></head><body>{body}</body></html>
+"""
+
+
+def render_page(
+    final: dict[str, Any], manifest: dict[str, Any], d: Digest, raw_data: str = "bottom"
+) -> str:
+    """The full report as a web page that opens on a phone, from the same Telegram HTML."""
+    body = render(final, manifest, d, as_html=True, raw_data=raw_data)
+    body = body.replace("<blockquote expandable>", "<blockquote>")
+    return PAGE.format(title=f"Daily report {manifest.get('run_date', '')}", body=body)
