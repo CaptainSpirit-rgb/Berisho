@@ -839,8 +839,23 @@ def data_freshness(packet: dict[str, Any], as_of: dt.date, cfg: dict[str, Any]) 
     }
 
 
-def fetch_missing_fundamentals(con, securities: list[Security], client) -> list[str]:
-    """Fetch SEC companyfacts for selected companies that have none stored (on the PC)."""
+def _newer_report_filed(con, cik: int) -> bool:
+    """Whether a 10-Q or 10-K was filed after the newest report in the stored financials."""
+    row = con.execute(
+        """
+        SELECT (SELECT max(filed_date) FROM filings
+                WHERE cik = ? AND form_type IN ('10-Q', '10-K', '10-Q/A', '10-K/A'))
+             > (SELECT max(filed_date) FROM xbrl_facts WHERE cik = ?)
+        """,
+        [cik, cik],
+    ).fetchone()
+    return bool(row and row[0])
+
+
+def refresh_fundamentals(con, securities: list[Security], client) -> list[str]:
+    """Fetch SEC companyfacts for selected companies that have none stored or have filed a
+    new report since (on the PC). SEC can take a day to add a report's numbers; until it
+    does, each run tries again."""
     import logging
 
     from market_intel import screener
@@ -850,7 +865,7 @@ def fetch_missing_fundamentals(con, securities: list[Security], client) -> list[
     log = logging.getLogger(__name__)
     fetched = []
     for sec in securities:
-        if sec.cik and not _has_facts(con, sec.cik):
+        if sec.cik and (not _has_facts(con, sec.cik) or _newer_report_filed(con, sec.cik)):
             try:
                 n = facts.fetch_company(con, client, sec.cik)
                 fetched.append(sec.symbol)
@@ -911,7 +926,7 @@ def build_run(
     holdings = {p["symbol"]: p for p in (portfolio or {}).get("positions", [])}
 
     if sec_client is not None and cfg.get("fetch_fundamentals", True):
-        fetch_missing_fundamentals(
+        refresh_fundamentals(
             con, [by_symbol[p.symbol] for p in picks if p.symbol in by_symbol], sec_client
         )
 

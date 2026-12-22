@@ -152,7 +152,7 @@ research:
   news_days: 14
   news_per_symbol: 15
   max_chars_per_document: 20000
-  fetch_fundamentals: true     # fetch SEC financials for selected stocks that have none
+  fetch_fundamentals: true     # fetch SEC financials when missing or a newer 10-Q/10-K is out
   stance:                      # hold / review / watch only when evidence earns it,
     min_confidence: medium     # otherwise "insufficient evidence"
     min_independent_sources: 2

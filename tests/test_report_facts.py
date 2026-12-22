@@ -221,3 +221,48 @@ def test_brief_tells_the_same_story_once():
     assert "merits attention" not in brief()
     final["brief"]["attention"] = "Nothing needs action today."
     assert "**Needs your attention:** Nothing needs action today." in brief()
+
+
+# ------------------------------------------------------------------- stale financials
+def test_financials_are_fetched_again_after_a_new_report(con):
+    from market_intel import screener
+
+    screener.init_schema(con)
+    con.execute(
+        "INSERT INTO xbrl_facts (cik, metric, concept, period_end, duration_days, value, "
+        "accession_no, filed_date) VALUES (1045810, 'revenue', 'Revenues', '2026-07-26', 91, "
+        "1.0, 'a1', '2026-08-28')"
+    )
+
+    def file_report(acc, form, filed):
+        con.execute(
+            "INSERT INTO filings (accession_no, cik, symbol, form_type, filed_date) "
+            "VALUES (?, 1045810, 'NVDA', ?, ?)",
+            [acc, form, filed],
+        )
+
+    class Client:
+        calls = 0
+
+        def get_json(self, url):
+            self.calls += 1
+            item = {
+                "start": "2026-07-27",
+                "end": "2026-10-25",
+                "val": 2.0,
+                "accn": "a2",
+                "form": "10-Q",
+                "filed": "2026-12-09",
+            }
+            return {
+                "cik": 1045810,
+                "facts": {"us-gaap": {"Revenues": {"units": {"USD": [item]}}}},
+            }
+
+    client, nvda = Client(), [Security("NVDA", "NVIDIA", 1045810)]
+    file_report("a1", "10-Q", "2026-08-28")
+    file_report("a9", "8-K", "2026-12-15")
+    assert packet.refresh_fundamentals(con, nvda, client) == []  # nothing newer
+    file_report("a2", "10-Q", "2026-12-09")
+    assert packet.refresh_fundamentals(con, nvda, client) == ["NVDA"]
+    assert packet.refresh_fundamentals(con, nvda, client) == [] and client.calls == 1
