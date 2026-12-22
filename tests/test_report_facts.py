@@ -224,9 +224,41 @@ def test_brief_tells_the_same_story_once():
 
 
 # ------------------------------------------------------------------- stale financials
-def test_financials_are_fetched_again_after_a_new_report(con):
+def test_bank_revenue_uses_the_net_of_interest_tag(con):
+    """JPM's 2026 10-Qs report RevenuesNetOfInterestExpense; its 10-Ks used Revenues."""
     from market_intel import screener
+    from market_intel.screener import facts
+    from market_intel.screener.metrics import company_metrics
 
+    screener.init_schema(con)
+
+    def item(start, end, val, form, filed):
+        accn = f"{form}-{filed}"
+        return dict(start=start, end=end, val=val, accn=accn, form=form, filed=filed)
+
+    year = item("2025-01-01", "2025-12-31", 180e9, "10-K", "2026-02-13")
+    net = [
+        item("2026-07-01", "2026-09-30", 50.172e9, "10-Q", "2026-11-03"),
+        item("2026-01-01", "2026-09-30", 157.355e9, "10-Q", "2026-11-03"),
+        item("2026-01-01", "2026-06-30", 107.183e9, "10-Q", "2026-08-06"),
+        item("2026-01-01", "2026-03-31", 53e9, "10-Q", "2026-05-01"),
+        item("2025-07-01", "2025-09-30", 46e9, "10-Q", "2026-11-03"),
+        item("2025-01-01", "2025-09-30", 135e9, "10-Q", "2026-11-03"),
+    ]
+    tags = {"Revenues": [year], "RevenuesNetOfInterestExpense": net}
+    doc = {"cik": 19617, "facts": {"us-gaap": {t: {"units": {"USD": v}} for t, v in tags.items()}}}
+    facts.upsert_facts(con, facts.parse_companyfacts(doc))
+    m = company_metrics(con, dt.date(2026, 12, 21), [19617])[19617]
+    assert m["period_end"] == dt.date(2026, 9, 30) and m["data_age_days"] == 82
+    assert m["revenue_ttm"] == pytest.approx(157.355e9 + 45e9)  # nine months plus Q4 2025
+    assert m["quarter_growth"] == pytest.approx(50.172 / 46 - 1)
+
+
+def test_financials_are_fetched_again_after_a_new_report(con, monkeypatch):
+    from market_intel import screener
+    from market_intel.screener import facts
+
+    monkeypatch.setattr(facts, "CONCEPTS_CHANGED", dt.datetime(2000, 1, 1))
     screener.init_schema(con)
     con.execute(
         "INSERT INTO xbrl_facts (cik, metric, concept, period_end, duration_days, value, "
@@ -266,3 +298,6 @@ def test_financials_are_fetched_again_after_a_new_report(con):
     file_report("a2", "10-Q", "2026-12-09")
     assert packet.refresh_fundamentals(con, nvda, client) == ["NVDA"]
     assert packet.refresh_fundamentals(con, nvda, client) == [] and client.calls == 1
+    # Stored before the app read more tags: fetched again.
+    monkeypatch.setattr(facts, "CONCEPTS_CHANGED", dt.datetime(2100, 1, 1))
+    assert packet.refresh_fundamentals(con, nvda, client) == ["NVDA"]

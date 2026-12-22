@@ -46,6 +46,7 @@ CONCEPTS: dict[str, tuple[str, list[tuple[str, str]]]] = {
             ("us-gaap", "SalesRevenueNet"),
             ("us-gaap", "SalesRevenueGoodsNet"),
             ("us-gaap", "SalesRevenueServicesNet"),
+            ("us-gaap", "RevenuesNetOfInterestExpense"),  # banks, e.g. JPM since 2026
         ],
     ),
     "gross_profit": ("USD", [("us-gaap", "GrossProfit")]),
@@ -128,6 +129,10 @@ CONCEPTS: dict[str, tuple[str, list[tuple[str, str]]]] = {
         [("us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding")],
     ),
 }
+
+# When CONCEPTS last changed. Facts stored before this lack the added concepts, so the
+# research desk fetches those companies again (run-weekly always fetches everyone).
+CONCEPTS_CHANGED = dt.datetime(2026, 12, 23)
 
 # Only annual and quarterly reports (and their amendments) feed the screen. Values from
 # S-1s, 8-Ks etc. are rarer and can carry pro-forma numbers.

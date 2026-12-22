@@ -839,17 +839,21 @@ def data_freshness(packet: dict[str, Any], as_of: dt.date, cfg: dict[str, Any]) 
     }
 
 
-def _newer_report_filed(con, cik: int) -> bool:
-    """Whether a 10-Q or 10-K was filed after the newest report in the stored financials."""
+def _facts_outdated(con, cik: int) -> bool:
+    """Whether a 10-Q or 10-K was filed after the newest report in the stored financials, or
+    they were stored before the app learned to read more of the report."""
+    from market_intel.screener.facts import CONCEPTS_CHANGED
+
     row = con.execute(
         """
         SELECT (SELECT max(filed_date) FROM filings
                 WHERE cik = ? AND form_type IN ('10-Q', '10-K', '10-Q/A', '10-K/A'))
-             > (SELECT max(filed_date) FROM xbrl_facts WHERE cik = ?)
+             > (SELECT max(filed_date) FROM xbrl_facts WHERE cik = ?),
+               (SELECT max(ingested_at) FROM xbrl_facts WHERE cik = ?) < ?
         """,
-        [cik, cik],
+        [cik, cik, cik, CONCEPTS_CHANGED],
     ).fetchone()
-    return bool(row and row[0])
+    return any(row)
 
 
 def refresh_fundamentals(con, securities: list[Security], client) -> list[str]:
@@ -865,7 +869,7 @@ def refresh_fundamentals(con, securities: list[Security], client) -> list[str]:
     log = logging.getLogger(__name__)
     fetched = []
     for sec in securities:
-        if sec.cik and (not _has_facts(con, sec.cik) or _newer_report_filed(con, sec.cik)):
+        if sec.cik and (not _has_facts(con, sec.cik) or _facts_outdated(con, sec.cik)):
             try:
                 n = facts.fetch_company(con, client, sec.cik)
                 fetched.append(sec.symbol)
