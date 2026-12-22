@@ -22,7 +22,8 @@ packet. Use these sections:
 - `insiders`: Form 4 open-market buys and sales, per-insider totals in `sellers_detail`
   (share of holdings sold, 10b5-1 plan or not).
 - `news`: headlines with source, time, FinBERT score and `may_repeat_filing` (a headline
-  within 48 h after an 8-K probably just reports that filing).
+  within 48 h after an 8-K on what looks like the same topic; check the filing text before
+  you link them, and never link them by date alone).
   Only headlines about the company are listed; `likely_driver_of_move` marks the one
   that best explains a big move today.
 - `quant.rule_flags` and `quant.news_sentiment`: what the app's rules flagged today.
@@ -45,6 +46,10 @@ Don't judge valuation or financial ratios; another analyst covers fundamentals.
    trades were under a 10b5-1 plan (`under_10b5_1_plan`: scheduled ahead, weaker
    signal). Breadth (several insiders) and large shares of a stake matter more than one
    big dollar amount. If the plan status is "unknown", say so; don't assume either way.
+   `sold_shares_from_option_exercises: "all"` means the insider sold only shares from
+   options exercised in the same filing, so their stake didn't shrink: routine, low
+   materiality. For counts, copy `sellers`, `sellers_by_10b5_1_plan` and
+   `sellers_only_selling_exercised_options` and cite `insiders.source_id`.
 6. **Every finding and risk cites `source_ids`** from the packet's `sources`
    (`filing:...`, `news:...`, `form4:...`). A claim you can't cite doesn't go in.
 7. If Luka owns the stock, include at least one finding that bears on their stated reason

@@ -101,12 +101,15 @@ Claude's read first, the numbers behind it last.
    (HOLD, REVIEW, WATCH or INSUFFICIENT EVIDENCE; confidence is separate). Then the
    price line, a data line (prices date, financials period and age: fresh, aging or
    stale; stale financials cap confidence at medium), what moved and why, reasons
-   tagged Critical / High / Moderate / Low, bull/bear, what to watch next and a
+   tagged when Critical or High, bull/bear, what to watch next and a
    "what would change the view" table (evidence, current read, what would change it).
    Insider selling shows the share of each insider's holdings sold and whether it was a
-   pre-scheduled 10b5-1 plan. Numbered sources.
-6. **Raw data**: the old digest's table, sentiment, filings, insiders and candidates
-   (`report.raw_data: off` leaves it out).
+   pre-scheduled 10b5-1 plan, and says when they only sold shares from options they had
+   just exercised (their stake didn't shrink). Sources are short links after each claim
+   ("KO 10-Q"); the console version is Markdown with the addresses listed at the end.
+6. **Also in the data**: only what the cards don't say: news sentiment, filings no card
+   links to and the weekly candidates while they are fresh. Folded up in Telegram.
+   (`report.raw_data: full` shows the digest's whole reference block, `off` leaves it out.)
 
 It runs the research desk below on every watchlist stock: up to 3 stocks with news get
 the full two-analyst treatment, the rest get a short card the CIO writes from the
@@ -167,8 +170,12 @@ By default Windows skips the task on battery, doesn't wake the PC for it and doe
 after a missed start. To change that (a closed lid can still put the PC to sleep):
 
 ```powershell
-Set-ScheduledTask -TaskName "Berisho daily" -Settings (New-ScheduledTaskSettingsSet `
-  -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -WakeToRun -StartWhenAvailable)
+$t = Get-ScheduledTask -TaskName "Berisho daily"
+$t.Settings.DisallowStartIfOnBatteries = $false
+$t.Settings.StopIfGoingOnBatteries = $false
+$t.Settings.WakeToRun = $true
+$t.Settings.StartWhenAvailable = $true
+Set-ScheduledTask -InputObject $t
 ```
 
 ### If the digest looks incomplete

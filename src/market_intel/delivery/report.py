@@ -14,7 +14,12 @@ Order (one Telegram message, split into parts if long):
    price line, data freshness, what moved and why, reasons tagged Critical / High /
    Moderate / Low, bull/bear, what to watch next and a "what would change the view"
    table, with numbered sources.
-6. Raw data: the digest's numbers table, sentiment, filings, insiders, candidates.
+6. Also in the data: only what the cards don't say (news sentiment, filings no card
+   links to, fresh screener candidates), folded up in Telegram. ``raw_data: full`` puts
+   the digest's whole reference block there instead.
+
+Each fact appears once. Sources are short named links after the claim ("KO 10-Q"). The
+console version is Markdown: bold labels, and the addresses in one list at the end.
 
 Everything Claude wrote has passed the validator (citations, copied numbers, no position
 sizing). The fallback when Claude can't run is the classic digest (``render.py``).
@@ -23,16 +28,20 @@ sizing). The fallback when Claude can't run is the classic digest (``render.py``
 from __future__ import annotations
 
 import datetime as dt
+import html
+import re
 from typing import Any
 
 from market_intel.delivery import render as digest_render
 from market_intel.delivery.digest import Digest, TickerRow
-from market_intel.delivery.research import STANCE_LABELS, _cite, _day, _money, _Out, _pct
+from market_intel.delivery.research import STANCE_LABELS, _day, _money, _Out, _pct, clip
 
 FOOTER = (
     "Claude explains and flags; you decide. Decision support, not financial advice. "
     "Position sizing is your call."
 )
+YAHOO_NOTE = "Prices and earnings dates are from Yahoo."
+DIVIDER = "➖➖➖➖➖➖➖➖"
 THESIS_ICON = {
     "strengthening": "🟢",
     "intact": "🟢",
@@ -42,6 +51,77 @@ THESIS_ICON = {
     "no_thesis": "⚪",
 }
 SIGNIFICANCE_LABEL = {"critical": "Critical", "high": "High", "moderate": "Moderate", "low": "Low"}
+
+
+class _ReportOut(_Out):
+    """Telegram HTML, or Markdown for the console with the link addresses at the end."""
+
+    def __init__(self, as_html: bool) -> None:
+        super().__init__(as_html)
+        self.refs: dict[str, str] = {}  # link name -> address
+        self.cited: set[str] = set()
+        self.bullet = "• " if as_html else "- "
+
+    def bold(self, s: Any) -> str:
+        return super().bold(s) if self.html else f"**{s}**"
+
+    def italic(self, s: Any) -> str:
+        return f"<i>{self.esc(s)}</i>" if self.html else f"_{s}_"
+
+    def link(self, text: str, url: str | None) -> str:
+        if not url:
+            return self.esc(text)
+        self.cited.add(url)
+        if self.html:
+            return f'<a href="{html.escape(url)}">{self.esc(text)}</a>'
+        name, n = text, 1
+        while self.refs.get(name, url) != url:  # same name, another document
+            n += 1
+            name = f"{text} {n}"
+        self.refs[name] = url
+        return f"[{name}]"
+
+    def cite(self, ids: list[str], srcs: dict[str, Any]) -> str:
+        """The sources of a claim as short links: " (KO 10-Q, Reuters)". Prices, dates and
+        the portfolio have no page to link to; the footer says where they come from."""
+        if any(i.startswith("insiders:") for i in ids):  # stands for every Form 4
+            ids = [i for i in ids if not i.startswith("form4:")]
+        links: dict[str, str] = {}
+        for sid in ids:
+            name = source_name(sid, srcs.get(sid) or {})
+            url = (srcs.get(sid) or {}).get("url")
+            if name and (url or name) not in links:
+                links[url or name] = self.link(name, url)
+        return f" ({', '.join(links.values())})" if links else ""
+
+    def text(self) -> str:
+        lines = list(self.lines)
+        if not self.html:  # two spaces keep a line break when the Markdown is rendered
+            for i in range(len(lines) - 1):
+                if lines[i] and lines[i + 1] and not lines[i + 1].startswith("- "):
+                    lines[i] += "  "
+        return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
+def source_name(sid: str, s: dict[str, Any]) -> str | None:
+    """A short name for a source: "KO 10-Q", "JPM 8-K, 15 Dec", "Reuters"."""
+    kind, label = s.get("type"), str(s.get("label") or sid)
+    sym = label.split(" ", 1)[0]
+    if kind in ("prices", "calendar", "portfolio"):
+        return None
+    if kind == "financials":
+        form = re.search(r"from (10-[QK](?:/A)?) filed", label)
+        return f"{sym} {form.group(1)}" if form else f"{sym} financials"
+    if kind == "filing":
+        m = re.match(r"(.+) filed (\d{4}-\d{2}-\d{2})$", label)
+        return f"{m.group(1)}, {_short_day(m.group(2))}" if m else clip(label, 60)
+    if kind == "insider_trade":
+        return f"{sym} Form 4, {_short_day(s.get('date'))}"
+    if kind == "insider_summary":
+        return f"{sym} Form 4s"
+    if kind == "headline":
+        return clip(label.split(": ", 1)[0], 40)
+    return clip(label, 60)
 
 
 def market_line(market: dict[str, Any] | None) -> str:
@@ -74,33 +154,42 @@ def _price_line(row: TickerRow | None, market: dict[str, Any] | None, as_of) -> 
     )
     if first and not late:
         line += f" (market {_pct(first['change_1d_pct'])})"
+    if row.volume_ratio is not None:
+        line += f" · volume {row.volume_ratio:.1f}x usual"
     return line
 
 
-def _brief(out: _Out, final: dict[str, Any]) -> None:
+def _brief(out: _ReportOut, final: dict[str, Any]) -> None:
     b = final.get("brief") or {}
-    lines = [
-        ("What changed", b.get("changed")),
-        ("What matters", b.get("matters")),
-        ("Needs your attention", b.get("attention")),
-    ]
+    matters, attention = b.get("matters"), b.get("attention")
+    lines = [("What changed", b.get("changed"))]
+    tickers = [it["ticker"] for it in final.get("items") or []]
+
+    def named(text: str | None) -> set[str]:
+        return {t for t in tickers if re.search(rf"\b{re.escape(t)}\b", text or "")}
+
+    if matters and named(attention) and named(attention) <= named(matters):
+        # Attention on the stock "what matters" is about: the same story, told once.
+        lines.append(("What matters, and needs your attention", matters))
+    else:
+        lines += [("What matters", matters), ("Needs your attention", attention)]
     lines = [(k, v) for k, v in lines if v]
     out.add(out.bold("In brief"))
     if lines:
         for k, v in lines:
-            out.add(f"• {out.bold(k + ':')} {out.esc(v)}")
+            out.add(f"{out.bullet}{out.bold(k + ':')} {out.esc(v)}")
     elif final.get("summary"):
         out.add(out.esc(final["summary"]))
     out.add()
 
 
-def _market(out: _Out, final: dict[str, Any], market: dict[str, Any] | None) -> None:
+def _market(out: _ReportOut, final: dict[str, Any], market: dict[str, Any] | None) -> None:
     out.add(out.bold("🌍 Market") + " " + out.esc(market_line(market)))
     mc = final.get("market_context")
     if mc and mc.get("text"):
-        numbers: dict[str, int] = {}
-        out.add(out.esc(mc["text"]) + _cite(mc["source_ids"], numbers))
-        _sources_line(out, numbers, mc.get("_sources") or {})
+        figures = set(re.findall(r"\d+\.\d+", mc["text"]))
+        if not figures or not figures <= set(re.findall(r"\d+\.\d+", market_line(market))):
+            out.add(out.esc(mc["text"]) + out.cite(mc["source_ids"], mc.get("_sources") or {}))
     out.add()
 
 
@@ -110,11 +199,11 @@ def _sources_line(out: _Out, numbers: dict[str, int], srcs: dict[str, Any]) -> N
     refs = []
     for sid, n in numbers.items():
         s = srcs.get(sid) or {}
-        refs.append(f"[{n}] " + out.link(s.get("label", sid)[:70], s.get("url")))
+        refs.append(f"[{n}] " + out.link(clip(s.get("label", sid)), s.get("url")))
     out.add(("<i>Sources:</i> " if out.html else "Sources: ") + " · ".join(refs))
 
 
-def _holdings(out: _Out, final: dict[str, Any], portfolio: dict[str, Any] | None) -> None:
+def _holdings(out: _ReportOut, final: dict[str, Any], portfolio: dict[str, Any] | None) -> None:
     positions = (portfolio or {}).get("positions") or []
     if not positions:
         return
@@ -141,9 +230,10 @@ def _holdings(out: _Out, final: dict[str, Any], portfolio: dict[str, Any] | None
         label = (status or "not checked today").replace("_", " ").upper()
         out.add(f"{icon} {out.bold(sym)} {out.esc(perf)}")
         thesis = tc.get("thesis") or p.get("thesis")
-        out.add(out.esc(f'   Your reason: "{thesis}" → {label}' if thesis else f"   → {label}"))
+        out.add(out.esc(f'Your reason: "{thesis}" → {label}' if thesis else f"→ {label}"))
         for c in (tc.get("evidence") or [])[:2]:
-            out.add(out.esc(f"   • {c['text']}"))
+            out.add(out.bullet + out.esc(c["text"]))
+        out.add()
     out.add()
 
 
@@ -205,13 +295,14 @@ def portfolio_lines(portfolio: dict[str, Any] | None) -> list[str]:
     return lines
 
 
-def _portfolio(out: _Out, final: dict[str, Any], portfolio: dict[str, Any] | None) -> None:
+def _portfolio(out: _ReportOut, final: dict[str, Any], portfolio: dict[str, Any] | None) -> None:
     lines = portfolio_lines(portfolio)
     if not lines and not final.get("portfolio_note"):
         return
     out.add(out.bold("🧩 Portfolio as a whole"))
     for line in lines:
-        out.add(out.esc(line))
+        label, colon, rest = line.partition(": ")
+        out.add(f"{out.bold(label + ':')} {out.esc(rest)}" if colon else out.esc(line))
     if final.get("portfolio_note"):
         out.add(out.esc(final["portfolio_note"]))
     out.add()
@@ -251,8 +342,41 @@ def freshness_line(f: dict[str, Any] | None, capped: str | None = None) -> str |
     return line
 
 
-def _card(out: _Out, it: dict[str, Any], d: Digest, market: dict[str, Any] | None) -> None:
-    numbers: dict[str, int] = {}
+def insider_line(ins: dict[str, Any] | None) -> str | None:
+    """'5 sold $25.6M since 22 Sep (4 outside a 10b5-1 plan, all 5 only shares from options
+    they had just exercised); nobody bought'. Always from the data."""
+    if not ins or not (ins.get("sellers") or ins.get("open_market_buyers")):
+        return None
+
+    def money(v: float | None) -> str:
+        v = v or 0.0
+        return f"${v / 1e6:,.1f}M" if v >= 1e6 else f"${v:,.0f}"
+
+    n, buyers = ins.get("sellers") or 0, ins.get("open_market_buyers") or 0
+    since = f" since {_short_day(ins.get('window_days_from'))}"
+    if not n:
+        return f"{buyers} bought {money(ins.get('buy_value_usd'))}{since}; nobody sold"
+    plans = ins.get("sellers_by_10b5_1_plan") or {}
+    off_plan = (plans.get("none") or 0) + (plans.get("some") or 0)
+    options = ins.get("sellers_only_selling_exercised_options") or 0
+    notes = []
+    if off_plan:
+        notes.append(f"{off_plan} outside a 10b5-1 plan")
+    elif plans.get("all") == n:
+        notes.append("all under 10b5-1 plans")
+    if options:
+        who = "all" if options == n else str(options)
+        notes.append(f"{who} only sold shares from options just exercised")
+    line = f"{n} sold {money(ins.get('sell_value_usd'))}{since}"
+    line += f" ({', '.join(notes)})" if notes else ""
+    bought = f"{buyers} bought {money(ins.get('buy_value_usd'))}" if buyers else "nobody bought"
+    return f"{line}; {bought}"
+
+
+def _card(out: _ReportOut, it: dict[str, Any], d: Digest, market: dict[str, Any] | None) -> None:
+    """One stock. Sections are separated by blank lines, which is also where Telegram
+    messages are split, so a long card is never cut inside a section."""
+    srcs = it.get("_sources") or {}
     stance = it.get("stance")
     if stance == "insufficient_evidence":
         stance = None
@@ -266,17 +390,24 @@ def _card(out: _Out, it: dict[str, Any], d: Digest, market: dict[str, Any] | Non
     sig = it.get("significance")
     if sig in ("critical", "high"):
         detail += f" · {SIGNIFICANCE_LABEL[sig]}"
+    if out.html:
+        out.add(DIVIDER)
+    else:
+        out.add("---")
+        out.add()
     out.add(f"{out.bold(head)} | {out.esc(detail)}")
     out.add(out.esc(_price_line(row, market, d.as_of)))
     fresh = freshness_line(it.get("data_freshness"), it.get("confidence_capped"))
     if fresh:
-        out.add(f"<i>{out.esc(fresh)}</i>" if out.html else fresh)
+        out.add(out.italic(fresh))
     if it.get("headline"):
-        out.add(f"<i>{out.esc(it['headline'])}</i>" if out.html else it["headline"])
+        out.add()
+        out.add(out.italic(it["headline"]))
     move = it.get("move")
+    out.add()
     if move:
         out.add(
-            out.bold("Move:") + " " + out.esc(move["text"]) + _cite(move["source_ids"], numbers)
+            out.bold("Move:") + " " + out.esc(move["text"]) + out.cite(move["source_ids"], srcs)
         )
     elif it.get("what_happened"):
         out.add(out.esc(it["what_happened"]))
@@ -284,42 +415,110 @@ def _card(out: _Out, it: dict[str, Any], d: Digest, market: dict[str, Any] | Non
     def bullets(title: str, claims: list[dict[str, Any]], tag: bool = False) -> None:
         if not claims:
             return
-        out.add(out.bold(title))
+        out.add()
+        out.add(out.bold(title + ":"))
         for c in claims:
             label = SIGNIFICANCE_LABEL.get(c.get("significance", "")) if tag else None
-            text = f"[{label}] {c['text']}" if label else c["text"]
-            out.add(out.esc(f"• {text}") + _cite(c["source_ids"], numbers))
+            tagged = out.bold(label + ":") + " " if label in ("Critical", "High") else ""
+            out.add(out.bullet + tagged + out.esc(c["text"]) + out.cite(c["source_ids"], srcs))
 
     bullets("Why it matters", it.get("reasons") or [], tag=True)
     trend = it.get("trend")
     if trend:
+        out.add()
         out.add(
-            out.bold("Trend:") + " " + out.esc(trend["text"]) + _cite(trend["source_ids"], numbers)
+            out.bold("Trend:") + " " + out.esc(trend["text"]) + out.cite(trend["source_ids"], srcs)
+        )
+    insiders = insider_line(it.get("insiders"))
+    if insiders:
+        ins = it["insiders"]
+        out.add()
+        out.add(
+            out.bold("Insiders:")
+            + " "
+            + out.esc(insiders)
+            + (f" ({out.link(it['ticker'] + ' Form 4s', ins['url'])})" if ins.get("url") else "")
         )
     bullets("Bull case", it.get("bull") or [])
     bullets("Bear case", it.get("bear") or [])
     bullets("Watch next", it.get("watch_next") or [])
     if not it.get("watch_next") and it.get("check_next"):
+        out.add()
         out.add(out.bold("Watch next:") + " " + out.esc(it["check_next"]))
     rows = it.get("change_view") or []
     if rows:
-        out.add(out.bold("What would change the view"))
+        out.add()
+        out.add(out.bold("What would change the view:"))
         for r in rows:
             now = f" ({r['current']})" if r.get("current") else ""
             out.add(
-                out.esc(f"• {r['evidence']}{now} → {r['changes_if']}")
-                + _cite(r["source_ids"], numbers)
+                out.bullet
+                + out.esc(f"{r['evidence']}{now} → {r['changes_if']}")
+                + out.cite(r["source_ids"], srcs)
             )
     elif it.get("change_view_if"):
+        out.add()
         out.add(out.bold("Would change the view:") + " " + out.esc(it["change_view_if"]))
     if not stance and it.get("stance_withheld_reason") and it.get("depth") == "full":
-        out.add(out.esc(f"Why insufficient evidence: {it['stance_withheld_reason']}"))
+        out.add()
+        out.add(
+            out.bold("Why insufficient evidence:") + " " + out.esc(it["stance_withheld_reason"])
+        )
     for dis in it.get("disagreements") or []:
         if not dis.get("resolved"):
-            out.add(out.esc(f"⚖ Open question: {dis.get('topic', '')}: {dis.get('views', '')}"))
+            out.add()
+            out.add(
+                out.bold("⚖ Open question:")
+                + out.esc(f" {dis.get('topic', '')}: {dis.get('views', '')}")
+            )
     if it.get("missing_data"):
-        out.add(out.esc("Missing data: " + "; ".join(it["missing_data"])))
-    _sources_line(out, numbers, it.get("_sources") or {})
+        out.add()
+        gaps = "; ".join(str(m).rstrip(". ") for m in it["missing_data"])
+        out.add(out.bold("Missing data:") + " " + out.esc(gaps + "."))
+    out.add()
+
+
+def _also_in_data(out: _ReportOut, d: Digest) -> None:
+    """What the report above doesn't say: sentiment, filings nobody linked to, and the
+    weekly candidates while they are fresh."""
+    groups: list[list[str]] = []
+    if d.sentiment:
+        lines = [out.bold("News sentiment") + out.esc(" (FinBERT, vs each stock's usual)")]
+        lines += [out.bullet + out.bold(sym) + " " + out.esc(text) for sym, text in d.sentiment]
+        groups.append(lines)
+    others = digest_render.other_filings(d, out.cited)
+    if others:
+        lines = [out.bold("Other filings") + f" (last {d.windows.get('filings')} days)"]
+        lines += [out.bullet + out.link(text, url) for text, url in others]
+        groups.append(lines)
+    c = d.candidates
+    if c is not None and (c.run_date is None or c.stale):
+        when = f"is {c.age_days} days old" if c.run_date else "hasn't run yet"
+        groups.append(
+            [
+                out.bold("New candidates:")
+                + f" the weekly screen {when}. Run {digest_render.REFRESH_HINT} to refresh it."
+            ]
+        )
+    elif c is not None and c.picks:
+        if out.html:
+            groups.append(digest_render.candidates_html(d)[0].split("\n"))
+        else:
+            head, *rest = [x for x in digest_render.candidates_text(d, 10_000) if x]
+            groups.append([out.bold(head.capitalize()), *rest])
+    if not groups:
+        return
+    out.add(DIVIDER if out.html else "---")
+    if not out.html:
+        out.add()
+    out.add(out.bold("📎 Also in the data"))
+    for lines in groups:
+        if out.html:  # folded until tapped
+            out.add("<blockquote expandable>" + "\n".join(lines) + "</blockquote>")
+        else:
+            out.add()
+            for line in lines:
+                out.add(line)
     out.add()
 
 
@@ -330,7 +529,7 @@ def render(
     as_html: bool,
     raw_data: str = "bottom",
 ) -> str:
-    out = _Out(as_html)
+    out = _ReportOut(as_html)
     tz = d.display_tz
     local = d.generated_at.astimezone(tz)
     where = "Tbilisi" if tz.key == "Asia/Tbilisi" else tz.key
@@ -342,7 +541,7 @@ def render(
     if warnings:
         out.add(out.bold("⚠️ Data problems"))
         for w in warnings:
-            out.add(out.esc(f"• {w}"))
+            out.add(out.bullet + out.esc(w))
     out.add()
     _brief(out, final)
     market = manifest.get("market")
@@ -369,14 +568,18 @@ def render(
         if v
         else ""
     )
-    text = "\n".join(out.lines).strip()
     if raw_data == "bottom":
+        _also_in_data(out, d)
+    text = out.text()
+    if raw_data == "full":
         if as_html:
             raw = "\n\n".join(["<b>📎 Raw data</b>", *digest_render.raw_data_html(d)])
         else:
             raw = "\n".join(["RAW DATA", *digest_render.raw_data_text(d)])
         text += "\n\n" + raw
-    tail = " ".join(x for x in (check, FOOTER) if x)
+    tail = " ".join(x for x in (check, YAHOO_NOTE, FOOTER) if x)
     # Footer on the last block's line group, so a split never sends it on its own.
     text += f"\n<i>{out.esc(tail)}</i>" if as_html else f"\n\n{tail}"
+    if out.refs and not as_html:
+        text += "\n\n**Links**\n\n" + "\n".join(f"[{k}]: {v}" for k, v in out.refs.items())
     return text.strip() + "\n"

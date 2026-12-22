@@ -661,10 +661,10 @@ def test_report_shows_portfolio_freshness_and_change_view(run, db):
     d = build_digest(db, SECURITIES, SETTINGS, NOW)
     text = report_render.render(out, m, d, as_html=False)
     assert "🧩 Portfolio as a whole" in text and "Consumer Staples 100% (defensive)" in text
-    assert "KO $138.20/share · your $5.00 → $6.91" in text
-    assert "NVDA · WATCH | medium confidence, 3-6 months · Critical" in text
-    assert "• [Critical] The press release reported revenue" in text
+    assert "**KO** $138.20/share · your $5.00 → $6.91" in text
+    assert "**NVDA · WATCH** | medium confidence, 3-6 months · Critical" in text
+    assert "- **Critical:** The press release reported revenue" in text
     assert "Data: prices 19 Nov · no SEC financials" in text
-    assert "• Outlook (weakening) → Next 8-K guides revenue up" in text
+    assert "- Outlook (weakening) → Next 8-K guides revenue up" in text
     # Holdings first, then the most significant card.
     assert text.index("KO · ") < text.index("NVDA · ")
