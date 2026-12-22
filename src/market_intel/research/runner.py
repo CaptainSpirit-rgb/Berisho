@@ -7,7 +7,8 @@ Claude API, so with Claude Code logged in to Luka's subscription the run is free
 counts toward the plan's usage limits).
 
 Claude Code streams every step to ``claude_stream.jsonl`` in the run folder, so a run that
-hits the time limit still shows where the time went.
+hits the time limit still shows where the time went. A run that loses the internet
+connection (Wi-Fi drops, the PC wakes from sleep) waits for it to come back and starts again.
 
 Safety: ``ANTHROPIC_API_KEY`` is removed from the session's environment, because Claude
 Code bills the API instead of the subscription when that variable is set. Tools are
@@ -21,6 +22,7 @@ import json
 import logging
 import os
 import shutil
+import socket
 import subprocess
 import time
 from dataclasses import dataclass, field
@@ -33,6 +35,19 @@ PAID_ENV_VARS = ("ANTHROPIC_API_KEY",)
 STREAM_FILE = "claude_stream.jsonl"
 # Set by the test suite so no test can start the real Claude Code by accident.
 DISABLE_ENV_VAR = "MARKET_INTEL_NO_AGENTS"
+CLAUDE_HOST = ("api.anthropic.com", 443)
+PROBE_SECONDS = 30
+# How Claude Code words a lost connection, after its own retries (about 3 minutes) ran out.
+CONNECTION_ERRORS = (
+    "unable to connect",
+    "connection error",
+    "connectionrefused",
+    "econnrefused",
+    "econnreset",
+    "enotfound",
+    "etimedout",
+    "fetch failed",
+)
 
 
 @dataclass
@@ -40,6 +55,7 @@ class AgentRun:
     ok: bool
     reason: str = ""
     meta: dict[str, Any] = field(default_factory=dict)
+    connection_lost: bool = False
 
 
 def allowed_tools(rel_run_dir: str) -> list[str]:
@@ -137,9 +153,48 @@ def _final_written(run_dir: Path, started: float) -> bool:
     return False
 
 
+def _online() -> bool:
+    if os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy"):
+        return True  # a direct probe says nothing about a proxied connection
+    try:
+        socket.create_connection(CLAUDE_HOST, timeout=10).close()
+    except OSError:
+        return False
+    return True
+
+
+def _wait_for_connection(minutes: float) -> bool:
+    """Wait until Claude's servers answer. Counts probes instead of clock time, so the hours
+    a PC spends asleep don't use up the wait."""
+    for _ in range(max(1, int(minutes * 60 / PROBE_SECONDS))):
+        if _online():
+            return True
+        time.sleep(PROBE_SECONDS)
+    return _online()
+
+
 def run_agents(
     run_dir: Path, repo_root: Path, cfg: dict[str, Any], prompt: str = DAILY_PROMPT
 ) -> AgentRun:
+    """Run the agents; after a lost connection, wait for it and start again."""
+    retries = int(cfg.get("connection_retries", 1))
+    wait = float(cfg.get("connection_wait_minutes", 15))
+    result = _run_once(run_dir, repo_root, cfg, prompt)
+    for attempt in range(1, retries + 1):
+        if not result.connection_lost:
+            break
+        log.warning("%s. Waiting up to %g min for the connection.", result.reason, wait)
+        if not _wait_for_connection(wait):
+            result.reason += f"; still offline after waiting {wait:g} minutes"
+            break
+        log.info("Connected. Starting the agents again (retry %d of %d)", attempt, retries)
+        # Keep the failed attempt's log next to the new one.
+        (run_dir / STREAM_FILE).replace(run_dir / f"claude_stream.failed{attempt}.jsonl")
+        result = _run_once(run_dir, repo_root, cfg, prompt)
+    return result
+
+
+def _run_once(run_dir: Path, repo_root: Path, cfg: dict[str, Any], prompt: str) -> AgentRun:
     if os.environ.get(DISABLE_ENV_VAR):
         return AgentRun(False, f"agents disabled ({DISABLE_ENV_VAR} is set)")
     exe = shutil.which(str(cfg.get("claude_command", "claude")))
@@ -193,6 +248,12 @@ def run_agents(
         )
     if proc.returncode != 0 or out.get("is_error"):
         text = (out.get("result") or stderr).strip()[:300]
+        if any(e in text.lower() for e in CONNECTION_ERRORS):
+            if _final_written(run_dir, started):
+                log.warning("The connection dropped after the final report was written")
+                return AgentRun(True, "", meta)
+            reason = f"Claude Code lost its internet connection: {text}"
+            return AgentRun(False, reason, meta, connection_lost=True)
         if "limit" in text.lower():
             return AgentRun(False, f"Claude usage limit reached: {text}", meta)
         return AgentRun(False, f"Claude Code exited with an error: {text or proc.returncode}", meta)
