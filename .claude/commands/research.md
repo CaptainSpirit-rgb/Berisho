@@ -31,10 +31,15 @@ no shell commands, no other files.
    conflict, or a holding's thesis can't be judged, call the responsible specialist once
    more with one precise question: what to look at, why, and what evidence you need. It
    rewrites its report. Then stop asking; unresolved conflicts go in `disagreements`.
-   **There is a time limit.** Don't re-check the specialists' work line by line: once
-   you have read the reports and packets, write the final report straight away.
-5. Write the final report (format below) to `<run_dir>/reports/final.json`.
-6. Reply with one line: how many tickers, how many stances, anything that failed.
+   Don't re-check the specialists' work line by line.
+5. **Write one stock at a time, one file each** (formats below). For each ticker, holdings
+   first, then the other full-depth tickers, then light ones: read what you still need for
+   that ticker, write `<run_dir>/reports/item_<TICKER>.json` straight away, then go on to the
+   next. Don't plan or draft all the cards first, and don't go back to polish a finished one.
+   **There is a time limit and the connection can drop**: a card that is on disk is sent to
+   Luka either way, one that is only in your head is lost.
+6. When every ticker has its file, write `<run_dir>/reports/overview.json`.
+7. Reply with one line: how many tickers, how many stances, anything that failed.
 
 ## How to decide
 
@@ -139,9 +144,11 @@ no shell commands, no other files.
 5. Plain, concrete language for someone who knows finance but has no time. Short
    sentences, no hype, no boilerplate.
 
-## Final report format (`reports/final.json`)
+## File formats
 
-Write only this JSON. The numbers in the example are placeholders.
+Write only JSON. The numbers in the examples are placeholders. Python joins the files.
+
+`reports/overview.json` (last):
 
 ```json
 {
@@ -152,35 +159,38 @@ Write only this JSON. The numbers in the example are placeholders.
   },
   "market_context": {"text": "One line on what the index moves and regime mean together; the report prints the numbers itself. Or null for the whole field.", "source_ids": ["prices:SPY", "prices:QQQ"]},
   "summary": "2-3 sentences: what matters today across these stocks, starting with the market regime.",
-  "portfolio_note": "1-2 sentences: what the holdings mean together (concentration, shared risks, contradictions), from portfolio.exposure; facts only, no sizing. Or null.",
-  "items": [
-    {
-      "ticker": "KO",
-      "headline": "One line: the most important thing.",
-      "what_happened": "1-2 sentences.",
-      "move": {"text": "What moved and the likely reason; stock-specific or market-wide (quant.vs_market).", "source_ids": ["prices:KO", "prices:SPY"]},
-      "watch_next": [{"text": "Earnings on 2027-02-10; the 200-day average at 64.10", "source_ids": ["calendar:KO", "prices:KO"]}],
-      "next_check": {"text": "Whether operating margin recovers in the February results", "source_ids": ["xbrl:KO:2026-09-26"]},
-      "reasons": [{"text": "Why this matters, one point", "significance": "high", "source_ids": ["xbrl:KO:2026-09-26"]}],
-      "trend": {"text": "Price vs 50/200-day averages, 3-month vs S&P 500 and sector, earnings/margin trend", "source_ids": ["prices:KO", "xbrl:KO:2026-09-26"]},
-      "bull": [{"text": "...", "source_ids": ["..."]}],
-      "bear": [{"text": "...", "source_ids": ["..."]}],
-      "stance": "hold | review | watch | insufficient_evidence",
-      "stance_withheld_reason": null,
-      "confidence": "low | medium | high",
-      "horizon": "3-6 months",
-      "change_view": [{"evidence": "Revenue growth", "current": "strengthening", "changes_if": "Two quarters of slower growth in the next 10-Qs", "source_ids": ["xbrl:KO:2026-09-26"]}],
-      "thesis_check": {"thesis": "Expected the stock to grow.", "status": "strengthening | intact | weakening | broken | insufficient_evidence | no_thesis",
-                       "evidence": [{"text": "...", "source_ids": ["..."]}]},
-      "disagreements": [{"topic": "...", "views": "Fundamental: ...; News & Filings: ...", "resolved": false}],
-      "missing_data": ["..."],
-      "check_next": "One concrete thing to read or verify."
-    }
-  ]
+  "portfolio_note": "1-2 sentences: what the holdings mean together (concentration, shared risks, contradictions), from portfolio.exposure; facts only, no sizing. Or null."
 }
 ```
 
-One item per ticker in `index.json`, full-depth tickers first. Set `thesis_check` to
+`reports/item_<TICKER>.json` (one per ticker in `index.json`):
+
+```json
+{
+  "ticker": "KO",
+  "headline": "One line: the most important thing.",
+  "what_happened": "1-2 sentences.",
+  "move": {"text": "What moved and the likely reason; stock-specific or market-wide (quant.vs_market).", "source_ids": ["prices:KO", "prices:SPY"]},
+  "watch_next": [{"text": "Earnings on 2027-02-10; the 200-day average at 64.10", "source_ids": ["calendar:KO", "prices:KO"]}],
+  "next_check": {"text": "Whether operating margin recovers in the February results", "source_ids": ["xbrl:KO:2026-09-26"]},
+  "reasons": [{"text": "Why this matters, one point", "significance": "high", "source_ids": ["xbrl:KO:2026-09-26"]}],
+  "trend": {"text": "Price vs 50/200-day averages, 3-month vs S&P 500 and sector, earnings/margin trend", "source_ids": ["prices:KO", "xbrl:KO:2026-09-26"]},
+  "bull": [{"text": "...", "source_ids": ["..."]}],
+  "bear": [{"text": "...", "source_ids": ["..."]}],
+  "stance": "hold | review | watch | insufficient_evidence",
+  "stance_withheld_reason": null,
+  "confidence": "low | medium | high",
+  "horizon": "3-6 months",
+  "change_view": [{"evidence": "Revenue growth", "current": "strengthening", "changes_if": "Two quarters of slower growth in the next 10-Qs", "source_ids": ["xbrl:KO:2026-09-26"]}],
+  "thesis_check": {"thesis": "Expected the stock to grow.", "status": "strengthening | intact | weakening | broken | insufficient_evidence | no_thesis",
+                   "evidence": [{"text": "...", "source_ids": ["..."]}]},
+  "disagreements": [{"topic": "...", "views": "Fundamental: ...; News & Filings: ...", "resolved": false}],
+  "missing_data": ["..."],
+  "check_next": "One concrete thing to read or verify."
+}
+```
+
+Set `thesis_check` to
 null for stocks Luka doesn't own. Light-depth items can be short (headline, move,
 next_check, watch_next, thesis check and one change_view row for holdings, stance).
 

@@ -56,6 +56,7 @@ class AgentRun:
     reason: str = ""
     meta: dict[str, Any] = field(default_factory=dict)
     connection_lost: bool = False
+    unfinished: str = ""  # what is missing when only part of the report could be used
 
 
 def allowed_tools(rel_run_dir: str) -> list[str]:
@@ -71,6 +72,12 @@ WEEKLY_PROMPT = (
     "You are the Chief Intelligence Officer of the Berisho research desk, writing the "
     "Sunday deep dive. Read .claude/commands/weekly.md and follow it exactly for the run "
     "directory {run_dir}."
+)
+
+
+CONTINUE_PROMPT = (
+    " An earlier attempt lost its connection. The files already in {run_dir}/reports are "
+    "finished work from this run: keep them, read what you need and write only what is missing."
 )
 
 
@@ -138,7 +145,7 @@ def _progress(run_dir: Path, started: float) -> str:
     """What a timed-out run had finished, from the report files it wrote."""
     written = [p for p in (run_dir / "reports").glob("*_analyst_*.json")]
     done = sum(p.stat().st_mtime >= started for p in written)
-    return f"{done} analyst report(s) were done, the final report was not; see {STREAM_FILE}"
+    return f"{done} analyst report(s) were done, but no stock's card was; see {STREAM_FILE}"
 
 
 def _final_written(run_dir: Path, started: float) -> bool:
@@ -151,6 +158,50 @@ def _final_written(run_dir: Path, started: float) -> bool:
         except (OSError, ValueError):
             continue
     return False
+
+
+def _read_json(path: Path, started: float) -> dict[str, Any] | None:
+    """A report file this run wrote, or None when it is missing, old or cut off."""
+    try:
+        if path.stat().st_mtime < started:
+            return None
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def assemble_final(run_dir: Path, started: float) -> tuple[bool, str]:
+    """Put the CIO's files (one per stock, then the overview) together as ``final.json``.
+    Returns (whether there is anything to use, what is missing)."""
+    try:
+        manifest = json.loads((run_dir / "index.json").read_text(encoding="utf-8"))
+        wanted = [t["symbol"] for t in manifest["tickers"]]
+    except (OSError, ValueError, KeyError):
+        return False, ""
+    reports = run_dir / "reports"
+    items, missing = [], []
+    for sym in wanted:
+        item = _read_json(reports / f"item_{sym}.json", started)
+        if item is None:
+            missing.append(sym)
+        else:
+            items.append({**item, "ticker": sym})
+    if not items:
+        return False, ""
+    overview = _read_json(reports / "overview.json", started)
+    final = {**(overview or {}), "items": items}
+    (reports / "final.json").write_text(
+        json.dumps(final, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    gaps = [f"the cards for {', '.join(missing)}"] if missing else []
+    gaps += [] if overview else ["the opening summary"]
+    if not gaps:
+        return True, ""
+    return True, (
+        f"Claude was cut short before finishing {' and '.join(gaps)} today; the rest of "
+        "the report is complete."
+    )
 
 
 def _online() -> bool:
@@ -176,7 +227,21 @@ def _wait_for_connection(minutes: float) -> bool:
 def run_agents(
     run_dir: Path, repo_root: Path, cfg: dict[str, Any], prompt: str = DAILY_PROMPT
 ) -> AgentRun:
-    """Run the agents; after a lost connection, wait for it and start again."""
+    """Run the agents; after a lost connection, wait for it and start again. Whatever the
+    agents finished is used, even when the run as a whole didn't get to the end."""
+    started = time.time() - 2  # file timestamps can be coarser than the clock
+    result = _run_with_retries(run_dir, repo_root, cfg, prompt)
+    if _final_written(run_dir, started):
+        return result
+    usable, unfinished = assemble_final(run_dir, started)
+    if usable:
+        if not result.ok:
+            log.warning("%s. Using the finished part of the report.", result.reason)
+        return AgentRun(True, "", result.meta, unfinished=unfinished)
+    return result
+
+
+def _run_with_retries(run_dir: Path, repo_root: Path, cfg: dict[str, Any], prompt: str) -> AgentRun:
     retries = int(cfg.get("connection_retries", 1))
     wait = float(cfg.get("connection_wait_minutes", 15))
     result = _run_once(run_dir, repo_root, cfg, prompt)
@@ -190,7 +255,7 @@ def run_agents(
         log.info("Connected. Starting the agents again (retry %d of %d)", attempt, retries)
         # Keep the failed attempt's log next to the new one.
         (run_dir / STREAM_FILE).replace(run_dir / f"claude_stream.failed{attempt}.jsonl")
-        result = _run_once(run_dir, repo_root, cfg, prompt)
+        result = _run_once(run_dir, repo_root, cfg, prompt + CONTINUE_PROMPT)
     return result
 
 

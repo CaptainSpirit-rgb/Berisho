@@ -165,7 +165,7 @@ research:
   model: null                  # null = Claude Code's default for your plan
   effort: medium               # low | medium | high; high ran past the time limit
   max_turns: 80
-  timeout_minutes: 30
+  timeout_minutes: 45          # finished stock cards are used even if time runs out
   connection_retries: 1        # start again after the internet connection dropped
   connection_wait_minutes: 15  # how long to wait for it to come back (sleep doesn't count)
 
