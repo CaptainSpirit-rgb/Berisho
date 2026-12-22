@@ -77,7 +77,8 @@ WEEKLY_PROMPT = (
 
 CONTINUE_PROMPT = (
     " An earlier attempt lost its connection. The files already in {run_dir}/reports are "
-    "finished work from this run: keep them, read what you need and write only what is missing."
+    "finished work from this run: keep them, read what you need and write only what is missing. "
+    "A full-depth ticker's card without bull and bear points is still its short version."
 )
 
 

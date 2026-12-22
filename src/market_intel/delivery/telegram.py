@@ -3,7 +3,8 @@
 The bot token and chat id come from ``TELEGRAM_BOT_TOKEN`` and ``TELEGRAM_CHAT_ID`` in
 ``.env`` (never committed). The digest is sent as Telegram HTML (``send_html``): bold
 headings, links, and a ``<pre>`` block for the numbers table, split on blank lines to
-stay under Telegram's 4096-character message limit. ``send_text`` sends plain text in
+stay under Telegram's 4096-character message limit (tags and link addresses don't count
+toward it). ``send_document`` sends a file. ``send_text`` sends plain text in
 ``<pre>`` (monospace), split on line boundaries.
 """
 
@@ -25,6 +26,10 @@ API_BASE = "https://api.telegram.org"
 MAX_MESSAGE_CHARS = 4096
 # Room for the <pre></pre> wrapper and a "(1/3)" part marker.
 _CHUNK_BUDGET = MAX_MESSAGE_CHARS - 64
+# Not in Telegram's documentation, so kept well clear of: it stops formatting after about
+# 100 bold/italic/link pieces in one message, and very long HTML can be refused.
+MAX_ENTITIES = 90
+MAX_HTML_CHARS = 9000
 
 
 class TelegramError(RuntimeError):
@@ -101,14 +106,31 @@ def format_messages(text: str) -> list[str]:
 _TAGS = re.compile(r"<[^>]+>")
 
 
+_OPENING_TAG = re.compile(r"<[a-z]")
+
+
+def visible_length(html_text: str) -> int:
+    """Length as Telegram counts it: what you read, without tags and link addresses, in
+    UTF-16 units (an emoji is two)."""
+    return len(html.unescape(_TAGS.sub("", html_text)).encode("utf-16-le")) // 2
+
+
+def _fits(html_text: str, limit: int) -> bool:
+    return (
+        visible_length(html_text) <= limit
+        and len(_OPENING_TAG.findall(html_text)) <= MAX_ENTITIES
+        and len(html_text) <= MAX_HTML_CHARS
+    )
+
+
 def split_html(html_text: str, limit: int = _CHUNK_BUDGET) -> list[str]:
     """Split Telegram HTML into messages on blank lines (block boundaries), so no tag is
-    cut in half, numbering the parts when there are several. A single block longer than
-    the limit (very unusual) is sent as plain monospace text instead."""
+    cut in half, numbering the parts when there are several. A single block too long for
+    one message (very unusual) is sent as plain monospace text instead."""
     messages: list[str] = []
     current = ""
     for block in html_text.split("\n\n"):
-        if len(block) > limit:
+        if not _fits(block, limit):
             if current:
                 messages.append(current)
                 current = ""
@@ -116,7 +138,7 @@ def split_html(html_text: str, limit: int = _CHUNK_BUDGET) -> list[str]:
             messages += [f"<pre>{html.escape(c, quote=False)}</pre>" for c in split_text(plain)]
             continue
         candidate = f"{current}\n\n{block}" if current else block
-        if len(candidate) > limit:
+        if not _fits(candidate, limit):
             messages.append(current)
             current = block
         else:
@@ -143,11 +165,18 @@ class TelegramClient:
         self.max_retries = max_retries
         self._sleep = sleep
 
-    def _call(self, method: str, payload: dict[str, Any] | None = None) -> Any:
+    def _call(
+        self,
+        method: str,
+        payload: dict[str, Any] | None = None,
+        files: dict[str, Any] | None = None,
+    ) -> Any:
         url = f"{API_BASE}/bot{self.cfg.token}/{method}"
+        body: dict[str, Any] = {"data": payload, "files": files} if files else {}
+        body = body or {"json": payload or {}}
         for attempt in range(self.max_retries + 1):
             try:
-                resp = self.session.post(url, json=payload or {}, timeout=self.timeout)
+                resp = self.session.post(url, timeout=self.timeout, **body)
             except requests.RequestException as exc:
                 # Don't log the exception text: it can include the URL, which holds the token.
                 if attempt < self.max_retries:
@@ -203,6 +232,14 @@ class TelegramClient:
                 self._sleep(1)
             self.send_message(msg)
         return len(messages)
+
+    def send_document(self, name: str, content: bytes, caption: str = "") -> None:
+        """Send a file, without a second notification sound."""
+        self._call(
+            "sendDocument",
+            {"chat_id": self.cfg.chat_id, "caption": caption, "disable_notification": "true"},
+            files={"document": (name, content, "text/html")},
+        )
 
     def get_me(self) -> dict[str, Any]:
         return self._call("getMe")

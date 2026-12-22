@@ -50,6 +50,8 @@ Ignore news and 8-K text; another analyst covers those.
     the cause (acquisition, currency, reporting change, organic). If it doesn't, put
     "growth source (organic vs acquisition) not in the packet" in `missing_data`
     rather than treating it as organic growth.
+11. **All growth figures are year over year.** `growth_acceleration_pts` compares the yearly
+    growth of two quarters; never call it quarter-over-quarter growth.
 
 ## Output
 

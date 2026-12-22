@@ -117,13 +117,20 @@ Claude's read first, the numbers behind it last.
    links to and the weekly candidates while they are fresh. Folded up in Telegram.
    (`report.raw_data: full` shows the digest's whole reference block, `off` leaves it out.)
 
+**In Telegram** you get a short version of this, about two messages: in brief, the portfolio
+in two lines, the decision desk, the market, and per stock the move, the main reasons and
+your thesis check. The full report follows as a file that opens in
+the browser (also saved as `report.html` in the day's `data/research/` folder).
+`report.telegram: full` sends the whole report as messages instead.
+
 It runs the research desk below on every watchlist stock: up to 3 stocks with news get
 the full two-analyst treatment, the rest get a short card the CIO writes from the
 packet. The Python validator checks every claim and number. If Claude Code can't run
 (not installed, usage limit, timeout), the classic digest goes out instead, with the
 reason at the top, and the run exits with code 1 so Task Scheduler shows the
 failure (e.g. an expired Claude Code login: run `claude auth login`).
-The agents save each stock's card as soon as it is done, so if time runs out
+The agents first save a short card for every stock, then replace the ones that get the full
+treatment, so if time runs out
 (`research.timeout_minutes`, 45) or the connection drops, the finished cards are still sent
 and the report says what is missing. Every scheduled run also writes a log to `data/logs/`
 (including whether Telegram accepted the message) and asks Windows not to go to sleep from

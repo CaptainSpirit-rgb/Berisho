@@ -148,6 +148,8 @@ class Context:
     insiders: dict[str, Any] | None = None
     texts: dict[str, str] = field(default_factory=dict)  # what each source says, if known
     names: frozenset[str] = frozenset()  # the company's own names, lower case
+    fundamentals: dict[str, Any] | None = None
+    unread_filings: list[str] | None = None  # 8-Ks without text; None = not known
 
 
 @dataclass
@@ -200,6 +202,12 @@ def load_context(run_dir: Path, packet_path: str) -> Context:
         packet.get("insiders"),
         texts,
         frozenset(names),
+        packet.get("fundamentals"),
+        [
+            f"{f['form']} of {f['accepted_utc'][:10]}"
+            for f in packet.get("filings", [])
+            if str(f.get("form")).startswith("8-K") and not isinstance(f.get("documents"), list)
+        ],
     )
 
 
@@ -223,6 +231,9 @@ _OFF_PLAN = re.compile(
 )
 
 
+_OTHER_COUNT = re.compile(rf"(?<![\w.$,-]){_COUNT}(?![\w%-]|[.,]\d)", re.I)
+
+
 def _count(s: str) -> int:
     return int(s) if s.isdigit() else _WORD_NUMBERS[s.lower()]
 
@@ -235,17 +246,20 @@ def insider_count_problem(text: str, insiders: dict[str, Any] | None) -> tuple[s
     sellers, buyers = insiders.get("sellers") or 0, insiders.get("open_market_buyers") or 0
     total = max(sellers, buyers) if _PURCHASE.search(text) else sellers
     off_plan = sum(p.get("under_10b5_1_plan") in ("none", "some") for p in detail)
-    limit = off_plan if _OFF_PLAN.search(text) else total
+    outside = _OFF_PLAN.search(text)
+    limit = off_plan if outside else total
     stated = 0
     for m in _N_OF_M.finditer(text):
         n, of = _count(m.group(1)), _count(m.group(2))
         stated = max(stated, n)
         if of not in (sellers, buyers) or n > limit or (limit == off_plan != total and n != limit):
             return f"insider count '{m.group(0)}' doesn't match the data", stated
-    for m in _N_PEOPLE.finditer(_N_OF_M.sub(" ", text)):
+    for m in _N_PEOPLE.finditer(_N_OF_M.sub(lambda x: " " * len(x.group(0)), text)):
         n = _count(m.group(1))
         stated = max(stated, n)
-        if n > limit:
+        # "5 insiders sold; 4 outside a plan": the 4 is about the plan, the 5 is everyone.
+        recounted = outside and _OTHER_COUNT.search(text[m.end() : outside.start()])
+        if n > (total if recounted else limit):
             return f"insider count '{m.group(0)}' doesn't match the data", stated
     return None, stated
 
@@ -489,6 +503,85 @@ def _next_check(raw: Any, ctx: Context, res: Result, where: str) -> dict[str, An
     return cleaned[0] if cleaned else None
 
 
+def _not_strengthening(
+    evidence: list[dict[str, Any]], ctx: Context, rules: dict[str, Any]
+) -> str | None:
+    """Why a thesis can't be called strengthening. A price that rose is the result Luka hoped
+    for, not new support for the reason; and the business must not be getting worse."""
+    kinds = {ctx.sources[i].get("type") for c in evidence for i in c["source_ids"]}
+    if kinds <= {"prices", "portfolio"}:
+        return "the evidence is only the share price"
+    limit = rules.get("strengthening_max_decline_pts")
+    f = ctx.fundamentals or {}
+    if limit is None:
+        return None
+    for key, name in (
+        ("operating_margin_change_pts", "the operating margin"),
+        ("growth_acceleration_pts", "sales growth"),
+    ):
+        if f.get(key) is not None and f[key] < -limit:
+            return f"{name} is down {abs(f[key]):g} points"
+    return None
+
+
+_UNREAD = re.compile(
+    r"\b(?:8-K|filings?)\b.*\b(?:not|isn't|wasn't|weren't|un)[ -]?"
+    r"(?:\w+ )?(?:fetched|read|collected|available|summari[sz]ed)\b",
+    re.I,
+)
+_NO_INSIDERS = re.compile(r"\b(?:insider|Form 4)\b", re.I)
+
+
+def _missing_data(raw: Any, ctx: Context, res: Result, where: str) -> list[str]:
+    """The agent's gaps, except those the packet can settle: which 8-Ks have no text, and
+    whether insiders traded (no trades is an answer, not a gap)."""
+    out = []
+    for x in raw or []:
+        line = str(x)
+        if ctx.unread_filings is not None and _UNREAD.search(line):
+            res.add(f"{where}.missing_data", "replaced by the packet's own list", text=line)
+        elif ctx.insiders and _NO_INSIDERS.search(line):
+            res.add(f"{where}.missing_data", "removed: insider trades were checked", text=line)
+        else:
+            out.append(line)
+    if ctx.unread_filings:
+        out.append(f"Text not collected for: {', '.join(ctx.unread_filings)}")
+    return out
+
+
+# How the agents' working terms read in the report. Luka never sees a "packet".
+_PLAIN = [
+    (re.compile(r"\s*\(?\bsource_ids?\b\s*[:=]\s*[\w:.-]+\)?", re.I), ""),
+    (re.compile(r"\b(?:the|this)\s+(?:[\w-]+\s+){0,2}packets?\b", re.I), "the data"),
+    (re.compile(r"\bpackets?\b", re.I), "data"),
+    (re.compile(r"\bXBRL (?=figures|facts|data)", re.I), "SEC "),
+    (re.compile(r",?\s*\bz(?:-score)?\s*(?:of\s*)?[=:]?\s*[-+−]\d+(?:\.\d+)?", re.I), ""),
+]
+# "Growth slowed from +16.4% to +11.7% (quarter-over-quarter)": both are yearly growth rates.
+_FROM_TO = re.compile(r"\bfrom [-+−]?\d[\d.]*% to [-+−]?\d[\d.]*%", re.I)
+_QOQ = re.compile(r"\b(?:quarter[- ](?:over|on)[- ]quarter|q/q|qoq)\b", re.I)
+
+
+def plain_words(text: str) -> str:
+    for pattern, new in _PLAIN:
+        text = pattern.sub(new, text)
+    if re.search(r"\bgrowth\b", text, re.I) and _FROM_TO.search(text):
+        text = _QOQ.sub("yearly growth, latest quarter vs the one before", text)
+    return text
+
+
+def _plain(obj: Any) -> Any:
+    """``plain_words`` on everything the report prints; ids, links and labels stay."""
+    if isinstance(obj, str):
+        return plain_words(obj)
+    if isinstance(obj, list):
+        return [_plain(x) for x in obj]
+    if isinstance(obj, dict):
+        keep = ("source_ids", "_sources", "data_freshness", "insiders", "thesis")
+        return {k: v if k in keep else _plain(v) for k, v in obj.items()}
+    return obj
+
+
 def validate_item(
     item: dict[str, Any], ctx: Context, held: bool, rules: dict[str, Any], res: Result, where: str
 ) -> dict[str, Any]:
@@ -531,12 +624,18 @@ def validate_item(
             if status not in THESIS_STATUS:
                 res.add(f"{where}.thesis_check", "unknown status", value=status)
                 status = None
+            evidence = _claims(
+                tc.get("evidence"), "text", ctx, res, f"{where}.thesis_check.evidence"
+            )
+            if status == "strengthening":
+                why_not = _not_strengthening(evidence, ctx, rules)
+                if why_not:
+                    res.add(f"{where}.thesis_check", f"strengthening set to intact: {why_not}")
+                    status = "intact"
             out["thesis_check"] = {
                 "thesis": tc.get("thesis"),
                 "status": status,
-                "evidence": _claims(
-                    tc.get("evidence"), "text", ctx, res, f"{where}.thesis_check.evidence"
-                ),
+                "evidence": evidence,
             }
     else:
         out["thesis_check"] = None
@@ -590,7 +689,7 @@ def validate_item(
         out["stance"] = no_stance
         if not out.get("stance_withheld_reason"):
             out["stance_withheld_reason"] = "No stance given."
-    out["missing_data"] = [str(x) for x in item.get("missing_data") or []]
+    out["missing_data"] = _missing_data(item.get("missing_data"), ctx, res, where)
     out["disagreements"] = [d for d in item.get("disagreements") or [] if isinstance(d, dict)]
     return out
 
@@ -695,6 +794,8 @@ def validate_run(run_dir: Path) -> tuple[dict[str, Any] | None, dict[str, Any]]:
                     contexts[sym].insiders,
                     contexts[sym].texts,
                     contexts[sym].names,
+                    contexts[sym].fundamentals,
+                    contexts[sym].unread_filings,
                 )
                 cleaned = validate_item(item, ctx, held[sym], rules, res, f"final.{sym}")
                 cleaned["ticker"] = sym
@@ -731,6 +832,7 @@ def validate_run(run_dir: Path) -> tuple[dict[str, Any] | None, dict[str, Any]]:
         json.dumps(validation, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     if final is not None:
+        final = _plain(final)
         final["validation"] = summary
         final["specialists"] = specialists
         (run_dir / "reports" / "final.validated.json").write_text(
