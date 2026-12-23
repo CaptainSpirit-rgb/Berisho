@@ -24,6 +24,7 @@ log = logging.getLogger(__name__)
 
 DEFAULT_LOOKBACK_DAYS = 400  # calendar days; ~275 trading days covers a 200-day MA
 REFETCH_OVERLAP_DAYS = 5
+LATE_CLOSE_WAIT_SECONDS = 60  # when the newest close is missing, before asking again
 RETRY_DELAYS_SECONDS = (5, 20)  # Yahoo often refuses a burst of requests; wait and retry
 
 
@@ -118,16 +119,20 @@ def collect_prices(
     lookback_days: int = DEFAULT_LOOKBACK_DAYS,
     retry_delays: tuple[float, ...] = RETRY_DELAYS_SECONDS,
     sleep: Callable[[float], None] = time.sleep,
+    expected: dt.date | None = None,
 ) -> dict[str, int]:
     """Collect daily bars for each symbol. Returns rows upserted per symbol.
 
     A failed fetch is retried after each of ``retry_delays`` (Yahoo rate-limits bursts).
     A symbol that still fails is logged and recorded as -1 so the others still run.
+    ``expected`` is the newest close that should be out: symbols without it are asked for
+    once more after a minute.
     """
+    symbols = list(dict.fromkeys(s.upper() for s in symbols))  # de-dup, keep order
     today = today or dt.datetime.now(dt.UTC).date()
     end = today + dt.timedelta(days=1)  # fetchers treat end as exclusive
     results: dict[str, int] = {}
-    for symbol in dict.fromkeys(s.upper() for s in symbols):  # de-dup, keep order
+    for symbol in symbols:
         last = latest_trade_date(con, symbol)
         start = (
             last - dt.timedelta(days=REFETCH_OVERLAP_DAYS)
@@ -151,4 +156,19 @@ def collect_prices(
             continue
         results[symbol] = upsert_bars(con, bars, source)
         log.info("%s: %d bars (%s to %s)", symbol, results[symbol], start, today)
+        empty = [str(b.trade_date) for b in bars if b.close is None]
+        if empty:
+            log.warning("%s: no closing price from %s for %s", symbol, source, ", ".join(empty))
+    if expected:
+        late = [
+            s
+            for s in symbols
+            if results[s] >= 0 and (latest_trade_date(con, s) or dt.date.min) < expected
+        ]
+        if late:
+            log.warning("The %s close is missing for %s; asking again", expected, ", ".join(late))
+            sleep(LATE_CLOSE_WAIT_SECONDS)
+            results |= collect_prices(
+                con, late, fetcher, source, today, lookback_days, retry_delays, sleep
+            )
     return results

@@ -133,8 +133,9 @@ def source_name(sid: str, s: dict[str, Any]) -> str | None:
     return clip(label, 60)
 
 
-def market_line(market: dict[str, Any] | None) -> str:
-    """Deterministic one-liner from the manifest's market block (always correct numbers)."""
+def market_line(market: dict[str, Any] | None, day: str = "today") -> str:
+    """Deterministic one-liner from the manifest's market block (always correct numbers).
+    ``day`` says when the one-day moves happened."""
     if not market:
         return "Market data unavailable."
     parts = []
@@ -143,7 +144,7 @@ def market_line(market: dict[str, Any] | None) -> str:
             parts.append(f"{i['name']}: no prices yet")
             continue
         parts.append(
-            f"{i['name']} {_pct(i['change_1d_pct'])} today, {_pct(i.get('change_5d_pct'))} 5d"
+            f"{i['name']} {_pct(i['change_1d_pct'])} {day}, {_pct(i.get('change_5d_pct'))} 5d"
         )
     r = market.get("regime") or {}
     if r.get("regime") and r["regime"] != "unknown":
@@ -151,11 +152,12 @@ def market_line(market: dict[str, Any] | None) -> str:
     return " · ".join(parts)
 
 
-def _price_line(row: TickerRow | None, market: dict[str, Any] | None, as_of) -> str:
+def _price_line(row: TickerRow | None, market: dict[str, Any] | None, d: Digest) -> str:
     if row is None or row.close is None:
         return "no price data"
-    late = as_of and row.trade_date and row.trade_date < as_of
-    when = f"on {row.trade_date.day} {row.trade_date:%b}" if late else "today"
+    late = d.as_of and row.trade_date and row.trade_date < d.as_of
+    old = row.trade_date and (late or d.missing_close())
+    when = f"on {row.trade_date.day} {row.trade_date:%b}" if old else "today"
     line = f"{row.close:.2f} {_pct(row.change_1d_pct)} {when}, {_pct(row.change_5d_pct)} 5d"
     first = next(
         (i for i in (market or {}).get("indexes") or [] if i.get("change_1d_pct") is not None),
@@ -192,8 +194,10 @@ def _brief(out: _ReportOut, final: dict[str, Any]) -> None:
     out.add()
 
 
-def _market(out: _ReportOut, final: dict[str, Any], market: dict[str, Any] | None) -> None:
-    out.add(out.bold("🌍 Market") + " " + out.esc(market_line(market)))
+def _market(
+    out: _ReportOut, final: dict[str, Any], market: dict[str, Any] | None, day: str
+) -> None:
+    out.add(out.bold("🌍 Market") + " " + out.esc(market_line(market, day)))
     mc = final.get("market_context")
     if mc and mc.get("text"):
         figures = set(re.findall(r"\d+\.\d+", mc["text"]))
@@ -508,7 +512,7 @@ def _card(out: _ReportOut, it: dict[str, Any], d: Digest, market: dict[str, Any]
         out.add("---")
         out.add()
     out.add(f"{out.bold(head)} | {out.esc(detail)}")
-    out.add(out.esc(_price_line(row, market, d.as_of)))
+    out.add(out.esc(_price_line(row, market, d)))
     fresh = freshness_line(it.get("data_freshness"), it.get("confidence_capped"))
     if fresh:
         out.add(out.italic(fresh))
@@ -609,7 +613,7 @@ def _short_card(
     if not out.html:
         out.add()
     out.add(f"{out.bold(it['ticker'] + ' · ' + STANCE_LABELS.get(stance, stance))} | {detail}")
-    out.add(out.esc(_price_line(row, market, d.as_of)))
+    out.add(out.esc(_price_line(row, market, d)))
     f = it.get("data_freshness") or {}
     if f.get("overall", "fresh") != "fresh" or it.get("confidence_capped"):
         out.add(out.italic(freshness_line(f, it.get("confidence_capped")) or ""))
@@ -715,7 +719,8 @@ def render(
     market = manifest.get("market")
     _portfolio(out, final, manifest.get("portfolio"), short)
     _desk(out, final, manifest)
-    _market(out, final, market)
+    old = d.as_of if d.missing_close() else None
+    _market(out, final, market, f"on {old.day} {old:%b}" if old else "today")
     if not short:  # the short cards carry the thesis check themselves
         _holdings(out, final, manifest.get("portfolio"))
     sig_rank = {"critical": 0, "high": 1, "moderate": 2, "low": 3}

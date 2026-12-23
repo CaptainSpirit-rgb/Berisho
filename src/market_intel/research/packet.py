@@ -26,6 +26,7 @@ import duckdb
 
 from market_intel.config import Security
 from market_intel.delivery.digest import Digest, describe_items
+from market_intel.market_days import last_close_day
 from market_intel.research.portfolio import Position, portfolio_summary
 from market_intel.research.select import Pick
 from market_intel.signals.news_quality import NewsRules
@@ -801,7 +802,9 @@ def build_packet(
             group=f"portfolio:{sec.symbol}",
         )
         holding["source_id"] = f"portfolio:{sec.symbol}"
-    packet["data_freshness"] = data_freshness(packet, as_of, cfg["freshness"])
+    packet["data_freshness"] = data_freshness(
+        packet, max(as_of, last_close_day(now)), cfg["freshness"]
+    )
     packet["sources"] = src.items
     return packet
 
