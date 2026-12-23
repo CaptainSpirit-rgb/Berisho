@@ -1,15 +1,15 @@
 {
  "schema_version": 1,
- "generated_at_utc": "2026-12-22T12:02:34+00:00",
+ "generated_at_utc": "2026-12-23T13:01:19+00:00",
  "display_timezone": "Asia/Tbilisi",
  "data_as_of": "2026-12-21",
  "regime": {
   "benchmark": "SPY",
   "regime": "mixed",
   "close": 731.48,
-  "moving_average": 734.2,
+  "moving_average": 731.88,
   "moving_average_days": 200,
-  "pct_vs_average": -0.4,
+  "pct_vs_average": -0.1,
   "as_of": "2026-12-21"
  },
  "market": {
@@ -27,7 +27,7 @@
    "change_5d_pct": -0.7,
    "change_5d_vs_market_pts": -5.6,
    "opening_gap_pct": -0.4,
-   "volume_vs_20d_avg": 0.7
+   "volume_vs_20d_avg": 0.8
   },
   {
    "symbol": "AAPL",
@@ -74,24 +74,18 @@
    "volume_vs_20d_avg": 1.0
   }
  ],
- "rule_flags": [],
- "filings_last_days": 7,
- "filings": [
+ "rule_flags": [
+  {
+   "symbol": "AAPL",
+   "flag": "news sentiment turned positive: +0.32 vs its usual -0.12 (6 headlines)"
+  },
   {
    "symbol": "JPM",
-   "form": "8-K",
-   "accepted_utc": "2026-12-15 21:15:31",
-   "items": "8.01 other events",
-   "url": "https://www.sec.gov/Archives/edgar/data/19617/000119312526497514/d167159d8k.htm",
-   "documents": [
-    {
-     "type": "8-K",
-     "url": "https://www.sec.gov/Archives/edgar/data/19617/000119312526497514/d167159d8k.htm",
-     "text": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\nFORM 8-K\nCURRENT REPORT\nPursuant to Section 13 or 15(d)\nof the Securities Exchange Act of 1934\nDate of Report (date of earliest event reported): December 15, 2026\nJPMorgan Chase & Co.\n(Exact name of registrant as specified in its charter)\nDelaware\n1-5805\n13-2624428\n(State or other jurisdiction of\nincorporation or organization)\n(Commission\nFile Number)\n(I.R.S. employer\nidentification no.)\n270 Park Avenue,\nNew York, New York *\n10017\n(Address of principal executive offices)\n(Zip Code)\nRegistrant’s telephone number, including area code: (212) 270-6000\nCheck the appropriate box below if the Form 8-K filing is intended to simultaneously satisfy the filing obligation of the registrant under any of the following provisions:\n☐\nWritten communications pursuant to Rule 425 under the Securities Act (17 CFR 230.425)\n☐\nSoliciting material pursuant to Rule 14a-12 under the Exchange Act (17 CFR 240.14a-12)\n☐\nPre-commencement communications pursuant to Rule 14d-2(b) under the Exchange Act (17 CFR 240.14d-2(b))\n☐\nPre-commencement communications pursuant to Rule 13e-4(c) under the Exchange Act (17 CFR 240.13e-4(c))\nSecurities registered pursuant to Section 12(b) of the Act:\nTitle of each class\nTrading Symbol(s)\nName of each exchange on which registered\nCommon stock\nJPM\nThe New York Stock Exchange\nDepositary Shares, each representing a one-four hundredth interest in a share of 5.75% Non-Cumulative Preferred Stock, Series DD\nJPM PR D\nThe New York Stock Exchange\nDepositary Shares, each representing a one-four hundredth interest in a share of 6.00% Non-Cumulative Preferred Stock, Series EE\nJPM PR C\nThe New York Stock Exchange\nDepositary Shares, each representing a one-four hundredth interest in a share of 4.75% Non-Cumulative Preferred Stock, Series GG\nJPM PR J\nThe New York Stock Exchange\nDepositary Shares, each representing a one-four hundredth interest in a share of 4.55% Non-Cumulative Preferred Stock, Series JJ\nJPM PR K\nThe New York Stock Exchange\nDepositary Shares, each representing a one-four hundredth interest in a share of 4.625% Non-Cumulative Preferred Stock, Series LL\nJPM PR L\nThe New York Stock Exchange\nDepositary Shares, each representing a one-four hundredth interest in a share of 4.20% Non-Cumulative Preferred Stock, Series MM\nJPM PR M\nThe New York Stock Exchange\nGuarantee of Callable Fixed Rate Notes due June 10, 2032 of JPMorgan Chase Financial Company LLC\nJPM/32\nThe New York Stock Exchange\nGuarantee of Alerian MLP Index ETNs due January 28, 2044 of JPMorgan Chase Financial Company LLC\nAMJB\nNYSE Arca, Inc.\nGuarantee of Inverse VIX Short-Term Futures ETNs due March 22, 2045 of JPMorgan Chase Financial Company LLC\nVYLD\nNYSE Arca, Inc.\nIndicate by check mark whether the registrant is an emerging growth company as defined in Rule 405 of the Securities Act of 1933 (§230.405 of this chapter) or Rule 12b-2 of the Securities Exchange Act of 1934 (§240.12b-2 of this chapter).\nEmerging growth company ☐\nIf an emerging growth company, indicate by check mark if the registrant has elected not to use the extended transition period for complying with any new or revised financial accounting standards provided pursuant to Section 13(a) of the Exchange Act. ☐\n*\nAny Issuer Notice to JPMorgan Chase & Co. under SEC Release No. 34-106402 should be delivered to the above principal executive offices with a copy to TSV.Notice@jpmchase.com.\nItem 8.01.\nOther Events.\nOn December 15, 2026, JPMorgan Chase & Co. closed a public offering of $3,000,000,000 aggregate principal amount of Fixed-to-Floating Rate Subordinated Notes due 2037 (the “Subordinated Notes”).\nThe offering of the Subordinated Notes was registered under the Securities Act of 1933, as amended, pursuant to a registration statement on Form S-3 (File No. 333-285537), as amended. In connection with this offering, the legal opinion as to the legality of the Subordinated Notes is being filed as Exhibit 5.1 to this report.\nItem 9.01.\nFinancial Statements and Exhibits.\n(d) Exhibits\n5.1\nOpinion of Simpson Thacher & Bartlett LLP as to the legality of the Subordinated Notes.\n23.1\nConsent of Simpson Thacher & Bartlett LLP (included as part of Exhibit 5.1).\n101\nPursuant to Rule 406 of Regulation S-T, the cover page is formatted in Inline XBRL (Inline eXtensible Business Reporting Language).\n104\nCover Page Interactive Data File (embedded within the Inline XBRL document and included in Exhibit 101).\nSIGNATURE\nPursuant to the requirements of the Securities Exchange Act of 1934, the Registrant has duly caused this report to be signed on its behalf by the undersigned hereunto duly authorized.\nJPMORGAN CHASE & CO.\n(Registrant)\nBy:\n/s/ Jordan A. Costa\nName:\nJordan A. Costa\nTitle:\nManaging Director\nDated: December 15, 2026"
-    }
-   ]
+   "flag": "news sentiment turned positive: +0.53 vs its usual -0.14 (4 headlines)"
   }
  ],
+ "filings_last_days": 7,
+ "filings": [],
  "insider_window_days": 30,
  "insider_summary": [
   {
@@ -120,17 +114,24 @@
  "news_headlines": [
   {
    "symbol": "KO",
+   "published_utc": "2026-12-23 06:39:26",
+   "source": "TIKR",
+   "headline": "Coca-Cola Is Up 33% in a Year. UBS Still Sees More Upside",
+   "url": "https://www.tikr.com/blog/coca-cola-is-up-33-in-a-year-ubs-still-sees-more-upside?ref=yahoofinance&tlnk=yf-261223-rhfrxx7p"
+  },
+  {
+   "symbol": "KO",
+   "published_utc": "2026-12-22 20:08:26",
+   "source": "Simply Wall St.",
+   "headline": "Coca-Cola (KO) Stock May Trade Near Fair Value After Nordic Bottling Shift",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/coca-cola-ko-stock-may-200826825.html"
+  },
+  {
+   "symbol": "KO",
    "published_utc": "2026-12-21 22:06:54",
    "source": "Simply Wall St.",
    "headline": "What Is Coca-Cola (KO) Planning With Its New Exclusive Sprite Launch?",
    "url": "https://finance.yahoo.com/markets/stocks/articles/coca-cola-ko-planning-exclusive-220654870.html"
-  },
-  {
-   "symbol": "KO",
-   "published_utc": "2026-12-19 21:07:06",
-   "source": "Simply Wall St.",
-   "headline": "Coca-Cola (KO) Could Be 6% Undervalued On Nordic Bottling Realignment",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/coca-cola-ko-could-6-210706592.html"
   },
   {
    "symbol": "AAPL",
@@ -141,17 +142,24 @@
   },
   {
    "symbol": "AAPL",
-   "published_utc": "2026-12-21 21:37:36",
-   "source": "TheStreet",
-   "headline": "Cybersecurity firm warns iPhone users to act now to avoid hacks",
-   "url": "https://www.thestreet.com/crypto/markets/cybersecurity-firm-warns-iphone-users-to-act-now-to-avoid-hacks"
+   "published_utc": "2026-12-22 17:57:29",
+   "source": "Insider Monkey",
+   "headline": "Apple (AAPL): iPhone, Wearables, and Mac Sales Beat Expectations Ahead of Major Launch Cycle",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/apple-aapl-iphone-wearables-mac-175729340.html"
   },
   {
    "symbol": "AAPL",
-   "published_utc": "2026-12-21 19:09:10",
-   "source": "Simply Wall St.",
-   "headline": "Missed Apple's Run? What Holders Had To Believe",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/missed-apples-run-holders-had-190910920.html"
+   "published_utc": "2026-12-23 01:27:22",
+   "source": "Stocktwits",
+   "headline": "From SpaceX To Apple: Jim Cramer Names 5 Stocks Worth Gifting Your Kids This Christmas",
+   "url": "https://stocktwits.com/news-articles/markets/equity/jim-cramer-5-stocks-to-gift-kids-spacex-ant-aapl-lly-amzn/cNdKdoARaIK"
+  },
+  {
+   "symbol": "NVDA",
+   "published_utc": "2026-12-23 12:23:40",
+   "source": "Benzinga Prediction Markets",
+   "headline": "S&P Downgrades Nvidia Credit Rating as Jensen Huang Reveals Emergency Succession Plan",
+   "url": "https://www.benzinga.com/markets/prediction-markets/26/12/64399188/nvidia-credit-rating-succession-plan?utm_source=yahooFinance&utm_campaign=partner_feed&utm_medium=referral"
   },
   {
    "symbol": "NVDA",
@@ -166,13 +174,6 @@
    "source": "Bloomberg",
    "headline": "Jensen Huang Tries to Boost Morale at Nvidia, Says He’s ‘All In’",
    "url": "https://finance.yahoo.com/technology/articles/jensen-huang-tries-boost-morale-184114015.html"
-  },
-  {
-   "symbol": "NVDA",
-   "published_utc": "2026-12-22 10:00:00",
-   "source": "Yahoo Finance",
-   "headline": "Trump held millions in Nvidia just before scrutiny intensified and stock foundered",
-   "url": "https://finance.yahoo.com/markets/article/trump-held-millions-in-nvidia-just-before-scrutiny-intensified-and-stock-foundered-100000227.html"
   },
   {
    "symbol": "MSFT",
@@ -197,6 +198,13 @@
   },
   {
    "symbol": "JPM",
+   "published_utc": "2026-12-22 14:39:17",
+   "source": "The Paypers",
+   "headline": "JPMorgan opens Kinexys blockchain platform to banks in Japan",
+   "url": "https://thepaypers.com/crypto-web3-and-cbdc/news/jpmorgan-opens-kinexys-blockchain-platform-to-banks-in-japan"
+  },
+  {
+   "symbol": "JPM",
    "published_utc": "2026-12-22 07:59:44",
    "source": "Investing.com",
    "headline": "JP Morgan picks seven European internet stocks for 2027",
@@ -208,13 +216,6 @@
    "source": "MT Newswires",
    "headline": "JPMorgan Chase & Co, Bank of America Avoid Higher Capital Surcharges Next Year Under Fed Cap",
    "url": "https://finance.yahoo.com/economy/policy/articles/jpmorgan-chase-co-bank-america-235137314.html"
-  },
-  {
-   "symbol": "JPM",
-   "published_utc": "2026-12-21 23:30:22",
-   "source": "Investing.com",
-   "headline": "Fed holds JPMorgan, BofA capital surcharges flat through 2027",
-   "url": "https://finance.yahoo.com/economy/policy/articles/fed-holds-jpmorgan-bofa-capital-233022373.html"
   }
  ],
  "largest_insider_trades": [
@@ -318,136 +319,98 @@
  "sentiment": [
   {
    "symbol": "KO",
-   "note": "last 24h: 2 headlines, mean +0.43 vs usual +0.20, volume 1.3x usual"
+   "note": "last 24h: 2 headlines, mean +0.92 vs usual +0.22, volume 1.1x usual"
   },
   {
    "symbol": "AAPL",
-   "note": "neutral -0.13 (4 headlines, last 24h) · baseline 28/30 company headlines"
+   "note": "last 24h: 6 headlines, mean +0.32 vs usual -0.12, volume baseline 4.8/5 days"
   },
   {
    "symbol": "NVDA",
-   "note": "neutral -0.05 (25 headlines, last 24h) · baseline 25/30 company headlines"
+   "note": "last 24h: 13 headlines, mean -0.03 vs usual -0.18, volume baseline 0.9/5 days"
   },
   {
    "symbol": "MSFT",
-   "note": "negative -0.52 (11 headlines, last 24h) · baseline 23/30 company headlines"
+   "note": "last 24h: 5 headlines, mean -0.04 vs usual -0.31, volume baseline 2.9/5 days"
   },
   {
    "symbol": "JPM",
-   "note": "last 24h: 5 headlines, mean -0.02 vs usual -0.16, z +0.6, volume 1.7x usual"
+   "note": "last 24h: 4 headlines, mean +0.53 vs usual -0.14, volume 1.1x usual"
   }
  ],
  "candidates": {
-  "run_date": "2026-11-28",
-  "age_days": 24,
+  "run_date": "2026-12-23",
+  "age_days": 0,
   "picks": [
    {
-    "rank": 1,
-    "ticker": "SNDK",
-    "name": "Sandisk",
-    "cik": 2023554,
-    "score": 0.9534875974156937,
-    "market_cap": 12145820283.246536,
+    "ticker": "JBL",
+    "name": "Jabil",
+    "cik": 898293,
     "sector": "Information Technology",
+    "market_cap": 32072427546.2912,
+    "rank": 53,
+    "score": 0.6114212520202158,
+    "date": "2026-12-16",
     "reasons": [
-     "Sales +272% over the last 12 months ($29.0B)",
-     "Growth speeding up: latest quarter +378% vs +372% the quarter before",
-     "Operating margin 72%, +91.6 pts vs a year ago",
-     "Net cash: $5.1B more cash than debt",
-     "Cheap vs its sector: EV/sales 0.2x vs sector median 6.0x",
-     "Earnings yield 299% (operating profit / EV)",
-     "Free cash flow yield 143%"
-    ],
-    "warnings": [
-     "Sales more than doubled; check whether an acquisition explains it"
-    ],
-    "new": false,
-    "on_watchlist": false
-   },
-   {
-    "rank": 2,
-    "ticker": "MU",
-    "name": "Micron Technology",
-    "cik": 723125,
-    "score": 0.9193283750988963,
-    "market_cap": 731974260814.7185,
-    "sector": "Information Technology",
-    "reasons": [
-     "Sales +256% over the last 12 months ($133.2B)",
-     "Growth speeding up: latest quarter +379% vs +346% the quarter before",
-     "Operating margin 75%, +48.4 pts vs a year ago",
-     "Net cash: $35.6B more cash than debt",
-     "Earnings yield 14% (operating profit / EV)",
-     "Free cash flow yield 8%"
-    ],
-    "warnings": [
-     "Sales more than doubled; check whether an acquisition explains it"
-    ],
-    "new": false,
-    "on_watchlist": false
-   },
-   {
-    "rank": 3,
-    "ticker": "WDC",
-    "name": "Western Digital",
-    "cik": 106040,
-    "score": 0.7790245409488193,
-    "market_cap": 109343564624.33899,
-    "sector": "Information Technology",
-    "reasons": [
-     "Sales +43% over the last 12 months ($14.5B)",
-     "Growth speeding up: latest quarter +55% vs +44% the quarter before",
-     "Operating margin 39%, +11.8 pts vs a year ago",
-     "Net cash: $262M more cash than debt"
-    ],
-    "warnings": [],
-    "new": false,
-    "on_watchlist": false
-   },
-   {
-    "rank": 4,
-    "ticker": "NVDA",
-    "name": "Nvidia",
-    "cik": 1045810,
-    "score": 0.7693418987747095,
-    "market_cap": 3626809132385.254,
-    "sector": "Information Technology",
-    "reasons": [
-     "Sales +83% over the last 12 months ($303.0B)",
-     "Growth speeding up: latest quarter +106% vs +85% the quarter before",
-     "Operating margin 65%, +7.1 pts vs a year ago",
-     "Low debt: net debt 0.1x yearly operating profit (EBITDA)",
-     "Earnings yield 5% (operating profit / EV)"
-    ],
-    "warnings": [
-     "Latest report covers the period to 2026-07-26 (125 days ago)"
-    ],
-    "new": false,
-    "on_watchlist": true
-   },
-   {
-    "rank": 5,
-    "ticker": "EXE",
-    "name": "Expand Energy",
-    "cik": 895126,
-    "score": 0.7547412256043019,
-    "market_cap": 20197219377.77411,
-    "sector": "Energy",
-    "reasons": [
-     "Sales +28% over the last 12 months ($13.9B)",
-     "Growth speeding up: latest quarter +11% vs -20% the quarter before",
-     "Operating margin 26%, +13.4 pts vs a year ago",
+     "Sales +21% over the last 12 months ($36.0B)",
+     "Growth speeding up: latest quarter +29% vs +12% the quarter before",
      "Low debt: net debt 0.7x yearly operating profit (EBITDA)",
-     "Cheap vs its sector: EV/sales 1.8x vs sector median 3.0x",
-     "Earnings yield 14% (operating profit / EV)"
+     "Cheap vs its sector: EV/sales 0.9x vs sector median 6.3x"
     ],
     "warnings": [],
+    "move": {
+     "ticker": "JBL",
+     "date": "2026-12-16",
+     "change_pct": 21.0,
+     "vs_index_pts": 19.9,
+     "volume_ratio": 4.0,
+     "since_pct": 8.4,
+     "report_filed": null
+    },
+    "event": "+21.0% on 16 Dec, 4.0x usual volume; +8.4% since. Ranks 53 of 296 on fundamentals",
+    "new": false,
+    "on_watchlist": false
+   },
+   {
+    "ticker": "ORCL",
+    "name": "Oracle Corporation",
+    "cik": 1341439,
+    "sector": "Information Technology",
+    "market_cap": 379810308598.9151,
+    "rank": 28,
+    "score": 0.6699432011288154,
+    "date": "2026-12-15",
+    "reasons": [
+     "Sales +28% over the last 12 months ($77.8B)",
+     "Growth speeding up: latest quarter +38% vs +30% the quarter before",
+     "Operating margin 33%, +2.8 pts vs a year ago",
+     "Earnings yield 7% (operating profit / EV)"
+    ],
+    "warnings": [
+     "No debt figure found in the filings; check the balance sheet",
+     "Burning cash: free cash flow -$43.2B over 12 months"
+    ],
+    "move": {
+     "ticker": "ORCL",
+     "date": "2026-12-15",
+     "change_pct": 9.9,
+     "vs_index_pts": 11.1,
+     "volume_ratio": 3.0,
+     "since_pct": 11.7,
+     "report_filed": "2026-12-15"
+    },
+    "climb": {
+     "date": "2026-12-15",
+     "form": "10-Q",
+     "from_rank": 155
+    },
+    "event": "+9.9% on 15 Dec, 3.0x usual volume, around its report (filed 15 Dec); +11.7% since. Rank 155 → 28 of 296 after its 10-Q of 15 Dec",
     "new": false,
     "on_watchlist": false
    }
   ]
  },
  "problems": [],
- "code_commit": "f99a195",
- "digest_text": "MARKET DIGEST · Tue 22 Dec 2026, 16:02 Asia/Tbilisi\n\nSCORECARD (last close 2026-12-21)\n        CLOSE     1D     5D   VOL\nKO      92.78  -0.6%  -0.7%  0.7x\nAAPL   342.01  +1.3%  +2.8%  0.8x\nNVDA   141.44  +0.2% +14.4%  0.7x\nMSFT   458.76  +1.5%  +7.1%  0.9x\nJPM    305.93  +0.6%  +4.0%  1.0x\nSPY    731.48  +0.6%  +4.9%  0.8x\nRegime: MIXED (signals disagree: vote BULL, 3 bullish, 0 bearish, 2\nneutral of 5; SPY -0.4% vs its 200-day average, thesis rule BEAR)\n\nTODAY IN BRIEF\nThe market regime is MIXED (signals disagree: vote BULL, 3 bullish, 0\nbearish, 2 neutral of 5; SPY -0.4% vs its 200-day average, thesis rule\nBEAR). SPY is up 4.9% over 5 days. Worth a look today: NVDA.\n\nWHAT MATTERS\n1. NVDA: +0.2% on the day (0.4 points worse than SPY), +14.4% over 5\n   days\n   Why it may matter: No company filing explains this move.\n   News (22 Dec 00:06, Yahoo Finance): Nvidia CEO Jensen Huang\n   apologizes again, says he's 'all in' with year-end message to\n   employees\n   News (21 Dec 22:41, Bloomberg): Jensen Huang Tries to Boost Morale at\n   Nvidia, Says He’s ‘All In’\n   News (22 Dec 14:00, Yahoo Finance): Trump held millions in Nvidia\n   just before scrutiny intensified and stock foundered\n\nBACKGROUND\n· KO: -0.7% over 5 days, 5.6 points worse than the market. Nothing new\n  filed. Top headline: \"What Is Coca-Cola (KO) Planning With Its New\n  Exclusive Sprite Launch?\" (Simply Wall St.).\n· AAPL: +2.8% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"Apple lawsuit: How to claim part of $250m iPhone\n  16 settlement\" (The Independent).\n· MSFT: +7.1% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"Microsoft CEO blasts AI labs for creating a\n  cybersecurity crisis —then cashing in on it\" (TechCrunch).\n· JPM: +4.0% over 5 days, roughly in line with the market. Top headline:\n  \"JP Morgan picks seven European internet stocks for 2027\"\n  (Investing.com).\n· Insider selling, last 30 days, no buying: AAPL $42.2M (3 people), KO\n  $9.1M (1 person), NVDA $5.0M (3 people). Selling alone is weak\n  evidence: insiders sell for taxes, diversification and pre-planned\n  programs.\n\nOTHER FILINGS (last 7 days)\n15 Dec JPM 8-K routine: $3.0B debt offering\n  https://www.sec.gov/Archives/edgar/data/19617/000119312526497514/d167159d8k.htm\n\nNEW CANDIDATES (from the weekly S&P 500 screen of 28 Nov, top 5 of 10)\n1. SNDK Sandisk ($12.1B, Information Technology) · score 0.95\n   + Sales +272% over the last 12 months ($29.0B)\n   ! Sales more than doubled; check whether an acquisition explains it\n2. MU Micron Technology ($732.0B, Information Technology) · score 0.92\n   + Sales +256% over the last 12 months ($133.2B)\n   ! Sales more than doubled; check whether an acquisition explains it\n3. WDC Western Digital ($109.3B, Information Technology) · score 0.78\n   + Sales +43% over the last 12 months ($14.5B)\n4. NVDA Nvidia ($3626.8B, Information Technology) · score 0.77 [on your\n   watchlist]\n   + Sales +83% over the last 12 months ($303.0B)\n   ! Latest report covers the period to 2026-07-26 (125 days ago)\n5. EXE Expand Energy ($20.2B, Energy) · score 0.75\n   + Sales +28% over the last 12 months ($13.9B)\nThis list is 24 days old. Run market-intel run-weekly to refresh it. A\nscreen ranks how companies look on paper; it doesn't predict prices.\n\nNotes from fixed rules; quotes are verbatim from the filings.\nDecision support only, not financial advice."
+ "code_commit": "a86555e",
+ "digest_text": "MARKET DIGEST · Wed 23 Dec 2026, 17:01 Asia/Tbilisi\n\nSCORECARD (last close 2026-12-21)\n        CLOSE     1D     5D   VOL\nKO      92.78  -0.6%  -0.7%  0.8x\nAAPL   342.01  +1.3%  +2.8%  0.8x\nNVDA   141.44  +0.2% +14.4%  0.7x\nMSFT   458.76  +1.5%  +7.1%  0.9x\nJPM    305.93  +0.6%  +4.0%  1.0x\nSPY    731.48  +0.6%  +4.9%  0.8x\nRegime: MIXED (signals disagree: vote BULL, 3 bullish, 0 bearish, 3\nneutral of 6; SPY -0.1% vs its 200-day average, thesis rule BEAR)\n\nTODAY IN BRIEF\nThe market regime is MIXED (signals disagree: vote BULL, 3 bullish, 0\nbearish, 3 neutral of 6; SPY -0.1% vs its 200-day average, thesis rule\nBEAR). SPY is up 4.9% over 5 days. News signals (tone and volume) count\nx0.75 in today's ranking: your thesis found sentiment most reliable in\nbull markets, and this is a mixed one. Worth a look today: NVDA, AAPL,\nJPM.\n\nWHAT MATTERS\n1. NVDA: +0.2% on the day (0.4 points worse than SPY), +14.4% over 5\n   days\n   Why it may matter: No company filing explains this move.\n   News (23 Dec 16:23, Benzinga Prediction Markets): S&P Downgrades\n   Nvidia Credit Rating as Jensen Huang Reveals Emergency Succession\n   Plan\n   News (22 Dec 00:06, Yahoo Finance): Nvidia CEO Jensen Huang\n   apologizes again, says he's 'all in' with year-end message to\n   employees\n   News (21 Dec 22:41, Bloomberg): Jensen Huang Tries to Boost Morale at\n   Nvidia, Says He’s ‘All In’\n\n2. AAPL: +1.3% on the day (0.7 points better than SPY), +2.8% over 5\n   days\n   What: News sentiment turned positive: +0.32 vs its usual -0.12 (6\n   headlines).\n   Why it may matter: Unusual activity relative to its own history.\n   News (21 Dec 16:20, The Independent): Apple lawsuit: How to claim\n   part of $250m iPhone 16 settlement\n   News (22 Dec 21:57, Insider Monkey): Apple (AAPL): iPhone, Wearables,\n   and Mac Sales Beat Expectations Ahead of Major Launch Cycle\n   News (23 Dec 05:27, Stocktwits): From SpaceX To Apple: Jim Cramer\n   Names 5 Stocks Worth Gifting Your Kids This Christmas\n\n3. JPM: +0.6% on the day (0.0 points worse than SPY), +4.0% over 5 days\n   What: News sentiment turned positive: +0.53 vs its usual -0.14 (4\n   headlines).\n   Why it may matter: Unusual activity relative to its own history.\n   News (22 Dec 18:39, The Paypers): JPMorgan opens Kinexys blockchain\n   platform to banks in Japan\n   News (22 Dec 11:59, Investing.com): JP Morgan picks seven European\n   internet stocks for 2027\n   News (22 Dec 03:51, MT Newswires): JPMorgan Chase & Co, Bank of\n   America Avoid Higher Capital Surcharges Next Year Under Fed Cap\n\nBACKGROUND\n· KO: -0.7% over 5 days, 5.6 points worse than the market. Nothing new\n  filed. Top headline: \"Coca-Cola Is Up 33% in a Year. UBS Still Sees\n  More Upside\" (TIKR).\n· MSFT: +7.1% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"Microsoft CEO blasts AI labs for creating a\n  cybersecurity crisis —then cashing in on it\" (TechCrunch).\n· Insider selling, last 30 days, no buying: AAPL $42.2M (3 people), KO\n  $9.1M (1 person), NVDA $5.0M (3 people). Selling alone is weak\n  evidence: insiders sell for taxes, diversification and pre-planned\n  programs.\n\nNEW CANDIDATES (what changed at strong S&P 500 companies, prices to 21 Dec)\n1. JBL Jabil ($32.1B, Information Technology)\n   +21.0% on 16 Dec, 4.0x usual volume; +8.4% since. Ranks 53 of 296 on\n   fundamentals\n   + Sales +21% over the last 12 months ($36.0B)\n2. ORCL Oracle Corporation ($379.8B, Information Technology)\n   +9.9% on 15 Dec, 3.0x usual volume, around its report (filed 15 Dec);\n   +11.7% since. Rank 155 → 28 of 296 after its 10-Q of 15 Dec\n   + Sales +28% over the last 12 months ($77.8B)\n   ! No debt figure found in the filings; check the balance sheet\nStill top on fundamentals: SNDK, MU, EXE, WDC, CF. A reason to look, not\na buy signal; your watchlist is left out.\n\nNotes from fixed rules; quotes are verbatim from the filings.\nDecision support only, not financial advice."
 }
