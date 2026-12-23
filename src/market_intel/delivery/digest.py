@@ -20,6 +20,7 @@ import duckdb
 from market_intel.collectors.filing_text import main_text
 from market_intel.collectors.news import recent_headlines
 from market_intel.config import Security
+from market_intel.market_days import last_close_day
 from market_intel.signals.filing_class import FilingClass, classify
 from market_intel.signals.news_quality import NewsRules, same_story
 
@@ -127,9 +128,20 @@ class Digest:
         dates = [r.trade_date for r in self.rows if r.trade_date]
         return max(dates) if dates else None
 
+    def missing_close(self) -> dt.date | None:
+        """The newest US close, when no stock has it yet: every move is a day (or more) old."""
+        expected = last_close_day(self.generated_at)
+        return expected if self.as_of and self.as_of < expected else None
+
     def warnings(self) -> list[str]:
         """Data problems to show before the analysis, so a thin digest says why."""
         out = list(self.problems)
+        missing = self.missing_close()
+        if missing:
+            out.append(
+                f"The {missing.day} {missing:%b} closing prices are missing: Yahoo didn't return "
+                f"them. All prices and moves below are from {self.as_of.day} {self.as_of:%b}."
+            )
         late = self.lagging()
         if late:
             by_day: dict[dt.date, list[str]] = {}

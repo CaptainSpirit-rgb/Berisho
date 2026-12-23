@@ -68,12 +68,16 @@ def _positions(settings: dict):
 
 
 def _collect_prices(con, settings: dict) -> bool:
+    import datetime as dt
+
     from market_intel.collectors import prices
+    from market_intel.market_days import last_close_day
 
     results = prices.collect_prices(
         con,
         _price_symbols(settings),
         lookback_days=int(settings.get("prices", {}).get("lookback_days", 400)),
+        expected=last_close_day(dt.datetime.now(dt.UTC)),
     )
     failed = [s for s, n in results.items() if n < 0]
     if failed:

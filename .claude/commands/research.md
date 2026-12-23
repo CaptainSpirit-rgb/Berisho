@@ -135,6 +135,8 @@ no shell commands, no other files.
   rows, each at most 25 words; `move` at most 40 words. Light cards: headline, move,
   1-2 watch_next points (no bull/bear). Pick the points that matter most; the raw data and the
   packets hold the rest.
+- **Prices `behind`** (`data_freshness.prices`): the newest close is missing. Say "on 21 Dec"
+  (`last_close_date`), never "today", and don't explain that move with later headlines.
 - **Growth rates are year over year.** "Growth slowed from 27.7% to 8.1%" compares two
   yearly rates: write "yearly growth", never "quarter-over-quarter". When one quarter's
   growth is far from the others, say a one-off may explain it if the packet doesn't.
