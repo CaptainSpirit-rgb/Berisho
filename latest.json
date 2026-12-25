@@ -1,77 +1,77 @@
 {
  "schema_version": 1,
- "generated_at_utc": "2026-12-24T12:02:09+00:00",
+ "generated_at_utc": "2026-12-25T12:02:10+00:00",
  "display_timezone": "Asia/Tbilisi",
- "data_as_of": "2026-12-23",
+ "data_as_of": "2026-12-24",
  "regime": {
   "benchmark": "SPY",
   "regime": "bull",
-  "close": 734.44,
-  "moving_average": 732.49,
+  "close": 740.23,
+  "moving_average": 732.85,
   "moving_average_days": 200,
-  "pct_vs_average": 0.3,
-  "as_of": "2026-12-23"
+  "pct_vs_average": 1.0,
+  "as_of": "2026-12-24"
  },
  "market": {
   "symbol": "SPY",
   "change_1d_pct": 0.8,
-  "change_5d_pct": 5.5
+  "change_5d_pct": 2.9
  },
  "watchlist": [
   {
    "symbol": "KO",
    "name": "The Coca-Cola Company",
-   "last_bar": "2026-12-23",
-   "close": 93.59,
-   "change_1d_pct": 0.3,
-   "change_5d_pct": 0.5,
-   "change_5d_vs_market_pts": -5.0,
-   "opening_gap_pct": 0.3,
-   "volume_vs_20d_avg": 0.5
+   "last_bar": "2026-12-24",
+   "close": 94.07,
+   "change_1d_pct": 0.5,
+   "change_5d_pct": 1.4,
+   "change_5d_vs_market_pts": -1.6,
+   "opening_gap_pct": 0.0,
+   "volume_vs_20d_avg": 0.4
   },
   {
    "symbol": "AAPL",
    "name": "Apple Inc.",
-   "last_bar": "2026-12-23",
-   "close": 342.43,
-   "change_1d_pct": 0.3,
-   "change_5d_pct": 4.9,
-   "change_5d_vs_market_pts": -0.6,
+   "last_bar": "2026-12-24",
+   "close": 345.67,
+   "change_1d_pct": 0.9,
+   "change_5d_pct": 5.2,
+   "change_5d_vs_market_pts": 2.2,
    "opening_gap_pct": 0.3,
-   "volume_vs_20d_avg": 0.5
+   "volume_vs_20d_avg": 0.3
   },
   {
    "symbol": "NVDA",
    "name": "NVIDIA Corporation",
-   "last_bar": "2026-12-23",
-   "close": 140.81,
-   "change_1d_pct": 4.4,
-   "change_5d_pct": 14.2,
-   "change_5d_vs_market_pts": 8.7,
-   "opening_gap_pct": -0.8,
-   "volume_vs_20d_avg": 0.7
+   "last_bar": "2026-12-24",
+   "close": 141.83,
+   "change_1d_pct": 0.7,
+   "change_5d_pct": 2.9,
+   "change_5d_vs_market_pts": 0.0,
+   "opening_gap_pct": -0.6,
+   "volume_vs_20d_avg": 0.4
   },
   {
    "symbol": "MSFT",
    "name": "Microsoft Corporation",
-   "last_bar": "2026-12-23",
-   "close": 460.21,
-   "change_1d_pct": 0.3,
-   "change_5d_pct": 9.0,
-   "change_5d_vs_market_pts": 3.5,
-   "opening_gap_pct": -0.1,
-   "volume_vs_20d_avg": 0.4
+   "last_bar": "2026-12-24",
+   "close": 466.63,
+   "change_1d_pct": 1.4,
+   "change_5d_pct": 6.2,
+   "change_5d_vs_market_pts": 3.3,
+   "opening_gap_pct": 1.1,
+   "volume_vs_20d_avg": 0.3
   },
   {
    "symbol": "JPM",
    "name": "JPMorgan Chase & Co.",
-   "last_bar": "2026-12-23",
-   "close": 308.99,
-   "change_1d_pct": 0.5,
-   "change_5d_pct": 5.8,
-   "change_5d_vs_market_pts": 0.3,
-   "opening_gap_pct": 0.3,
-   "volume_vs_20d_avg": 0.8
+   "last_bar": "2026-12-24",
+   "close": 311.5,
+   "change_1d_pct": 0.8,
+   "change_5d_pct": 3.5,
+   "change_5d_vs_market_pts": 0.6,
+   "opening_gap_pct": 0.5,
+   "volume_vs_20d_avg": 0.2
   }
  ],
  "rule_flags": [],
@@ -84,7 +84,7 @@
    "buyers": 0,
    "buy_value_usd": 0,
    "sellers": 3,
-   "sell_value_usd": 43015446.0
+   "sell_value_usd": 42181997.0
   },
   {
    "symbol": "KO",
@@ -126,10 +126,17 @@
   },
   {
    "symbol": "AAPL",
-   "published_utc": "2026-12-21 12:20:17",
-   "source": "The Independent",
-   "headline": "Apple lawsuit: How to claim part of $250m iPhone 16 settlement",
-   "url": "https://www.independent.co.uk/tech/apple-lawsuit-iphone-settlement-claim-form-b3106204.html"
+   "published_utc": "2026-12-24 20:04:46",
+   "source": "TipRanks",
+   "headline": "Apple Stock Forecast: Top Analyst Calls AAPL the ‘Toll Collector on the AI Highway,’ Sees 17% Upside Ahead",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/apple-stock-forecast-top-analyst-200446047.html"
+  },
+  {
+   "symbol": "AAPL",
+   "published_utc": "2026-12-24 11:58:00",
+   "source": "Proactive",
+   "headline": "Apple tipped to become first $6 trillion company by late August",
+   "url": "https://www.proactiveinvestors.com/companies/news/1104076/apple-tipped-to-become-first-6-trillion-company-by-late-august-1104076.html"
   },
   {
    "symbol": "AAPL",
@@ -139,11 +146,11 @@
    "url": "https://www.proactiveinvestors.com/companies/news/1104032/apple-s-iphone-sales-and-ai-prospects-keep-yorkville-at-400-1104032.html"
   },
   {
-   "symbol": "AAPL",
-   "published_utc": "2026-12-22 17:57:29",
-   "source": "Insider Monkey",
-   "headline": "Apple (AAPL): iPhone, Wearables, and Mac Sales Beat Expectations Ahead of Major Launch Cycle",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/apple-aapl-iphone-wearables-mac-175729340.html"
+   "symbol": "NVDA",
+   "published_utc": "2026-12-24 16:20:00",
+   "source": "Fortune",
+   "headline": "Nvidia put its name behind $118 billion in guarantees for the AI boom. S&P just cut its debt rating, outlook negative",
+   "url": "https://finance.yahoo.com/technology/ai/articles/nvidia-put-name-behind-118-162000424.html"
   },
   {
    "symbol": "NVDA",
@@ -154,17 +161,10 @@
   },
   {
    "symbol": "NVDA",
-   "published_utc": "2026-12-21 20:06:18",
-   "source": "Yahoo Finance",
-   "headline": "Nvidia CEO Jensen Huang apologizes again, says he's 'all in' with year-end message to employees",
-   "url": "https://finance.yahoo.com/technology/article/nvidia-ceo-jensen-huang-apologizes-again-says-hes-all-in-with-year-end-message-to-employees-200618536.html"
-  },
-  {
-   "symbol": "NVDA",
-   "published_utc": "2026-12-21 18:41:14",
-   "source": "Bloomberg",
-   "headline": "Jensen Huang Tries to Boost Morale at Nvidia, Says He’s ‘All In’",
-   "url": "https://finance.yahoo.com/technology/articles/jensen-huang-tries-boost-morale-184114015.html"
+   "published_utc": "2026-12-24 06:42:44",
+   "source": "BeInCrypto",
+   "headline": "Nvidia Became the AI Boom's Banker. That Role Looks Riskier Now",
+   "url": "https://beincrypto.com/nvidia-downgrade-ai-customers-openai-risk/?utm_source=yahoo&utm_medium=syndication"
   },
   {
    "symbol": "MSFT",
@@ -175,17 +175,17 @@
   },
   {
    "symbol": "MSFT",
-   "published_utc": "2026-12-21 21:55:48",
-   "source": "TechCrunch",
-   "headline": "Microsoft CEO blasts AI labs for creating a cybersecurity crisis —then cashing in on it",
-   "url": "https://finance.yahoo.com/technology/ai/articles/microsoft-ceo-blasts-ai-labs-215548637.html"
+   "published_utc": "2026-12-24 16:08:10",
+   "source": "Insider Monkey",
+   "headline": "Microsoft Corp. (MSFT) Outperforms as AI Investments Translate into Accelerating Revenue Growth",
+   "url": "https://finance.yahoo.com/technology/ai/articles/microsoft-corp-msft-outperforms-ai-160810385.html"
   },
   {
    "symbol": "MSFT",
-   "published_utc": "2026-12-21 20:11:09",
-   "source": "Fox Business",
-   "headline": "Microsoft CEO warns AI could impose 'permanent tax' on cyber defense",
-   "url": "https://www.foxbusiness.com/technology/microsoft-ceo-warns-ai-could-impose-permanent-tax-cyber-defense"
+   "published_utc": "2026-12-23 22:17:00",
+   "source": "TheStreet",
+   "headline": "Microsoft CEO flags a costly new threat facing businesses",
+   "url": "https://www.thestreet.com/technology/microsoft-ceo-flags-cybersecurity-ai-attacks"
   },
   {
    "symbol": "JPM",
@@ -196,17 +196,17 @@
   },
   {
    "symbol": "JPM",
-   "published_utc": "2026-12-22 07:59:44",
-   "source": "Investing.com",
-   "headline": "JP Morgan picks seven European internet stocks for 2027",
-   "url": "https://finance.yahoo.com/markets/stocks/articles/jp-morgan-picks-seven-european-075944351.html"
+   "published_utc": "2026-12-24 13:15:16",
+   "source": "Barchart",
+   "headline": "JPMorgan Calls Palantir a Top 2027 Pick While Michael Burry Shorts It. My Take on Whether You Should Buy PLTR Stock Now",
+   "url": "https://www.barchart.com/story/news/9427015/jpmorgan-calls-palantir-a-top-2027-pick-while-michael-burry-shorts-it-my-take-on-whether-you-should-buy-pltr-stock-now"
   },
   {
    "symbol": "JPM",
-   "published_utc": "2026-12-21 23:51:37",
-   "source": "MT Newswires",
-   "headline": "JPMorgan Chase & Co, Bank of America Avoid Higher Capital Surcharges Next Year Under Fed Cap",
-   "url": "https://finance.yahoo.com/economy/policy/articles/jpmorgan-chase-co-bank-america-235137314.html"
+   "published_utc": "2026-12-24 12:44:33",
+   "source": "Barchart",
+   "headline": "JPMorgan Names Texas Instruments a Top Semiconductor Stock for 2027",
+   "url": "https://www.barchart.com/story/news/9426286/jpmorgan-names-texas-instruments-a-top-semiconductor-stock-for-2027"
   }
  ],
  "largest_insider_trades": [
@@ -310,31 +310,31 @@
  "sentiment": [
   {
    "symbol": "KO",
-   "note": "last 24h: 1 headlines, mean +0.09 vs usual +0.25, volume 0.5x usual"
+   "note": "last 24h: 0 headlines, volume 0.0x usual"
   },
   {
    "symbol": "AAPL",
-   "note": "last 24h: 4 headlines, mean +0.27 vs usual -0.05, volume 1.2x usual"
+   "note": "last 24h: 2 headlines, mean +0.36 vs usual -0.01, volume 0.6x usual"
   },
   {
    "symbol": "NVDA",
-   "note": "last 24h: 10 headlines, mean -0.08 vs usual -0.16, volume baseline 1.4/5 days"
+   "note": "last 24h: 14 headlines, mean -0.40 vs usual -0.15, volume baseline 2.0/5 days"
   },
   {
    "symbol": "MSFT",
-   "note": "last 24h: 6 headlines, mean -0.10 vs usual -0.28, volume baseline 3.9/5 days"
+   "note": "last 24h: 5 headlines, mean +0.06 vs usual -0.25, volume baseline 4.9/5 days"
   },
   {
    "symbol": "JPM",
-   "note": "last 24h: 4 headlines, mean +0.04 vs usual -0.11, volume 1.0x usual"
+   "note": "last 24h: 3 headlines, mean +0.12 vs usual -0.11, volume 0.7x usual"
   }
  ],
  "candidates": {
-  "run_date": "2026-12-24",
+  "run_date": "2026-12-25",
   "age_days": 0,
   "picks": []
  },
  "problems": [],
  "code_commit": "a86555e",
- "digest_text": "MARKET DIGEST · Thu 24 Dec 2026, 16:02 Asia/Tbilisi\n\nSCORECARD (last close 2026-12-23)\n        CLOSE     1D     5D   VOL\nKO      93.59  +0.3%  +0.5%  0.5x\nAAPL   342.43  +0.3%  +4.9%  0.5x\nNVDA   140.81  +4.4% +14.2%  0.7x\nMSFT   460.21  +0.3%  +9.0%  0.4x\nJPM    308.99  +0.5%  +5.8%  0.8x\nSPY    734.44  +0.8%  +5.5%  0.6x\nRegime: BULL (3 bullish, 0 bearish, 3 neutral of 6; SPY +0.3% vs its\n200-day average, thesis rule BULL)\n\nTODAY IN BRIEF\nThe market regime is BULL (3 bullish, 0 bearish, 3 neutral of 6; SPY\n+0.3% vs its 200-day average, thesis rule BULL). SPY is up 5.5% over 5\ndays. Worth a look today: NVDA.\n\nWHAT MATTERS\n1. NVDA: +4.4% on the day (3.6 points better than SPY), +14.2% over 5\n   days\n   Why it may matter: No company filing explains this move.\n   News (23 Dec 16:23, Benzinga Prediction Markets): S&P Downgrades\n   Nvidia Credit Rating as Jensen Huang Reveals Emergency Succession\n   Plan\n   News (22 Dec 00:06, Yahoo Finance): Nvidia CEO Jensen Huang\n   apologizes again, says he's 'all in' with year-end message to\n   employees\n   News (21 Dec 22:41, Bloomberg): Jensen Huang Tries to Boost Morale at\n   Nvidia, Says He’s ‘All In’\n\nBACKGROUND\n· KO: +0.5% over 5 days, 5.0 points worse than the market. Nothing new\n  filed. Top headline: \"Why A Slice Of Coca-Cola Steadies A Tech\n  Portfolio\" (Trefis).\n· AAPL: +4.9% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"Apple lawsuit: How to claim part of $250m iPhone\n  16 settlement\" (The Independent).\n· MSFT: +9.0% over 5 days, 3.5 points better than the market. Nothing\n  new filed. Top headline: \"EXCLUSIVE: Microsoft-Backed Chip CEO Says US\n  Is ‘Hamstringing’ Itself on AI Data Centers in Race With China\"\n  (Benzinga Prediction Markets).\n· JPM: +5.8% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"JPMorgan opens Kinexys blockchain platform to\n  banks in Japan\" (The Paypers).\n· Insider selling, last 30 days, no buying: AAPL $43.0M (3 people), KO\n  $9.1M (1 person), NVDA $5.0M (3 people). Selling alone is weak\n  evidence: insiders sell for taxes, diversification and pre-planned\n  programs.\n\nNEW CANDIDATES (what changed at strong S&P 500 companies, prices to 23 Dec)\nNo strong company outside your watchlist made an unusual move or climbed\nafter results in the last 5 trading days.\nStill top on fundamentals: SNDK, MU, EXE, WDC, CF. A reason to look, not\na buy signal; your watchlist is left out.\n\nNotes from fixed rules; quotes are verbatim from the filings.\nDecision support only, not financial advice."
+ "digest_text": "MARKET DIGEST · Fri 25 Dec 2026, 16:02 Asia/Tbilisi\n\nSCORECARD (last close 2026-12-24)\n        CLOSE     1D     5D   VOL\nKO      94.07  +0.5%  +1.4%  0.4x\nAAPL   345.67  +0.9%  +5.2%  0.3x\nNVDA   141.83  +0.7%  +2.9%  0.4x\nMSFT   466.63  +1.4%  +6.2%  0.3x\nJPM    311.50  +0.8%  +3.5%  0.2x\nSPY    740.23  +0.8%  +2.9%  0.5x\nRegime: BULL (3 bullish, 0 bearish, 3 neutral of 6; SPY +1.0% vs its\n200-day average, thesis rule BULL)\n\nTODAY IN BRIEF\nThe market regime is BULL (3 bullish, 0 bearish, 3 neutral of 6; SPY\n+1.0% vs its 200-day average, thesis rule BULL). SPY is up 2.9% over 5\ndays. Nothing on the watchlist stands out today.\n\nWHAT MATTERS\nNothing stands out today.\n\nBACKGROUND\n· KO: +1.4% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"Why A Slice Of Coca-Cola Steadies A Tech\n  Portfolio\" (Trefis).\n· AAPL: +5.2% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"Apple Stock Forecast: Top Analyst Calls AAPL the\n  ‘Toll Collector on the AI Highway,’ Sees 17% Upside Ahead\" (TipRanks).\n· NVDA: +2.9% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"Nvidia put its name behind $118 billion in\n  guarantees for the AI boom. S&P just cut its debt rating, outlook\n  negative\" (Fortune).\n· MSFT: +6.2% over 5 days, 3.3 points better than the market. Nothing\n  new filed. Top headline: \"EXCLUSIVE: Microsoft-Backed Chip CEO Says US\n  Is ‘Hamstringing’ Itself on AI Data Centers in Race With China\"\n  (Benzinga Prediction Markets).\n· JPM: +3.5% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"JPMorgan opens Kinexys blockchain platform to\n  banks in Japan\" (The Paypers).\n· Insider selling, last 30 days, no buying: AAPL $42.2M (3 people), KO\n  $9.1M (1 person), NVDA $5.0M (3 people). Selling alone is weak\n  evidence: insiders sell for taxes, diversification and pre-planned\n  programs.\n\nNEW CANDIDATES (what changed at strong S&P 500 companies, prices to 24 Dec)\nNo strong company outside your watchlist made an unusual move or climbed\nafter results in the last 5 trading days.\nStill top on fundamentals: SNDK, MU, EXE, WDC, CF. A reason to look, not\na buy signal; your watchlist is left out.\n\nNotes from fixed rules; quotes are verbatim from the filings.\nDecision support only, not financial advice."
 }
