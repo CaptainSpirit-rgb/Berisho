@@ -1,80 +1,85 @@
 {
  "schema_version": 1,
- "generated_at_utc": "2026-12-28T18:21:22+00:00",
+ "generated_at_utc": "2026-12-29T14:10:33+00:00",
  "display_timezone": "Asia/Tbilisi",
  "data_as_of": "2026-12-28",
  "regime": {
   "benchmark": "SPY",
   "regime": "bull",
-  "close": 737.3,
-  "moving_average": 733.24,
+  "close": 738.58,
+  "moving_average": 733.25,
   "moving_average_days": 200,
-  "pct_vs_average": 0.6,
+  "pct_vs_average": 0.7,
   "as_of": "2026-12-28"
  },
  "market": {
   "symbol": "SPY",
-  "change_1d_pct": -0.4,
-  "change_5d_pct": 1.4
+  "change_1d_pct": -0.2,
+  "change_5d_pct": 1.5
  },
  "watchlist": [
   {
    "symbol": "KO",
    "name": "The Coca-Cola Company",
    "last_bar": "2026-12-28",
-   "close": 95.07,
-   "change_1d_pct": 1.1,
-   "change_5d_pct": 1.8,
-   "change_5d_vs_market_pts": 0.4,
+   "close": 94.86,
+   "change_1d_pct": 0.8,
+   "change_5d_pct": 1.6,
+   "change_5d_vs_market_pts": 0.0,
    "opening_gap_pct": 0.3,
-   "volume_vs_20d_avg": 0.2
+   "volume_vs_20d_avg": 0.5
   },
   {
    "symbol": "AAPL",
    "name": "Apple Inc.",
    "last_bar": "2026-12-28",
-   "close": 344.01,
-   "change_1d_pct": -0.5,
-   "change_5d_pct": 1.9,
-   "change_5d_vs_market_pts": 0.5,
+   "close": 343.76,
+   "change_1d_pct": -0.6,
+   "change_5d_pct": 1.8,
+   "change_5d_vs_market_pts": 0.2,
    "opening_gap_pct": 0.4,
-   "volume_vs_20d_avg": 0.2
+   "volume_vs_20d_avg": 0.5
   },
   {
    "symbol": "NVDA",
    "name": "NVIDIA Corporation",
    "last_bar": "2026-12-28",
-   "close": 140.21,
-   "change_1d_pct": -1.1,
-   "change_5d_pct": -0.7,
-   "change_5d_vs_market_pts": -2.1,
+   "close": 141.85,
+   "change_1d_pct": 0.0,
+   "change_5d_pct": 0.4,
+   "change_5d_vs_market_pts": -1.1,
    "opening_gap_pct": -2.2,
-   "volume_vs_20d_avg": 0.3
+   "volume_vs_20d_avg": 0.5
   },
   {
    "symbol": "MSFT",
    "name": "Microsoft Corporation",
    "last_bar": "2026-12-28",
-   "close": 465.01,
-   "change_1d_pct": -0.3,
-   "change_5d_pct": 2.8,
-   "change_5d_vs_market_pts": 1.5,
+   "close": 463.73,
+   "change_1d_pct": -0.6,
+   "change_5d_pct": 2.6,
+   "change_5d_vs_market_pts": 1.0,
    "opening_gap_pct": -0.2,
-   "volume_vs_20d_avg": 0.2
+   "volume_vs_20d_avg": 0.4
   },
   {
    "symbol": "JPM",
    "name": "JPMorgan Chase & Co.",
    "last_bar": "2026-12-28",
-   "close": 311.17,
-   "change_1d_pct": -0.1,
-   "change_5d_pct": 2.3,
-   "change_5d_vs_market_pts": 0.9,
+   "close": 311.42,
+   "change_1d_pct": -0.0,
+   "change_5d_pct": 2.4,
+   "change_5d_vs_market_pts": 0.8,
    "opening_gap_pct": -0.4,
-   "volume_vs_20d_avg": 0.2
+   "volume_vs_20d_avg": 0.5
   }
  ],
- "rule_flags": [],
+ "rule_flags": [
+  {
+   "symbol": "MSFT",
+   "flag": "news sentiment turned positive: +0.37 vs its usual -0.21 (6 headlines)"
+  }
+ ],
  "filings_last_days": 7,
  "filings": [],
  "insider_window_days": 30,
@@ -98,6 +103,13 @@
  "news_headlines": [
   {
    "symbol": "KO",
+   "published_utc": "2026-12-28 23:12:22",
+   "source": "Simply Wall St.",
+   "headline": "What Coca-Cola (KO) Holders Bought Into",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/coca-cola-ko-holders-bought-231222714.html"
+  },
+  {
+   "symbol": "KO",
    "published_utc": "2026-12-28 00:37:00",
    "source": "TheStreet",
    "headline": "Coca-Cola, PepsiCo, Monster, and more discontinued popular drinks",
@@ -105,24 +117,38 @@
   },
   {
    "symbol": "AAPL",
-   "published_utc": "2026-12-26 14:00:00",
-   "source": "Yahoo Finance",
-   "headline": "Apple and Warren Buffett's Berkshire Hathaway were the AI trade's best hedges in 2026: Chart of the Day",
-   "url": "https://finance.yahoo.com/markets/article/apple-and-warren-buffetts-berkshire-hathaway-were-the-ai-trades-best-hedges-in-2026-chart-of-the-day-140000019.html"
+   "published_utc": "2026-12-29 13:01:50",
+   "source": "Investing.com",
+   "headline": "Apple near-term technical outlook: neutral momentum at a key decision point",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/apple-near-term-technical-outlook-130150263.html"
   },
   {
    "symbol": "AAPL",
-   "published_utc": "2026-12-28 14:01:18",
-   "source": "Trefis",
-   "headline": "For Apple Stock, Memory Costs Matter More Than Demand",
-   "url": "https://www.trefis.com/stock/aapl/articles/639057/for-apple-stock-memory-costs-matter-more-than-demand/2026-12-28"
+   "published_utc": "2026-12-28 20:49:00",
+   "source": "TipRanks",
+   "headline": "Apple Stock (AAPL): A Premium Business Worth a Premium Price",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/apple-stock-aapl-premium-business-204900254.html"
   },
   {
    "symbol": "AAPL",
-   "published_utc": "2026-12-28 13:50:05",
-   "source": "Trefis",
-   "headline": "Selling Old Apple Can Cost More Than It Protects",
-   "url": "https://www.trefis.com/stock/aapl/articles/639037/selling-old-apple-can-cost-more-than-it-protects/2026-12-28"
+   "published_utc": "2026-12-29 01:26:23",
+   "source": "Bloomberg",
+   "headline": "Chinese AI Companion App Barred by Apple Scores $1 Billion Value",
+   "url": "https://finance.yahoo.com/technology/ai/articles/chinese-ai-companion-app-barred-012623439.html"
+  },
+  {
+   "symbol": "NVDA",
+   "published_utc": "2026-12-29 13:03:23",
+   "source": "Benzinga Prediction Markets",
+   "headline": "EXCLUSIVE: ‘It’s Been All Nvidia’ — but AI Customers Are Starting to Ask for Alternatives, Cloud CEO Says",
+   "url": "https://www.benzinga.com/markets/prediction-markets/26/12/64473379/nvidia-ai-chip-alternatives-axe?utm_source=yahooFinance&utm_campaign=partner_feed&utm_medium=referral"
+  },
+  {
+   "symbol": "NVDA",
+   "published_utc": "2026-12-29 12:04:11",
+   "source": "BeInCrypto",
+   "headline": "Is Elon Musk’s Nvidia Denial Good News for NVDA Stock? The $10.48 Billion Catch",
+   "url": "https://beincrypto.com/musk-spacex-nvidia-discount-nvda-stock/?utm_source=yahoo&utm_medium=syndication"
   },
   {
    "symbol": "NVDA",
@@ -130,20 +156,6 @@
    "source": "Bloomberg",
    "headline": "Defense Stocks Move on Cuba Strike; Nvidia Falls on Chip Curb News | Stock Movers",
    "url": "https://finance.yahoo.com/video/defense-stocks-move-cuba-strike-143218644.html"
-  },
-  {
-   "symbol": "NVDA",
-   "published_utc": "2026-12-28 17:45:19",
-   "source": "Trefis",
-   "headline": "Nvidia Stock Fell After The Cuba Strike. The Bigger Risk Is China, 10% Of Its Sales",
-   "url": "https://www.trefis.com/stock/nvda/articles/639217/nvidia-stock-fell-after-the-cuba-strike-the-bigger-risk-is-china-10-of-its-sales/2026-12-28"
-  },
-  {
-   "symbol": "NVDA",
-   "published_utc": "2026-12-28 13:45:07",
-   "source": "Trefis",
-   "headline": "Own Nvidia? Watch Export Probes, Not The Chip Law",
-   "url": "https://www.trefis.com/stock/nvda/articles/638954/own-nvidia-watch-export-probes-not-the-chip-law/2026-12-28"
   },
   {
    "symbol": "MSFT",
@@ -154,17 +166,17 @@
   },
   {
    "symbol": "MSFT",
-   "published_utc": "2026-12-28 03:52:51",
-   "source": "Stocktwits",
-   "headline": "Microsoft CEO Satya Nadella Questions Whether AI Is Actually Making People’s Lives Better – Warns ‘Golden Ages’ Need Agency",
-   "url": "https://stocktwits.com/news-articles/markets/equity/microsoft-satya-nadella-ai-golden-age-human-impact-david-mona-lisa/cNdMe99RaBy"
+   "published_utc": "2026-12-28 16:11:08",
+   "source": "Fortune",
+   "headline": "Microsoft’s Satya Nadella warns AI era could mirror the Renaissance: Genius amid plagues and bloody wars",
+   "url": "https://finance.yahoo.com/technology/ai/articles/microsoft-satya-nadella-warns-ai-161108459.html"
   },
   {
    "symbol": "MSFT",
-   "published_utc": "2026-12-28 17:15:27",
-   "source": "Insider Monkey",
-   "headline": "Microsoft Corporation (MSFT): Accelerating Backlog and Enterprise Demand Reaffirm AI Monetization Thesis",
-   "url": "https://finance.yahoo.com/technology/ai/articles/microsoft-corporation-msft-accelerating-backlog-171527360.html"
+   "published_utc": "2026-12-29 01:03:00",
+   "source": "TheStreet",
+   "headline": "Microsoft CEO pours cold water on Wall Street’s biggest bet",
+   "url": "https://www.thestreet.com/technology/microsoft-ceo-satya-nadella-cools-wall-street-ai-hype"
   },
   {
    "symbol": "JPM",
@@ -273,31 +285,31 @@
  "sentiment": [
   {
    "symbol": "KO",
-   "note": "last 24h: 2 headlines, mean +0.01 vs usual +0.25, volume 1.4x usual"
+   "note": "last 24h: 2 headlines, mean +0.02 vs usual +0.24, volume 1.4x usual"
   },
   {
    "symbol": "AAPL",
-   "note": "last 24h: 4 headlines, mean +0.09 vs usual -0.02, volume 1.3x usual"
+   "note": "last 24h: 6 headlines, mean -0.05 vs usual -0.02, volume 1.8x usual"
   },
   {
    "symbol": "NVDA",
-   "note": "last 24h: 7 headlines, mean -0.32 vs usual -0.19, volume baseline 2.9/5 days"
+   "note": "last 24h: 16 headlines, mean -0.10 vs usual -0.18, volume baseline 2.9/5 days"
   },
   {
    "symbol": "MSFT",
-   "note": "last 24h: 7 headlines, mean -0.29 vs usual -0.18, volume 1.6x usual"
+   "note": "last 24h: 6 headlines, mean +0.37 vs usual -0.21, volume 1.3x usual"
   },
   {
    "symbol": "JPM",
-   "note": "last 24h: 4 headlines, mean -0.07 vs usual -0.12, volume 1.2x usual"
+   "note": "last 24h: 1 headlines, mean -0.02 vs usual -0.11, volume 0.3x usual"
   }
  ],
  "candidates": {
-  "run_date": "2026-12-28",
+  "run_date": "2026-12-29",
   "age_days": 0,
   "picks": []
  },
  "problems": [],
  "code_commit": "a86555e",
- "digest_text": "MARKET DIGEST · Mon 28 Dec 2026, 22:21 Asia/Tbilisi\n\nSCORECARD (last close 2026-12-28)\n        CLOSE     1D     5D   VOL\nKO      95.07  +1.1%  +1.8%  0.2x\nAAPL   344.01  -0.5%  +1.9%  0.2x\nNVDA   140.21  -1.1%  -0.7%  0.3x\nMSFT   465.01  -0.3%  +2.8%  0.2x\nJPM    311.17  -0.1%  +2.3%  0.2x\nSPY    737.30  -0.4%  +1.4%  0.3x\nRegime: BULL (3 bullish, 0 bearish, 3 neutral of 6; SPY +0.6% vs its\n200-day average, thesis rule BULL)\n\nTODAY IN BRIEF\nThe market regime is BULL (3 bullish, 0 bearish, 3 neutral of 6; SPY\n+0.6% vs its 200-day average, thesis rule BULL). SPY is up 1.4% over 5\ndays. Nothing on the watchlist stands out today.\n\nWHAT MATTERS\nNothing stands out today.\n\nBACKGROUND\n· KO: +1.8% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"Coca-Cola, PepsiCo, Monster, and more\n  discontinued popular drinks\" (TheStreet).\n· AAPL: +1.9% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"Apple and Warren Buffett's Berkshire Hathaway\n  were the AI trade's best hedges in 2026: Chart of the Day\" (Yahoo\n  Finance).\n· NVDA: -0.7% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"Defense Stocks Move on Cuba Strike; Nvidia Falls\n  on Chip Curb News | Stock Movers\" (Bloomberg).\n· MSFT: +2.8% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"Microsoft CEO Satya Nadella just delivered a\n  warning on the AI spending frenzy\" (Yahoo Finance).\n· JPM: +2.3% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"JPMorgan Just Raised Its 2027 Cost Outlook to\n  $117 Billion. Its January 14 Report Must Show Why\" (TIKR).\n· Insider selling, last 30 days, no buying: AAPL $3.4M (2 people), NVDA\n  $5.0M (3 people). Selling alone is weak evidence: insiders sell for\n  taxes, diversification and pre-planned programs.\n\nNEW CANDIDATES (what changed at strong S&P 500 companies, prices to 24 Dec)\nNo strong company outside your watchlist made an unusual move or climbed\nafter results in the last 5 trading days.\nStill top on fundamentals: SNDK, MU, EXE, WDC, CF. A reason to look, not\na buy signal; your watchlist is left out.\n\nNotes from fixed rules; quotes are verbatim from the filings.\nDecision support only, not financial advice."
+ "digest_text": "MARKET DIGEST · Tue 29 Dec 2026, 18:10 Asia/Tbilisi\n\nSCORECARD (last close 2026-12-28)\n        CLOSE     1D     5D   VOL\nKO      94.86  +0.8%  +1.6%  0.5x\nAAPL   343.76  -0.6%  +1.8%  0.5x\nNVDA   141.85  +0.0%  +0.4%  0.5x\nMSFT   463.73  -0.6%  +2.6%  0.4x\nJPM    311.42  -0.0%  +2.4%  0.5x\nSPY    738.58  -0.2%  +1.5%  0.7x\nRegime: BULL (3 bullish, 0 bearish, 3 neutral of 6; SPY +0.7% vs its\n200-day average, thesis rule BULL)\n\nTODAY IN BRIEF\nThe market regime is BULL (3 bullish, 0 bearish, 3 neutral of 6; SPY\n+0.7% vs its 200-day average, thesis rule BULL). SPY is up 1.5% over 5\ndays. Worth a look today: MSFT.\n\nWHAT MATTERS\n1. MSFT: -0.6% on the day (0.4 points worse than SPY), +2.6% over 5 days\n   What: News sentiment turned positive: +0.37 vs its usual -0.21 (6\n   headlines).\n   Why it may matter: Unusual activity relative to its own history.\n   News (28 Dec 17:10, Yahoo Finance): Microsoft CEO Satya Nadella just\n   delivered a warning on the AI spending frenzy\n   News (28 Dec 20:11, Fortune): Microsoft’s Satya Nadella warns AI era\n   could mirror the Renaissance: Genius amid plagues and bloody wars\n   News (29 Dec 05:03, TheStreet): Microsoft CEO pours cold water on\n   Wall Street’s biggest bet\n\nBACKGROUND\n· KO: +1.6% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"What Coca-Cola (KO) Holders Bought Into\" (Simply\n  Wall St.).\n· AAPL: +1.8% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"Apple near-term technical outlook: neutral\n  momentum at a key decision point\" (Investing.com).\n· NVDA: +0.4% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"EXCLUSIVE: ‘It’s Been All Nvidia’ — but AI\n  Customers Are Starting to Ask for Alternatives, Cloud CEO Says\"\n  (Benzinga Prediction Markets).\n· JPM: +2.4% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"JPMorgan Just Raised Its 2027 Cost Outlook to\n  $117 Billion. Its January 14 Report Must Show Why\" (TIKR).\n· Insider selling, last 30 days, no buying: AAPL $3.4M (2 people), NVDA\n  $5.0M (3 people). Selling alone is weak evidence: insiders sell for\n  taxes, diversification and pre-planned programs.\n\nNEW CANDIDATES (what changed at strong S&P 500 companies, prices to 28 Dec)\nNo strong company outside your watchlist made an unusual move or climbed\nafter results in the last 5 trading days.\nStill top on fundamentals: SNDK, MU, EXE, WDC, CF. A reason to look, not\na buy signal; your watchlist is left out.\n\nNotes from fixed rules; quotes are verbatim from the filings.\nDecision support only, not financial advice."
 }
