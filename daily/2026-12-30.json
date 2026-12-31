@@ -1,0 +1,317 @@
+{
+ "schema_version": 1,
+ "generated_at_utc": "2026-12-31T12:03:40+00:00",
+ "display_timezone": "Asia/Tbilisi",
+ "data_as_of": "2026-12-30",
+ "regime": {
+  "benchmark": "SPY",
+  "regime": "mixed",
+  "close": 729.61,
+  "moving_average": 733.99,
+  "moving_average_days": 200,
+  "pct_vs_average": -0.6,
+  "as_of": "2026-12-30"
+ },
+ "market": {
+  "symbol": "SPY",
+  "change_1d_pct": -0.9,
+  "change_5d_pct": 0.1
+ },
+ "watchlist": [
+  {
+   "symbol": "KO",
+   "name": "The Coca-Cola Company",
+   "last_bar": "2026-12-30",
+   "close": 94.11,
+   "change_1d_pct": -0.6,
+   "change_5d_pct": 0.9,
+   "change_5d_vs_market_pts": 0.8,
+   "opening_gap_pct": -0.2,
+   "volume_vs_20d_avg": 0.5
+  },
+  {
+   "symbol": "AAPL",
+   "name": "Apple Inc.",
+   "last_bar": "2026-12-30",
+   "close": 339.98,
+   "change_1d_pct": -1.0,
+   "change_5d_pct": -0.5,
+   "change_5d_vs_market_pts": -0.6,
+   "opening_gap_pct": -0.3,
+   "volume_vs_20d_avg": 0.7
+  },
+  {
+   "symbol": "NVDA",
+   "name": "NVIDIA Corporation",
+   "last_bar": "2026-12-30",
+   "close": 136.67,
+   "change_1d_pct": -2.5,
+   "change_5d_pct": 1.3,
+   "change_5d_vs_market_pts": 1.2,
+   "opening_gap_pct": 0.2,
+   "volume_vs_20d_avg": 0.6
+  },
+  {
+   "symbol": "MSFT",
+   "name": "Microsoft Corporation",
+   "last_bar": "2026-12-30",
+   "close": 462.17,
+   "change_1d_pct": 0.1,
+   "change_5d_pct": 0.7,
+   "change_5d_vs_market_pts": 0.6,
+   "opening_gap_pct": -0.3,
+   "volume_vs_20d_avg": 0.6
+  },
+  {
+   "symbol": "JPM",
+   "name": "JPMorgan Chase & Co.",
+   "last_bar": "2026-12-30",
+   "close": 308.22,
+   "change_1d_pct": -1.0,
+   "change_5d_pct": 0.2,
+   "change_5d_vs_market_pts": 0.1,
+   "opening_gap_pct": 0.0,
+   "volume_vs_20d_avg": 0.8
+  }
+ ],
+ "rule_flags": [],
+ "filings_last_days": 7,
+ "filings": [],
+ "insider_window_days": 30,
+ "insider_summary": [
+  {
+   "symbol": "AAPL",
+   "buyers": 0,
+   "buy_value_usd": 0,
+   "sellers": 2,
+   "sell_value_usd": 4225512.0
+  },
+  {
+   "symbol": "NVDA",
+   "buyers": 0,
+   "buy_value_usd": 0,
+   "sellers": 3,
+   "sell_value_usd": 4953227.0
+  }
+ ],
+ "news_last_days": 3,
+ "news_headlines": [
+  {
+   "symbol": "KO",
+   "published_utc": "2026-12-30 13:00:04",
+   "source": "Zacks",
+   "headline": "CocaCola Company (The) (KO) Is a Trending Stock: Facts to Know Before Betting on It",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/cocacola-company-ko-trending-stock-130004113.html"
+  },
+  {
+   "symbol": "KO",
+   "published_utc": "2026-12-29 15:40:13",
+   "source": "Trefis",
+   "headline": "$1 Million In Coca-Cola Paid Off, Mostly In 2026",
+   "url": "https://www.trefis.com/stock/ko/articles/639781/1-million-in-coca-cola-paid-off-mostly-in-2026/2026-12-29"
+  },
+  {
+   "symbol": "KO",
+   "published_utc": "2026-12-28 23:12:22",
+   "source": "Simply Wall St.",
+   "headline": "What Coca-Cola (KO) Holders Bought Into",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/coca-cola-ko-holders-bought-231222714.html"
+  },
+  {
+   "symbol": "AAPL",
+   "published_utc": "2026-12-29 13:01:50",
+   "source": "Investing.com",
+   "headline": "Apple near-term technical outlook: neutral momentum at a key decision point",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/apple-near-term-technical-outlook-130150263.html"
+  },
+  {
+   "symbol": "AAPL",
+   "published_utc": "2026-12-30 17:49:07",
+   "source": "Yahoo Finance",
+   "headline": "Apple's memory costs are surging — why that's a warning for Micron and Samsung",
+   "url": "https://finance.yahoo.com/markets/article/apples-memory-costs-are-surging--why-thats-a-warning-for-micron-and-samsung-174907768.html"
+  },
+  {
+   "symbol": "AAPL",
+   "published_utc": "2026-12-30 09:24:32",
+   "source": "Investing.com",
+   "headline": "Apple to pay Samsung about 30% more for mobile DRAM as supply tightens - report",
+   "url": "https://finance.yahoo.com/technology/articles/apple-pay-samsung-30-more-092432762.html"
+  },
+  {
+   "symbol": "NVDA",
+   "published_utc": "2026-12-29 13:03:23",
+   "source": "Benzinga Prediction Markets",
+   "headline": "EXCLUSIVE: ‘It’s Been All Nvidia’ — but AI Customers Are Starting to Ask for Alternatives, Cloud CEO Says",
+   "url": "https://www.benzinga.com/markets/prediction-markets/26/12/64473379/nvidia-ai-chip-alternatives-axe?utm_source=yahooFinance&utm_campaign=partner_feed&utm_medium=referral"
+  },
+  {
+   "symbol": "NVDA",
+   "published_utc": "2026-12-31 11:00:00",
+   "source": "Yahoo Finance",
+   "headline": "Nvidia lost the stock market crown. History says that usually ends in a rebound: Chart of the Day",
+   "url": "https://finance.yahoo.com/markets/article/nvidia-lost-the-stock-market-crown-history-says-that-usually-ends-in-a-rebound-chart-of-the-day-110000278.html"
+  },
+  {
+   "symbol": "NVDA",
+   "published_utc": "2026-12-30 08:33:39",
+   "source": "Reuters",
+   "headline": "Indonesia says it does not re-export Nvidia chips",
+   "url": "https://finance.yahoo.com/technology/articles/indonesia-says-does-not-export-083339861.html"
+  },
+  {
+   "symbol": "MSFT",
+   "published_utc": "2026-12-28 13:10:36",
+   "source": "Yahoo Finance",
+   "headline": "Microsoft CEO Satya Nadella just delivered a warning on the AI spending frenzy",
+   "url": "https://finance.yahoo.com/technology/article/microsoft-ceo-satya-nadella-just-delivered-a-warning-on-the-ai-spending-frenzy-131036392.html"
+  },
+  {
+   "symbol": "MSFT",
+   "published_utc": "2026-12-28 16:11:08",
+   "source": "Fortune",
+   "headline": "Microsoft’s Satya Nadella warns AI era could mirror the Renaissance: Genius amid plagues and bloody wars",
+   "url": "https://finance.yahoo.com/technology/ai/articles/microsoft-satya-nadella-warns-ai-161108459.html"
+  },
+  {
+   "symbol": "MSFT",
+   "published_utc": "2026-12-29 01:03:00",
+   "source": "TheStreet",
+   "headline": "Microsoft CEO pours cold water on Wall Street’s biggest bet",
+   "url": "https://www.thestreet.com/technology/microsoft-ceo-satya-nadella-cools-wall-street-ai-hype"
+  },
+  {
+   "symbol": "JPM",
+   "published_utc": "2026-12-30 12:36:39",
+   "source": "Investing.com",
+   "headline": "JPMorgan shakes up EMEA mining ratings with top picks for 2027",
+   "url": "https://finance.yahoo.com/markets/commodities/articles/jpmorgan-shakes-emea-mining-ratings-123639545.html"
+  },
+  {
+   "symbol": "JPM",
+   "published_utc": "2026-12-31 03:03:00",
+   "source": "TheStreet",
+   "headline": "JPMorgan CEO Jamie Dimon warns ‘someone’s gonna get hurt’ as one debt triggers big risk for retirees",
+   "url": "https://www.thestreet.com/economy/jamie-dimon-warns-someones-gonna-get-hurt-as-ai-debt-hits-your-retirement-fund"
+  },
+  {
+   "symbol": "JPM",
+   "published_utc": "2026-12-30 05:27:54",
+   "source": "BeInCrypto",
+   "headline": "Goldman and JPMorgan Got China Stocks Wrong. Can 2027 Prove Them Right?",
+   "url": "https://beincrypto.com/china-stocks-worst-year-goldman-jpmorgan/?utm_source=yahoo&utm_medium=syndication"
+  }
+ ],
+ "largest_insider_trades": [
+  {
+   "symbol": "AAPL",
+   "insider": "Newstead Jennifer",
+   "title": "SVP, GC and Government Affairs",
+   "type": "sell",
+   "date": "2026-12-22",
+   "value_usd": 855699.0
+  },
+  {
+   "symbol": "AAPL",
+   "insider": "Newstead Jennifer",
+   "title": "SVP, GC and Government Affairs",
+   "type": "sell",
+   "date": "2026-12-29",
+   "value_usd": 853715.0
+  },
+  {
+   "symbol": "AAPL",
+   "insider": "Newstead Jennifer",
+   "title": "SVP, GC and Government Affairs",
+   "type": "sell",
+   "date": "2026-12-01",
+   "value_usd": 841530.0
+  },
+  {
+   "symbol": "AAPL",
+   "insider": "Newstead Jennifer",
+   "title": "SVP, GC and Government Affairs",
+   "type": "sell",
+   "date": "2026-12-08",
+   "value_usd": 840187.0
+  },
+  {
+   "symbol": "AAPL",
+   "insider": "Newstead Jennifer",
+   "title": "SVP, GC and Government Affairs",
+   "type": "sell",
+   "date": "2026-12-15",
+   "value_usd": 797143.0
+  },
+  {
+   "symbol": "NVDA",
+   "insider": "Teter Timothy S.",
+   "title": "EVP, General Counsel and Sec",
+   "type": "sell",
+   "date": "2026-12-14",
+   "value_usd": 2146439.0
+  },
+  {
+   "symbol": "NVDA",
+   "insider": "Teter Timothy S.",
+   "title": "EVP, General Counsel and Sec",
+   "type": "sell",
+   "date": "2026-12-14",
+   "value_usd": 1179758.0
+  },
+  {
+   "symbol": "NVDA",
+   "insider": "Kress Colette",
+   "title": "EVP & Chief Financial Officer",
+   "type": "sell",
+   "date": "2026-12-10",
+   "value_usd": 749329.0
+  },
+  {
+   "symbol": "NVDA",
+   "insider": "Teter Timothy S.",
+   "title": "EVP, General Counsel and Sec",
+   "type": "sell",
+   "date": "2026-12-14",
+   "value_usd": 589177.0
+  },
+  {
+   "symbol": "NVDA",
+   "insider": "Kress Colette",
+   "title": "EVP & Chief Financial Officer",
+   "type": "sell",
+   "date": "2026-12-10",
+   "value_usd": 118919.0
+  }
+ ],
+ "sentiment": [
+  {
+   "symbol": "KO",
+   "note": "last 24h: 1 headlines, mean +0.04 vs usual +0.26, volume 0.7x usual"
+  },
+  {
+   "symbol": "AAPL",
+   "note": "last 24h: 2 headlines, mean -0.42 vs usual +0.02, volume 0.6x usual"
+  },
+  {
+   "symbol": "NVDA",
+   "note": "last 24h: 9 headlines, mean -0.09 vs usual -0.14, volume baseline 4.4/5 days"
+  },
+  {
+   "symbol": "MSFT",
+   "note": "last 24h: 7 headlines, mean -0.08 vs usual -0.16, volume 1.4x usual"
+  },
+  {
+   "symbol": "JPM",
+   "note": "last 24h: 2 headlines, mean -0.45 vs usual -0.11, volume 0.6x usual"
+  }
+ ],
+ "candidates": {
+  "run_date": "2026-12-31",
+  "age_days": 0,
+  "picks": []
+ },
+ "problems": [],
+ "code_commit": "a86555e",
+ "digest_text": "MARKET DIGEST · Thu 31 Dec 2026, 16:03 Asia/Tbilisi\n\nSCORECARD (last close 2026-12-30)\n        CLOSE     1D     5D   VOL\nKO      94.11  -0.6%  +0.9%  0.5x\nAAPL   339.98  -1.0%  -0.5%  0.7x\nNVDA   136.67  -2.5%  +1.3%  0.6x\nMSFT   462.17  +0.1%  +0.7%  0.6x\nJPM    308.22  -1.0%  +0.2%  0.8x\nSPY    729.61  -0.9%  +0.1%  1.0x\nRegime: MIXED (signals disagree: vote BULL, 3 bullish, 0 bearish, 3\nneutral of 6; SPY -0.6% vs its 200-day average, thesis rule BEAR)\n\nTODAY IN BRIEF\nThe market regime is MIXED (signals disagree: vote BULL, 3 bullish, 0\nbearish, 3 neutral of 6; SPY -0.6% vs its 200-day average, thesis rule\nBEAR). SPY is up 0.1% over 5 days. Nothing on the watchlist stands out\ntoday.\n\nWHAT MATTERS\nNothing stands out today.\n\nBACKGROUND\n· KO: +0.9% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"CocaCola Company (The) (KO) Is a Trending Stock:\n  Facts to Know Before Betting on It\" (Zacks).\n· AAPL: -0.5% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"Apple near-term technical outlook: neutral\n  momentum at a key decision point\" (Investing.com).\n· NVDA: +1.3% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"EXCLUSIVE: ‘It’s Been All Nvidia’ — but AI\n  Customers Are Starting to Ask for Alternatives, Cloud CEO Says\"\n  (Benzinga Prediction Markets).\n· MSFT: +0.7% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"Microsoft CEO Satya Nadella just delivered a\n  warning on the AI spending frenzy\" (Yahoo Finance).\n· JPM: +0.2% over 5 days, roughly in line with the market. Nothing new\n  filed. Top headline: \"JPMorgan shakes up EMEA mining ratings with top\n  picks for 2027\" (Investing.com).\n· Insider selling, last 30 days, no buying: AAPL $4.2M (2 people), NVDA\n  $5.0M (3 people). Selling alone is weak evidence: insiders sell for\n  taxes, diversification and pre-planned programs.\n\nNEW CANDIDATES (what changed at strong S&P 500 companies, prices to 30 Dec)\nNo strong company outside your watchlist made an unusual move or climbed\nafter results in the last 5 trading days.\nStill top on fundamentals: SNDK, MU, EXE, WDC, CF. A reason to look, not\na buy signal; your watchlist is left out.\n\nNotes from fixed rules; quotes are verbatim from the filings.\nDecision support only, not financial advice."
+}
